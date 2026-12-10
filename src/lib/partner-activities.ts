@@ -68,16 +68,41 @@ async function fetchSource(s: Source): Promise<PartnerActivity[]> {
   });
 }
 
-const fetchers = SOURCES.map((s) => cached(`wp-v1:${s.site}`, () => fetchSource(s)));
+// JMK (Laravel + Inertia): the homepage carries its latest news as JSON in <script data-page="app">.
+type JmkNews = { id: number; title: string; url: string; excerpt: string; featured_image_url?: string; published_at: string };
+async function fetchJMK(): Promise<PartnerActivity[]> {
+  const res = await fetch("https://jmk-indonesia.org/", { headers: { "User-Agent": "KERSADAYA-prototype/0.1" }, signal: AbortSignal.timeout(10000), cache: "no-store" });
+  if (!res.ok) throw new Error(`jmk-indonesia.org: HTTP ${res.status}`);
+  const json = /<script data-page="app" type="application\/json">([\s\S]*?)<\/script>/.exec(await res.text())?.[1];
+  const news = json ? (JSON.parse(json).props?.latestNews as JmkNews[] | undefined) : undefined;
+  if (!news?.length) throw new Error("jmk-indonesia.org: latestNews not found"); // page changed: alert, keep sample
+  return news.map((n) => ({
+    id: `jmk-${n.id}`,
+    network: "JMK",
+    type: "Berita",
+    title: text(n.title),
+    date: n.published_at.slice(0, 10),
+    kode_wilayah: null,
+    summary: clip(text(n.excerpt)),
+    url: n.url,
+    ...(n.featured_image_url ? { image: n.featured_image_url, photo_source: "jmk-indonesia.org" } : {}),
+  }));
+}
+
+// ILL (near.ngo) is not here: the site answers automated requests with a captcha.
+const fetchers = [
+  ...SOURCES.map((s) => ({ network: s.network, get: cached(`wp-v1:${s.site}`, () => fetchSource(s)) })),
+  { network: "JMK", get: cached("jmk-v1", fetchJMK) },
+];
 
 // Newest PER_NETWORK posts per network. A network whose sites all failed is left out,
 // so the caller keeps its sample cards.
 export async function getPartnerActivities(): Promise<Map<string, PartnerActivity[]>> {
-  const results = await Promise.allSettled(fetchers.map((f) => f()));
+  const results = await Promise.allSettled(fetchers.map((f) => f.get()));
   const byNet = new Map<string, PartnerActivity[]>();
   results.forEach((r, i) => {
     if (r.status === "rejected") return console.error("partner activities:", r.reason);
-    const net = SOURCES[i].network;
+    const net = fetchers[i].network;
     byNet.set(net, [...(byNet.get(net) ?? []), ...r.value]);
   });
   for (const [net, list] of byNet) byNet.set(net, list.sort((a, b) => b.date.localeCompare(a.date)).slice(0, PER_NETWORK));

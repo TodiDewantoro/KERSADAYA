@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import peta from "@/data/peta.json";
-import { PROVINCES, recentHazards, type Region } from "@/lib/data";
+import { formatWIB, PROVINCES, recentHazards, type Region } from "@/lib/data";
 
 type Lang = "id" | "en";
-type Dot = { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number };
+type Dot = { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number; kode?: string };
+type TipBody = { kind: "region"; kode: string } | { kind: "hazard"; dot: Dot };
+type Tip = { x: number; y: number; below: boolean } & TipBody;
 
 const T = {
   id: {
@@ -24,6 +26,11 @@ const T = {
     attribution:
       "Sumber bencana: BMKG (gempa, 15 terbaru M5+ dan 15 terbaru dirasakan) dan GDACS. Titik = lokasi kejadian. Batas wilayah: Kepmendagri 2025 (cahyadsn/wilayah_boundaries).",
     map: "Peta Indonesia per kabupaten/kota",
+    hazards30: "bencana dalam 30 hari",
+    noHazard: "Tidak ada bencana tercatat dalam 30 hari",
+    clickMore: "Klik untuk detail",
+    uncertain: "Lokasi tidak pasti",
+    source: "Sumber",
   },
   en: {
     work: "Network work areas",
@@ -40,6 +47,11 @@ const T = {
     attribution:
       "Disaster sources: BMKG (earthquakes: latest 15 M5+ and latest 15 felt) and GDACS. Dots = event location. Boundaries: Kepmendagri 2025 (cahyadsn/wilayah_boundaries).",
     map: "Map of Indonesia by district",
+    hazards30: "disasters in 30 days",
+    noHazard: "No disaster recorded in 30 days",
+    clickMore: "Click for details",
+    uncertain: "Location uncertain",
+    source: "Source",
   },
 };
 
@@ -82,10 +94,86 @@ export function RegionMap({
     return parts.join(", ");
   };
 
-  const dots: Dot[] = [...regions.flatMap((r) => recentHazards(r, today)), ...unlocated].filter(
+  const dots: Dot[] = [...regions.flatMap((r) => recentHazards(r, today).map((h) => ({ ...h, kode: r.kode_wilayah }))), ...unlocated].filter(
     (h) => h.lat !== undefined && h.lng !== undefined,
   );
   const selState = sel ? state(sel) : null;
+
+  // Hover overview for map dots. It stays open while the pointer is on it (hoverable),
+  // closes with Escape (dismissible), and repeats what the detail panel and list already give,
+  // so keyboard and screen reader users lose nothing (WCAG 1.4.13).
+  const hideTimerRef = useRef(0);
+  const [tip, setTip] = useState<Tip | null>(null);
+  // One delegated handler on the <svg>: dots carry data-kode or data-dot.
+  const onOver = (e: React.PointerEvent<SVGSVGElement>) => {
+    const g = (e.target as Element).closest<SVGGElement>("[data-kode],[data-dot]");
+    if (!g) return;
+    const body: TipBody = g.dataset.kode ? { kind: "region", kode: g.dataset.kode } : { kind: "hazard", dot: dots[Number(g.dataset.dot)] };
+    clearTimeout(hideTimerRef.current);
+    const box = e.currentTarget.parentElement!.getBoundingClientRect();
+    const dot = g.getBoundingClientRect();
+    // Keep the 256px card inside the map horizontally.
+    const x = Math.min(Math.max(dot.left + dot.width / 2 - box.left, 136), box.width - 136);
+    // Near the top edge, open below the dot so it doesn't cover the card header.
+    const below = dot.top - box.top < 160;
+    setTip({ ...body, x, below, y: below ? dot.bottom - box.top : dot.top - box.top });
+  };
+  const onOut = (e: React.PointerEvent<SVGSVGElement>) => {
+    const g = (e.target as Element).closest("[data-kode],[data-dot]");
+    if (g && !g.contains(e.relatedTarget as Node)) hide();
+  };
+  const hide = () => {
+    clearTimeout(hideTimerRef.current);
+    hideTimerRef.current = setTimeout(() => setTip(null), 200) as unknown as number;
+  };
+  const keep = () => clearTimeout(hideTimerRef.current);
+  useEffect(() => {
+    if (!tip) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setTip(null);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [tip]);
+  useEffect(() => () => clearTimeout(hideTimerRef.current), []);
+
+  const regionTip = (kode: string) => {
+    const s = state(kode);
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-medium text-text-ink">{NAMES.get(kode) ?? kode}</p>
+        <p className="text-text-meta">{PROVINCES[kode.slice(0, 2)]}</p>
+        <p className="text-text-label">
+          {s.hasNet ? `${t.networks}: ${s.r!.networks.join(", ")}` : s.hasData ? t.noNetworks : t.nodata}
+        </p>
+        {s.hz.length ? (
+          <p className="text-status-amber-fg">
+            {s.hz.length} {t.hazards30} · {s.hz[0].type}, {formatWIB(s.hz[0].date, lang)}
+          </p>
+        ) : (
+          <p className="text-text-meta">{t.noHazard}</p>
+        )}
+        {s.gap && <p className="font-medium text-status-amber-fg">{t.gap}</p>}
+        <p className="text-text-meta">{t.clickMore}</p>
+      </div>
+    );
+  };
+  const hazardTip = (dot: Dot) => {
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-medium text-status-amber-fg">{dot.type}</p>
+        <p className="text-text-label">{formatWIB(dot.date, lang)}</p>
+        {dot.place && <p className="text-text-muted">{dot.place}</p>}
+        <p className="text-text-label">
+          {dot.kode ? `${NAMES.get(dot.kode) ?? dot.kode}, ${PROVINCES[dot.kode.slice(0, 2)]}` : t.uncertain}
+        </p>
+        <p className="text-text-meta">
+          {t.source}:{" "}
+          <a href={dot.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            {dot.source}
+          </a>
+        </p>
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -100,7 +188,8 @@ export function RegionMap({
         </label>
       </div>
 
-      <svg viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-status-blue-bg/40" role="group" aria-label={t.map}>
+      <div className="relative">
+      <svg onPointerOver={onOver} onPointerOut={onOut} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-status-blue-bg/40" role="group" aria-label={t.map}>
         {peta.items.map(({ kode, d }) => {
           const s = state(kode);
           const fill = showWork && s.hasNet ? "var(--teal)" : s.hasData ? "#ffffff" : "var(--color-neutral-l82)";
@@ -141,26 +230,48 @@ export function RegionMap({
             const net = showWork && s.hasNet;
             if (!net && !s.hasData) return null;
             return (
-              <circle
+              <g
                 key={`m-${i.kode}`}
+                className="cursor-pointer"
+                onClick={() => setSel(i.kode)}
+                data-kode={i.kode}
+                aria-hidden
+              >
+              <circle cx={i.c[0]} cy={i.c[1]} r={5} fill="transparent" />
+              <circle
                 cx={i.c[0]}
                 cy={i.c[1]}
                 r={sel === i.kode ? 3.2 : 2.6}
                 fill={net ? "var(--teal)" : "#ffffff"}
                 stroke={sel === i.kode ? "var(--color-focus-border)" : net ? "#ffffff" : "var(--color-text-secondary)"}
                 strokeWidth={0.6}
-                className="cursor-pointer"
-                onClick={() => setSel(i.kode)}
-                aria-hidden
               />
+              </g>
             );
           })}
         {showHazard &&
           dots.map((h, i) => {
             const [cx, cy] = xy(h.lng!, h.lat!);
-            return <circle key={i} cx={cx} cy={cy} r={1.8} fill="var(--color-status-amber-dot)" stroke="#fff" strokeWidth={0.4} pointerEvents="none" />;
+            return (
+              <g key={i} data-dot={i} onClick={() => h.kode && setSel(h.kode)} className={h.kode ? "cursor-pointer" : undefined} aria-hidden>
+                <circle cx={cx} cy={cy} r={4} fill="transparent" />
+                <circle cx={cx} cy={cy} r={tip?.kind === "hazard" && tip.dot === h ? 2.6 : 1.8} fill="var(--color-status-amber-dot)" stroke="#fff" strokeWidth={0.4} />
+              </g>
+            );
           })}
       </svg>
+      {tip && (
+        <div
+          role="tooltip"
+          onPointerEnter={keep}
+          onPointerLeave={hide}
+          style={{ left: tip.x, top: tip.y }}
+          className={`absolute z-10 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg ${tip.below ? "mt-2" : "-mt-2 -translate-y-full"} border border-border-subtle bg-popover p-3 text-xs text-popover-foreground shadow-md`}
+        >
+          {tip.kind === "region" ? regionTip(tip.kode) : hazardTip(tip.dot)}
+        </div>
+      )}
+      </div>
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full bg-teal" />{t.active}</li>

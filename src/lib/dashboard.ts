@@ -16,6 +16,7 @@ const PLACEHOLDER: Record<string, string> = {
   Diskusi: "/contoh/diskusi.svg",
   Pendanaan: "/contoh/pendanaan.svg",
   Liputan: "/contoh/diskusi.svg",
+  Berita: "/contoh/diskusi.svg",
 };
 
 // Network items lead; one disaster after every two of them, so the ticker stays about the networks.

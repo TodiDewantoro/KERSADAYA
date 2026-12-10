@@ -37,5 +37,7 @@ Carousel "Kegiatan terbaru jaringan" mengambil 2 tulisan terbaru per jaringan da
 
 - LOKADAYA: lokadaya.id (kategori liputan-kegiatan) dan lokadana.lokadaya.id
 - KSO: simpulpfb.id
+- JMK: jmk-indonesia.org (bukan WordPress; berita terbaru dibaca dari JSON `data-page` di halaman depan)
+- ILL belum: near.ngo menjawab permintaan otomatis dengan captcha
 
-Foto = foto utama tulisan itu (diberi label "Foto: <situs>"). Tanpa foto: ilustrasi per jenis kegiatan di `public/contoh/`. Jaringan lain (JMK, ILL, WLHL) atau situs yang gagal diambil memakai kartu contoh berlabel "Data contoh". Halaman WLHL tidak pernah dibuka.
+Foto = foto utama tulisan itu (diberi label "Foto: <situs>"). Tanpa foto: ilustrasi per jenis kegiatan di `public/contoh/`. Jaringan lain (ILL, WLHL) atau situs yang gagal diambil memakai kartu contoh berlabel "Data contoh". Halaman WLHL tidak pernah dibuka.
