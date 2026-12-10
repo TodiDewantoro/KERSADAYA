@@ -91,20 +91,23 @@ async function fetchJMK(): Promise<PartnerActivity[]> {
 
 // ILL (near.ngo) is not here: the site answers automated requests with a captcha.
 const fetchers = [
-  ...SOURCES.map((s) => ({ network: s.network, get: cached(`wp-v1:${s.site}`, () => fetchSource(s)) })),
-  { network: "JMK", get: cached("jmk-v1", fetchJMK) },
+  ...SOURCES.map((s) => ({ network: s.network, get: cached(`wp-v2:${s.site}`, async () => ({ at: new Date().toISOString(), items: await fetchSource(s) })) })),
+  { network: "JMK", get: cached("jmk-v2", async () => ({ at: new Date().toISOString(), items: await fetchJMK() })) },
 ];
 
 // Newest PER_NETWORK posts per network. A network whose sites all failed is left out,
 // so the caller keeps its sample cards.
-export async function getPartnerActivities(): Promise<Map<string, PartnerActivity[]>> {
+// fetched_at: the oldest successful fetch, so "Diperbarui" never overstates freshness.
+export async function getPartnerActivities(): Promise<{ byNet: Map<string, PartnerActivity[]>; fetched_at: string | null }> {
   const results = await Promise.allSettled(fetchers.map((f) => f.get()));
   const byNet = new Map<string, PartnerActivity[]>();
+  let fetched_at: string | null = null;
   results.forEach((r, i) => {
     if (r.status === "rejected") return console.error("partner activities:", r.reason);
     const net = fetchers[i].network;
-    byNet.set(net, [...(byNet.get(net) ?? []), ...r.value]);
+    byNet.set(net, [...(byNet.get(net) ?? []), ...r.value.items]);
+    if (!fetched_at || r.value.at < fetched_at) fetched_at = r.value.at;
   });
   for (const [net, list] of byNet) byNet.set(net, list.sort((a, b) => b.date.localeCompare(a.date)).slice(0, PER_NETWORK));
-  return byNet;
+  return { byNet, fetched_at };
 }

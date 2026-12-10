@@ -30,7 +30,7 @@ const reduceMotion = () =>
 
 // Finite carousel on native scroll snap: buttons and markers only start scrolling;
 // state is read back from the settled scroll position.
-export function ActivityCarousel({ items }: { items: ActivityCard[] }) {
+export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; updated?: string }) {
   const track = useRef<HTMLDivElement>(null);
   const prevBtn = useRef<HTMLButtonElement>(null);
   const nextBtn = useRef<HTMLButtonElement>(null);
@@ -134,9 +134,14 @@ export function ActivityCarousel({ items }: { items: ActivityCard[] }) {
       className="flex flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-medium text-text-ink">
-          Kegiatan terbaru jaringan
-        </h2>
+        <div>
+          <h2 className="text-base font-medium text-text-ink">
+            Kegiatan terbaru jaringan
+          </h2>
+          {updated && (
+            <p className="text-xs text-text-meta">Dari situs mitra, diperbarui {updated}</p>
+          )}
+        </div>
         <div className="flex gap-2">
           <button
             ref={prevBtn}

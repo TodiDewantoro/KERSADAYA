@@ -428,6 +428,7 @@ export function MikroView({ data, embed = false }: { data: Dashboard; embed?: bo
       </div>
       <div className="xl:col-span-3">
         <ActivityCarousel
+          updated={data.activities_fetched_at ? formatWIB(data.activities_fetched_at) : undefined}
           items={acts.map((a) => ({
             id: a.id, network: a.network, type: a.type, title: a.title, date: a.date, url: a.url,
             summary: a.summary, isSample: a.is_sample,

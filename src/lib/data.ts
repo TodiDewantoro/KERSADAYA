@@ -37,6 +37,7 @@ export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activ
   beneficiaries: Beneficiary[];
   regions: Region[];
   activity_items: ActivityItem[];
+  activities_fetched_at?: string | null; // last successful fetch of partner posts
   hazard_feed?: HazardMeta;
 };
 

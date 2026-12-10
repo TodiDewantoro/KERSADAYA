@@ -153,8 +153,10 @@ async function fetchGDACS(): Promise<Hazard[]> {
 // instead this server waits RETRY_AFTER before trying that source again, so pages stay fast.
 const RETRY_AFTER = 3600e3;
 const failedAt: Record<string, number> = {};
+// Tag on every outside source; /api/refresh expires it so the daily cron refetches everything.
+export const SOURCES_TAG = "sources";
 export const cached = <T>(key: string, fn: () => Promise<T>) => {
-  const get = unstable_cache(fn, [key], { revalidate: REFRESH });
+  const get = unstable_cache(fn, [key], { revalidate: REFRESH, tags: [SOURCES_TAG] });
   return async () => {
     if (Date.now() - (failedAt[key] ?? 0) < RETRY_AFTER) throw new Error(`${key}: waiting before retry`);
     try {

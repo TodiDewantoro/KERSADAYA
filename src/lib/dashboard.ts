@@ -31,7 +31,7 @@ function interleave<T>(network: T[], disasters: T[]) {
 
 // Sample network data + live disaster data (BMKG, GDACS).
 export async function getLiveDashboard(): Promise<Dashboard> {
-  const [data, feed, partner] = await Promise.all([getDashboard(), getHazards(), getPartnerActivities()]);
+  const [data, feed, { byNet: partner, fetched_at: activities_fetched_at }] = await Promise.all([getDashboard(), getHazards(), getPartnerActivities()]);
   // Real posts replace a network's sample cards; networks without a live source keep theirs.
   const samples = data.activity_items.filter((a) => !partner.has(a.network)).map((a) => ({ ...a, is_sample: true }));
   const live = [...partner.values()].flat();
@@ -71,6 +71,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   return {
     ...data,
     activity_items,
+    activities_fetched_at,
     ticker: interleave(data.ticker, latest),
     regions: [...regions.values()],
     hazard_feed: { fetched_at: feed.fetched_at, sources: feed.sources, unlocated },
