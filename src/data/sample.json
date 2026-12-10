@@ -1,0 +1,608 @@
+{
+  "updated_at": "2026-12-10T06:00:00+07:00",
+  "is_sample": true,
+  "ticker": [
+    {
+      "type": "opportunity",
+      "title": "Hibah partisipatif putaran 4 untuk OMS kabupaten",
+      "deadline": "2026-12-31",
+      "source": "lokadana",
+      "url": "https://lokadana.lokadaya.id/"
+    },
+    {
+      "type": "event",
+      "title": "Lokakarya rencana penanggulangan bencana tingkat provinsi",
+      "deadline": "2026-12-18",
+      "source": "simpulpfb",
+      "url": "https://simpulpfb.id/"
+    },
+    {
+      "type": "resource",
+      "title": "Kajian baru: pendanaan lokal untuk aksi kemanusiaan",
+      "deadline": "",
+      "source": "lokadaya",
+      "url": "https://lokadaya.id/"
+    },
+    {
+      "type": "opportunity",
+      "title": "Galang dana bersama untuk pemulihan banjir",
+      "deadline": "2027-01-15",
+      "source": "galangdaya",
+      "url": "https://galangdaya.id/"
+    },
+    {
+      "type": "resource",
+      "title": "Catatan pembelajaran lokalisasi dari Indonesia Localisation Lab",
+      "deadline": "",
+      "source": "ILL",
+      "url": "https://www.near.ngo/"
+    }
+  ],
+  "pillars": [
+    {
+      "id": "inovasi",
+      "value": 62,
+      "change_30d": 4,
+      "series": [
+        55,
+        56,
+        56,
+        57,
+        58,
+        58,
+        59,
+        60,
+        60,
+        61,
+        61,
+        62
+      ],
+      "sources": [
+        {
+          "label": "Sinyal inovasi dari 14 artikel mitra",
+          "url": "https://lokadaya.id/"
+        }
+      ]
+    },
+    {
+      "id": "kolaborasi",
+      "value": 71,
+      "change_30d": 2,
+      "series": [
+        68,
+        68,
+        69,
+        69,
+        70,
+        69,
+        70,
+        70,
+        71,
+        70,
+        71,
+        71
+      ],
+      "sources": [
+        {
+          "label": "Program bersama tercatat di 4 situs mitra",
+          "url": "https://simpulpfb.id/"
+        }
+      ]
+    },
+    {
+      "id": "kapasitas",
+      "value": 58,
+      "change_30d": 1,
+      "series": [
+        56,
+        56,
+        57,
+        57,
+        57,
+        57,
+        58,
+        57,
+        58,
+        58,
+        58,
+        58
+      ],
+      "sources": [
+        {
+          "label": "Pelatihan & materi di Pustaka LOKADAYA",
+          "url": "https://lokadaya.id/"
+        }
+      ]
+    },
+    {
+      "id": "dampak",
+      "value": 49,
+      "change_30d": -2,
+      "series": [
+        52,
+        52,
+        51,
+        51,
+        51,
+        50,
+        50,
+        50,
+        49,
+        49,
+        49,
+        49
+      ],
+      "sources": [
+        {
+          "label": "Laporan penerima manfaat dari 6 sumber",
+          "url": "https://lokadaya.id/"
+        }
+      ]
+    },
+    {
+      "id": "agilitas",
+      "value": 66,
+      "change_30d": 5,
+      "series": [
+        58,
+        59,
+        60,
+        60,
+        61,
+        62,
+        63,
+        63,
+        64,
+        65,
+        65,
+        66
+      ],
+      "sources": [
+        {
+          "label": "Waktu respons kegiatan setelah bencana (GDACS, BMKG)",
+          "url": "https://www.gdacs.org/"
+        }
+      ]
+    },
+    {
+      "id": "rtm",
+      "value": 54,
+      "change_30d": 0,
+      "series": [
+        54,
+        53,
+        54,
+        54,
+        55,
+        54,
+        54,
+        54,
+        53,
+        54,
+        54,
+        54
+      ],
+      "sources": [
+        {
+          "label": "Dokumen RPB di Sherpa Penabulu-Oxfam",
+          "url": "https://sherpa.penabuluoxfam.or.id/"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "month": "2026-07",
+      "theme": "Kesiapsiagaan",
+      "count": 18,
+      "programs": 6,
+      "sources": [
+        {
+          "label": "Agenda LOKADAYA",
+          "url": "https://lokadaya.id/"
+        }
+      ]
+    },
+    {
+      "month": "2026-08",
+      "theme": "Kesiapsiagaan",
+      "count": 22,
+      "programs": 7,
+      "sources": [
+        {
+          "label": "Agenda LOKADAYA",
+          "url": "https://lokadaya.id/"
+        }
+      ]
+    },
+    {
+      "month": "2026-09",
+      "theme": "Pendanaan lokal",
+      "count": 15,
+      "programs": 5,
+      "sources": [
+        {
+          "label": "Lokadana",
+          "url": "https://lokadana.lokadaya.id/"
+        }
+      ]
+    },
+    {
+      "month": "2026-10",
+      "theme": "Respons banjir",
+      "count": 27,
+      "programs": 9,
+      "sources": [
+        {
+          "label": "Simpul PFB",
+          "url": "https://simpulpfb.id/"
+        }
+      ]
+    },
+    {
+      "month": "2026-11",
+      "theme": "Pemulihan",
+      "count": 24,
+      "programs": 8,
+      "sources": [
+        {
+          "label": "JMK Indonesia",
+          "url": "https://jmk-indonesia.org/"
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "theme": "Kesiapsiagaan",
+      "count": 9,
+      "programs": 4,
+      "sources": [
+        {
+          "label": "Agenda LOKADAYA",
+          "url": "https://lokadaya.id/"
+        }
+      ]
+    }
+  ],
+  "beneficiaries": [
+    {
+      "value": 1240,
+      "unit": "orang",
+      "period": "2026-Q3",
+      "group": "Perempuan kepala keluarga",
+      "kode_wilayah": "53.71",
+      "network": "KSO",
+      "source_url": "https://simpulpfb.id/",
+      "source_quote": "Program ini menjangkau 1.240 perempuan kepala keluarga di Kota Kupang.",
+      "ai_confidence": 0.92,
+      "duplicate_of": null
+    },
+    {
+      "value": 860,
+      "unit": "orang",
+      "period": "2026-Q3",
+      "group": "Penyandang disabilitas",
+      "kode_wilayah": "34.02",
+      "network": "JMK",
+      "source_url": "https://jmk-indonesia.org/",
+      "source_quote": "Sebanyak 860 penyandang disabilitas di Bantul ikut pelatihan evakuasi.",
+      "ai_confidence": 0.88,
+      "duplicate_of": null
+    },
+    {
+      "value": 35,
+      "unit": "OMS",
+      "period": "2026-Q3",
+      "group": "Organisasi masyarakat sipil",
+      "kode_wilayah": "72.71",
+      "network": "LOKADAYA",
+      "source_url": "https://lokadaya.id/",
+      "source_quote": "35 OMS di Kota Palu menerima pendampingan penyusunan proposal.",
+      "ai_confidence": 0.95,
+      "duplicate_of": null
+    },
+    {
+      "value": 35,
+      "unit": "OMS",
+      "period": "2026-Q3",
+      "group": "Organisasi masyarakat sipil",
+      "kode_wilayah": "72.71",
+      "network": "KSO",
+      "source_url": "https://simpulpfb.id/",
+      "source_quote": "Pendampingan proposal diikuti 35 OMS dari Kota Palu.",
+      "ai_confidence": 0.9,
+      "duplicate_of": "lokadaya-palu-oms-2026q3"
+    },
+    {
+      "value": 2100,
+      "unit": "orang",
+      "period": "2026-Q3",
+      "group": "Warga terdampak banjir",
+      "kode_wilayah": "63.71",
+      "network": "LOKADAYA",
+      "source_url": "https://galangdaya.id/",
+      "source_quote": "Bantuan logistik telah disalurkan kepada 2.100 warga terdampak banjir di Banjarmasin.",
+      "ai_confidence": 0.84,
+      "duplicate_of": null
+    },
+    {
+      "value": 400,
+      "unit": "orang",
+      "period": "2026-Q3",
+      "group": "Pemuda",
+      "kode_wilayah": null,
+      "network": "ILL",
+      "source_url": "https://www.near.ngo/",
+      "source_quote": "Sekitar 400 pemuda dari Sulawesi terlibat dalam forum lokalisasi.",
+      "ai_confidence": 0.77,
+      "duplicate_of": null
+    },
+    {
+      "value": 150,
+      "unit": "orang",
+      "period": "2026-Q3",
+      "group": "Relawan",
+      "kode_wilayah": "52.08",
+      "network": "JMK",
+      "source_url": "https://jmk-indonesia.org/",
+      "source_quote": "Kegiatan relawan di Lombok Utara berjalan baik.",
+      "ai_confidence": 0.55,
+      "duplicate_of": null
+    }
+  ],
+  "regions": [
+    {
+      "kode_wilayah": "11.71",
+      "name": "Kota Banda Aceh",
+      "networks": [
+        "KSO"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "18.71",
+      "name": "Kota Bandar Lampung",
+      "networks": [
+        "LOKADAYA"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "31.71",
+      "name": "Kota Administrasi Jakarta Pusat",
+      "networks": [
+        "LOKADAYA",
+        "ILL"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "32.73",
+      "name": "Kota Bandung",
+      "networks": [
+        "JMK"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "33.74",
+      "name": "Kota Semarang",
+      "networks": [],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "34.02",
+      "name": "Kabupaten Bantul",
+      "networks": [
+        "JMK",
+        "LOKADAYA"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "35.78",
+      "name": "Kota Surabaya",
+      "networks": [
+        "LOKADAYA"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "52.08",
+      "name": "Kabupaten Lombok Utara",
+      "networks": [
+        "JMK"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "53.71",
+      "name": "Kota Kupang",
+      "networks": [
+        "KSO",
+        "WLHL"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "61.71",
+      "name": "Kota Pontianak",
+      "networks": [],
+      "has_data": false,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "63.71",
+      "name": "Kota Banjarmasin",
+      "networks": [
+        "LOKADAYA"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "64.72",
+      "name": "Kota Samarinda",
+      "networks": [],
+      "has_data": false,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "72.71",
+      "name": "Kota Palu",
+      "networks": [
+        "LOKADAYA",
+        "KSO"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "73.71",
+      "name": "Kota Makassar",
+      "networks": [
+        "ILL"
+      ],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "81.71",
+      "name": "Kota Ambon",
+      "networks": [],
+      "has_data": true,
+      "hazards": []
+    },
+    {
+      "kode_wilayah": "91.71",
+      "name": "Kota Jayapura",
+      "networks": [],
+      "has_data": false,
+      "hazards": []
+    }
+  ],
+  "learning": [
+    {
+      "title": "Panduan menyusun proposal hibah partisipatif",
+      "category": "A",
+      "region": "Nasional",
+      "source": "lokadaya",
+      "url": "https://lokadaya.id/",
+      "id": "m1",
+      "summary": "Langkah menyusun proposal hibah kecil bersama warga: musyawarah kebutuhan, anggaran sederhana, dan pelaporan terbuka di papan informasi desa."
+    },
+    {
+      "title": "Direktori fasilitator pendamping OMS",
+      "category": "B",
+      "region": "Nasional",
+      "source": "sadaya",
+      "url": "https://sadaya.network/",
+      "id": "m2",
+      "summary": "Daftar fasilitator dengan keahlian pendampingan organisasi, keuangan, dan advokasi, dapat dipesan per wilayah."
+    },
+    {
+      "title": "Templat rencana kontinjensi desa",
+      "category": "C",
+      "region": "Jawa Tengah",
+      "source": "simpulpfb",
+      "url": "https://simpulpfb.id/",
+      "id": "m3",
+      "summary": "Templat rencana kontinjensi banjir tingkat desa: peta risiko, jalur evakuasi, pembagian peran relawan, dan stok logistik. Disusun bersama forum PRB di Jawa Tengah."
+    },
+    {
+      "title": "Data RPB provinsi Sulawesi Tengah",
+      "category": "D",
+      "region": "Sulawesi Tengah",
+      "source": "sherpa",
+      "url": "https://sherpa.penabuluoxfam.or.id/",
+      "id": "m4",
+      "summary": "Ringkasan Rencana Penanggulangan Bencana provinsi: ancaman utama gempa, likuefaksi, dan banjir bandang; prioritas penguatan kapasitas kabupaten."
+    },
+    {
+      "title": "Pembelajaran respons gempa berbasis komunitas",
+      "category": "E",
+      "region": "Sulawesi Tengah",
+      "source": "KSO",
+      "url": "https://simpulpfb.id/",
+      "id": "m5",
+      "summary": "Setelah gempa Palu, posko warga mengelola data pengungsi sendiri dan bekerja dengan pemerintah desa. Kuncinya: relawan lokal yang sudah dilatih sebelum bencana dan dana kecil yang cepat cair."
+    },
+    {
+      "title": "Pembelajaran evakuasi inklusif bersama penyandang disabilitas",
+      "category": "E",
+      "region": "DI Yogyakarta",
+      "source": "JMK",
+      "url": "https://jmk-indonesia.org/",
+      "id": "m6",
+      "summary": "Di Bantul, simulasi evakuasi dirancang bersama organisasi penyandang disabilitas: pendamping per rumah, tanda visual dan suara, serta jalur tanpa tangga. Partisipasi naik karena mereka ikut merancang."
+    },
+    {
+      "title": "Peta jejaring lokalisasi di Indonesia",
+      "category": "F",
+      "region": "Nasional",
+      "source": "ILL",
+      "url": "https://www.near.ngo/",
+      "id": "m7",
+      "summary": "Peta aktor lokal dan nasional yang mendorong kepemimpinan lokal dalam aksi kemanusiaan, termasuk forum koordinasi per provinsi."
+    },
+    {
+      "title": "Cerita perubahan kepemimpinan perempuan",
+      "category": "E",
+      "region": "Nusa Tenggara Timur",
+      "source": "WLHL",
+      "url": "https://lbhapik.or.id/wlh/",
+      "sensitive": true,
+      "id": "m8"
+    }
+  ],
+  "signals": [
+    {
+      "text": "Tiga jaringan mulai memakai dana bergulir kecil untuk respons awal banjir, tanpa menunggu hibah besar.",
+      "sources": [
+        {
+          "label": "Lokadana",
+          "url": "https://lokadana.lokadaya.id/"
+        },
+        {
+          "label": "Simpul PFB",
+          "url": "https://simpulpfb.id/"
+        }
+      ]
+    },
+    {
+      "text": "Pelatihan evakuasi yang dirancang bersama penyandang disabilitas makin sering dirujuk di wilayah lain.",
+      "sources": [
+        {
+          "label": "JMK Indonesia",
+          "url": "https://jmk-indonesia.org/"
+        }
+      ]
+    }
+  ],
+  "source_status": [
+    {
+      "name": "oxindash.penabulu.id",
+      "ok": false,
+      "down_days": 12
+    },
+    {
+      "name": "galangdaya.id",
+      "ok": true,
+      "down_days": 0
+    },
+    {
+      "name": "lokadaya.id",
+      "ok": true,
+      "down_days": 0
+    }
+  ]
+}

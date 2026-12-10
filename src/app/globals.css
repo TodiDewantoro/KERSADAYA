@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-teal: var(--teal);
+  --color-teal-dark: var(--teal-dark);
+  --color-teal-soft: var(--teal-soft);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 8px;
+  --radius-xl: 11px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-4xl: 20px;
+}
+
+@theme static {
+  --color-text-default: #18211f;
+  --color-text-ink: #17201e;
+  --color-text-strong: #34413d;
+  --color-text-label: #4f5c58;
+  --color-text-muted: #66736f;
+  --color-text-secondary: #74807c;
+  --color-text-meta: #8b9693;
+  --color-text-placeholder: #a1aaa7;
+  --color-surface: #ffffff;
+  --color-bg-page: #f5f7f7;
+  --color-bg-app-shell: #f6f8f8;
+  --color-surface-subtle: #f5f8f7;
+  --color-surface-hover: #f4f7f6;
+  --color-surface-table-head: #f8faf9;
+  --color-surface-filter-bar: #fafbfb;
+  --color-border-default: #e2e8e6;
+  --color-border-control: #dce3e1;
+  --color-border-subtle: #edf0ef;
+  --color-focus-border: #7f9bb8;
+  --color-focus-ring: #e3eaf2;
+  --color-danger: #b54f47;
+  --color-danger-hover: #9d4039;
+  --color-error-text: #b44e46;
+  --color-error-border: #d77a72;
+  --color-error-bg: #fffafa;
+  --color-error-ring: #f9e6e4;
+  --color-status-amber-fg: #8b641a;
+  --color-status-amber-bg: #faf0d8;
+  --color-status-amber-dot: #bd8724;
+  --color-status-blue-fg: #356f9d;
+  --color-status-blue-bg: #e7f1f8;
+  --color-status-blue-dot: #4382b5;
+  --color-status-red-fg: #a24c45;
+  --color-status-red-bg: #f8e7e5;
+  --color-status-red-dot: #c55c53;
+  --color-status-green-fg: #267258;
+  --color-status-green-bg: #e3f2eb;
+  --color-status-green-dot: #31906d;
+  --color-status-gray-fg: #66716e;
+  --color-status-gray-bg: #edf0ef;
+  --color-status-gray-dot: #89938f;
+  --color-tone-violet-fg: #694da4;
+  --color-tone-violet-bg: #eee9f8;
+  --color-tone-blue-fg: #2d6da9;
+  --color-tone-blue-bg: #e6f0f9;
+  --color-tone-teal-fg: #182e45;
+  --color-tone-teal-bg: #e1e9f2;
+  --color-tone-amber-fg: #9b6e1c;
+  --color-tone-amber-bg: #f7edd5;
+  --color-tone-slate-fg: #4e5c59;
+  --color-tone-slate-bg: #eaedec;
+  --color-neutral-l82: #cbd5d2;
+  --color-teal-l72: #9db8d6;
+  --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-ring: 0 0 0 2px var(--color-focus-ring);
+  --shadow-ring-error: 0 0 0 2px var(--color-error-ring);
+  --shadow-popover: 0 18px 50px rgba(25, 45, 40, 0.16);
+  --shadow-toast: 0 15px 45px rgba(22, 45, 40, 0.18);
+  --shadow-modal: 0 24px 70px rgba(9, 27, 22, 0.26);
+  --overlay: rgba(15, 29, 26, 0.48);
+}
+
+:root {
+  /* ---- TRACE design tokens (source: design-extract/design-tokens.css) ---- */
+  /* brand */
+  --teal: #182e45;
+  --teal-dark: #0f2033;
+  --teal-soft: #e6ecf3;
+  /* text */
+  /* surfaces */
+  /* borders + focus */
+  /* danger / error */
+  /* status */
+  /* tones (avatars, role chips) */
+  /* misc neutrals used by shared components */
+  /* radius */
+  --radius: 0.5rem;
+  --radius-control: 8px;
+  --radius-card: 11px;
+  --radius-panel: 13px;
+  --radius-modal: 14px;
+  --radius-badge: 5px;
+  /* shadows */
+  /* type scale: readability floor 11px (mockup went to 8-10px) */
+  --font-size-body: 13px;
+  --font-size-control: 13px;
+  --font-size-table: 12px;
+  --font-size-caption: 11px;
+
+  /* shadcn semantic mapping -> TRACE tokens */
+  --background: var(--color-bg-page);
+  --foreground: var(--color-text-default);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text-default);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-text-default);
+  --primary: var(--teal);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-surface-subtle);
+  --secondary-foreground: var(--color-text-strong);
+  --muted: var(--color-surface-subtle);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--teal-soft);
+  --accent-foreground: var(--teal-dark);
+  --destructive: var(--color-danger);
+  --border: var(--color-border-default);
+  --input: var(--color-border-control);
+  --ring: var(--color-focus-border);
+  --chart-1: var(--teal);
+  --chart-2: var(--color-status-blue-dot);
+  --chart-3: var(--color-status-amber-dot);
+  --chart-4: var(--color-tone-violet-fg);
+  --chart-5: var(--color-status-red-dot);
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--color-text-default);
+  --sidebar-primary: var(--teal);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--teal-soft);
+  --sidebar-accent-foreground: var(--teal-dark);
+  --sidebar-border: var(--color-border-default);
+  --sidebar-ring: var(--color-focus-border);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* ---- KERSADAYA ---- */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  animation: ticker 60s linear infinite;
+}
+.ticker-track:hover,
+.ticker-track:focus-within {
+  animation-play-state: paused;
+}
+/* Gap pattern for "belum ada data" tiles */
+.tile-nodata {
+  background-image: repeating-linear-gradient(45deg, var(--color-border-default) 0 2px, transparent 2px 6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* Static ticker: no movement, one copy, wrapped. */
+  .ticker-track { animation: none !important; flex-wrap: wrap; width: auto !important; }
+  .ticker-dup { display: none; }
+}
