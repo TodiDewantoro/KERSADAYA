@@ -196,10 +196,6 @@
 .ticker-track:focus-within {
   animation-play-state: paused;
 }
-/* Gap pattern for "belum ada data" tiles */
-.tile-nodata {
-  background-image: repeating-linear-gradient(45deg, var(--color-border-default) 0 2px, transparent 2px 6px);
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

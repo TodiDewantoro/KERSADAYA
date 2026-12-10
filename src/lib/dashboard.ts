@@ -10,7 +10,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   const unlocated: NonNullable<Dashboard["hazard_feed"]>["unlocated"] = [];
 
   for (const h of feed.hazards) {
-    const item = { type: h.type, date: h.date, source: h.source, url: h.url, place: h.place };
+    const item = { type: h.type, date: h.date, source: h.source, url: h.url, place: h.place, lat: h.lat, lng: h.lng };
     if (!h.kode_wilayah) {
       unlocated.push(item);
       continue;

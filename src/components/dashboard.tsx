@@ -243,16 +243,16 @@ export function MapCard({ data, lang = "id" }: { data: Dashboard; lang?: Lang })
         <CardTitle>{en ? "Coverage and disasters" : "Peta wilayah kerja & bencana"}</CardTitle>
         <CardDescription>
           {en
-            ? "Province tiles, detail down to district. Outlined tiles are affected areas with no network recorded."
-            : "Petak per provinsi, rincian sampai kabupaten/kota. Petak bergaris tepi: wilayah terdampak yang belum ada jaringan tercatat."}
+            ? "By district. Outlined districts are affected by a disaster and have no network recorded."
+            : "Per kabupaten/kota. Wilayah bergaris tepi oranye: terdampak bencana dan belum ada jaringan tercatat."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2 text-xs">
-          <Badge className="bg-status-amber-bg text-status-amber-fg">
+          <Badge className="h-auto whitespace-normal bg-status-amber-bg text-status-amber-fg">
             {en ? "Network areas: sample data" : "Wilayah kerja: data contoh"}
           </Badge>
-          <Badge variant="outline">
+          <Badge variant="outline" className="h-auto whitespace-normal">
             {feed?.fetched_at
               ? `${en ? "Disasters: BMKG & GDACS, updated" : "Bencana: BMKG & GDACS, diperbarui"} ${formatWIB(feed.fetched_at, lang)}`
               : en ? "Disaster data unavailable" : "Data bencana belum tersedia"}
@@ -264,7 +264,7 @@ export function MapCard({ data, lang = "id" }: { data: Dashboard; lang?: Lang })
             {en ? `${s.name} could not be reached at the last update.` : `${s.name} tidak terjangkau saat pembaruan terakhir.`}
           </p>
         ))}
-        <RegionMap regions={data.regions} now={new Date().toISOString()} lang={lang} />
+        <RegionMap regions={data.regions} now={new Date().toISOString()} lang={lang} unlocated={feed?.unlocated} />
         {feed && feed.unlocated.length > 0 && (
           <details className="text-sm">
             <summary className="cursor-pointer text-text-label">

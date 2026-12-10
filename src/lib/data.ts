@@ -18,12 +18,12 @@ export type Region = {
   name: string;
   networks: string[];
   has_data: boolean;
-  hazards: { type: string; date: string; source: string; url: string; place?: string }[];
+  hazards: { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number }[];
 };
 export type HazardMeta = {
   fetched_at: string | null;
   sources: { name: string; ok: boolean }[];
-  unlocated: { type: string; date: string; source: string; url: string; place: string }[];
+  unlocated: { type: string; date: string; source: string; url: string; place: string; lat: number; lng: number }[];
 };
 export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries"> & { beneficiaries: Beneficiary[]; regions: Region[]; hazard_feed?: HazardMeta };
 
@@ -98,16 +98,6 @@ export const PROVINCES: Record<string, string> = {
   "93": "Papua Selatan", "94": "Papua Tengah", "95": "Papua Pegunungan", "96": "Papua Barat Daya",
 };
 
-// Rough geographic tile positions [col, row] for a 17x8 grid map.
-export const TILE: Record<string, [number, number]> = {
-  "11": [0, 0], "12": [1, 1], "14": [2, 1], "21": [3, 1], "13": [1, 2], "15": [2, 2],
-  "19": [3, 2], "17": [1, 3], "16": [2, 3], "18": [2, 4], "31": [4, 5], "36": [3, 6],
-  "32": [4, 6], "33": [5, 6], "34": [5, 7], "35": [6, 6], "51": [7, 6], "52": [8, 6],
-  "53": [9, 6], "61": [5, 2], "65": [7, 1], "64": [7, 2], "62": [6, 3], "63": [7, 4],
-  "76": [8, 3], "73": [8, 4], "72": [9, 2], "74": [9, 4], "75": [10, 1], "71": [11, 1],
-  "82": [12, 2], "81": [12, 4], "96": [13, 2], "92": [14, 2], "94": [15, 3], "91": [16, 2],
-  "95": [16, 3], "93": [16, 4],
-};
 
 export const CATEGORIES: Record<string, string> = {
   A: "Pendanaan & peluang", B: "Keahlian & dukungan teknis", C: "Perangkat & templat",

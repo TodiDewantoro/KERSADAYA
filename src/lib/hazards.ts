@@ -12,6 +12,8 @@ export type Hazard = {
   url: string;
   place: string; // the source's own description of where it happened
   kode_wilayah: string | null; // null = lokasi tidak pasti
+  lat: number;
+  lng: number;
 };
 export type HazardFeed = {
   fetched_at: string | null;
@@ -99,6 +101,8 @@ async function fetchBMKG(): Promise<Hazard[]> {
         url: BMKG + (i === 0 ? "gempaterkini.json" : "gempadirasakan.json"),
         place: g.Wilayah,
         kode_wilayah: kodeAt(lng, lat) ?? kodeByName(ref),
+        lat,
+        lng,
       });
     }
   });
@@ -137,6 +141,8 @@ async function fetchGDACS(): Promise<Hazard[]> {
         url: tag(it, "link").replace(/^http:/, "https:"),
         place: tag(it, "title"),
         kode_wilayah: Number.isFinite(lat) && Number.isFinite(lng) ? kodeAt(lng, lat) : null,
+        lat,
+        lng,
       } satisfies Hazard;
     });
 }
@@ -159,8 +165,8 @@ const cached = <T>(key: string, fn: () => Promise<T>) => {
     }
   };
 };
-const bmkg = cached("bmkg", async () => ({ at: new Date().toISOString(), items: await fetchBMKG() }));
-const gdacs = cached("gdacs", async () => ({ at: new Date().toISOString(), items: await fetchGDACS() }));
+const bmkg = cached("bmkg-v2", async () => ({ at: new Date().toISOString(), items: await fetchBMKG() }));
+const gdacs = cached("gdacs-v2", async () => ({ at: new Date().toISOString(), items: await fetchGDACS() }));
 
 export async function getHazards(): Promise<HazardFeed> {
   const [b, g] = await Promise.allSettled([bmkg(), gdacs()]);

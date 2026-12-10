@@ -1,13 +1,15 @@
-"""Build src/data/kabupaten.json from cahyadsn/wilayah (MIT, Kepmendagri 300.2.2-2138/2025).
+"""Build src/data/kabupaten.json from cahyadsn/wilayah_boundaries (MIT, Kepmendagri 300.2.2-2430/2025).
 
-Usage: python3 -I scripts/build-kabupaten.py <path to wilayah_level_1_2.sql>
-Source: https://github.com/cahyadsn/wilayah/blob/master/db/wilayah_level_1_2.sql
+Usage: python3 -I scripts/build-kabupaten.py <dir with wilayah_boundaries_kab_NN.sql files>
+Source: https://github.com/cahyadsn/wilayah_boundaries/tree/main/db/kab (one file per province)
+(The polygons in cahyadsn/wilayah's wilayah_level_1_2.sql are broken for several
+districts, e.g. Kota Semarang, so they are not used.)
 Keeps kabupaten/kota only (kode NN.NN), with polygons rounded to 0.01 deg (~1 km), finer for small cities.
 """
-import json, re, sys
+import glob, json, re, sys
 
-src = open(sys.argv[1], encoding="utf-8").read()
-row = re.compile(r"\('(\d\d\.\d\d)','([^']*)','[^']*',\s*[-\d.]+,\s*[-\d.]+,[^']*'(\[[^']*\])'")
+src = "".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(sys.argv[1] + "/*kab_*.sql")))
+row = re.compile(r"\('(\d\d\.\d\d)','([^']*)',\s*[-\d.]+,\s*[-\d.]+,\s*'(\[[^']*\])'")
 out = []
 for kode, nama, path in row.findall(src):
     # Nesting depth varies per row; collect every ring (a list of [lat, lng] pairs).
@@ -20,7 +22,7 @@ for kode, nama, path in row.findall(src):
     try:
         rings = collect(json.loads(path))
     except json.JSONDecodeError:
-        rings = []  # malformed in source (e.g. 32.79 Kota Banjar): keep the name, no polygon
+        rings = []  # malformed in source: keep the name, no polygon
     def simplify(nd):
         res = []
         for ring in rings:
