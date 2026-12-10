@@ -25,7 +25,20 @@ export type HazardMeta = {
   sources: { name: string; ok: boolean }[];
   unlocated: { type: string; date: string; source: string; url: string; place: string; lat: number; lng: number }[];
 };
-export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries"> & { beneficiaries: Beneficiary[]; regions: Region[]; hazard_feed?: HazardMeta };
+// image: the page's own photo, or a placeholder; photo_source is set only for a real photo.
+export type ActivityItem = Omit<(typeof sample)["activity_items"][number], "kode_wilayah"> & {
+  kode_wilayah: string | null;
+  sensitive?: boolean;
+  image?: string;
+  photo_source?: string;
+  is_sample?: boolean; // card shows "Data contoh"
+};
+export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activity_items"> & {
+  beneficiaries: Beneficiary[];
+  regions: Region[];
+  activity_items: ActivityItem[];
+  hazard_feed?: HazardMeta;
+};
 
 export const ACTORS = ["LOKADAYA", "JMK", "WLHL", "ILL", "KSO"] as const;
 export const CONFIDENCE_THRESHOLD = Number(process.env.KERSADAYA_CONFIDENCE ?? 0.7);

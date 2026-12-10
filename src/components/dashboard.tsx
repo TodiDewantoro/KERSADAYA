@@ -3,6 +3,8 @@ import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon, LockIcon, Sparkle
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ActivityCarousel } from "@/components/activity-carousel";
+import { Finder } from "@/components/finder";
 import { RegionMap } from "@/components/region-map";
 import { SourceDrawer } from "@/components/source-drawer";
 import {
@@ -10,6 +12,7 @@ import {
   fmt, formatWIB, mergeDuplicates, recentHazards, splitBeneficiaries,
   type Dashboard,
 } from "@/lib/data";
+import { kabName } from "@/lib/hazards";
 
 type Lang = "id" | "en";
 export const LENSES = [
@@ -348,15 +351,22 @@ export function Signals({ items }: { items: Dashboard["signals"] }) {
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col gap-2">
-          {items.map((s, i) => (
+          {items.filter((s) => s.ai_confidence >= CONFIDENCE_THRESHOLD).map((s, i) => (
             <li key={i}>
               <SourceDrawer title="Sinyal inovasi" sources={s.sources} className="block w-full p-2 text-sm">
                 {s.text}
-                <span className="mt-1 block text-xs text-teal">{s.sources.length} sumber</span>
+                <span className="mt-1 block text-xs text-teal">
+                  {s.sources.length} sumber · keyakinan AI {s.ai_confidence.toFixed(2).replace(".", ",")}
+                </span>
               </SourceDrawer>
             </li>
           ))}
         </ul>
+        {items.some((s) => s.ai_confidence < CONFIDENCE_THRESHOLD) && (
+          <p className="mt-2 text-xs text-text-meta">
+            {items.filter((s) => s.ai_confidence < CONFIDENCE_THRESHOLD).length} sinyal ditahan untuk ditinjau (keyakinan AI di bawah {CONFIDENCE_THRESHOLD}).
+          </p>
+        )}
       </CardContent>
     </Card>
   );
@@ -394,9 +404,40 @@ export function Footer({ data, lang = "id" }: { data: Dashboard; lang?: Lang }) 
 
 /* ---------- Lens views ---------- */
 
+// Equal turns: newest item of each network first, then the next round (rule 1: no ranking).
+function roundRobin(items: Dashboard["activity_items"]) {
+  const byNet = new Map<string, typeof items>();
+  for (const a of [...items].sort((x, y) => y.date.localeCompare(x.date)))
+    byNet.set(a.network, [...(byNet.get(a.network) ?? []), a]);
+  const out: typeof items = [];
+  for (let round = 0; out.length < items.length; round++)
+    for (const list of byNet.values()) if (list[round]) out.push(list[round]);
+  return out;
+}
+
 export function MikroView({ data, embed = false }: { data: Dashboard; embed?: boolean }) {
+  const acts = roundRobin(data.activity_items);
   return (
     <div className="grid grid-cols-1 gap-4 p-4 md:p-6 xl:grid-cols-3 [&>*]:min-w-0">
+      <div className="xl:col-span-3">
+        <Finder
+          opportunities={data.ticker.filter((t) => t.type === "opportunity").map((t) => ({ ...t, provinces: "provinces" in t ? (t.provinces as string[]) : [] }))}
+          activities={acts.map((a) => ({ title: a.title, summary: a.summary, network: a.network, url: a.url, kode: a.kode_wilayah, sensitive: "sensitive" in a ? !!a.sensitive : false }))}
+          learning={data.learning}
+        />
+      </div>
+      <div className="xl:col-span-3">
+        <ActivityCarousel
+          items={acts.map((a) => ({
+            id: a.id, network: a.network, type: a.type, title: a.title, date: a.date, url: a.url,
+            summary: a.summary, isSample: a.is_sample,
+            // Sample cards with no kabupaten are national; a live post simply doesn't say.
+            place: a.kode_wilayah ? kabName(a.kode_wilayah) : a.is_sample ? "Nasional" : null,
+            image: a.image, photoSource: a.photo_source,
+            sensitive: "sensitive" in a ? !!a.sensitive : false,
+          }))}
+        />
+      </div>
       <div className="xl:col-span-3"><PillarIndex pillars={data.pillars} /></div>
       <div className="xl:col-span-2"><MapCard data={data} /></div>
       <Beneficiaries data={data} />

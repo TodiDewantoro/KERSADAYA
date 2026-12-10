@@ -30,3 +30,12 @@ Iframe host: dengarkan `message` dengan `data.type === "kersadaya:height"` lalu 
 - **Kabupaten**: titik kejadian dicocokkan dengan poligon di `src/data/kabupaten.json` (514 kab/kota, dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah), MIT, Kepmendagri 300.2.2-2138/2025; bangun ulang dengan `python3 -I scripts/build-kabupaten.py <wilayah_level_1_2.sql>`). Gempa di laut memakai kabupaten acuan yang disebut BMKG bila namanya cocok dengan tepat satu kab/kota; selain itu `kode_wilayah: null` ("lokasi tidak pasti").
 - Sumber yang gagal tidak di-cache; server menunggu 1 jam sebelum mencoba lagi dan menampilkan "tidak terjangkau saat pembaruan terakhir".
 - Wilayah kerja jaringan masih **data contoh**; lapisan bencana adalah **data asli**. Keduanya diberi label terpisah di peta.
+
+## Kegiatan jaringan (sebagian asli)
+
+Carousel "Kegiatan terbaru jaringan" mengambil 2 tulisan terbaru per jaringan dari WordPress mitra lewat `wp-json`, sekali sehari (`src/lib/partner-activities.ts`):
+
+- LOKADAYA: lokadaya.id (kategori liputan-kegiatan) dan lokadana.lokadaya.id
+- KSO: simpulpfb.id
+
+Foto = foto utama tulisan itu (diberi label "Foto: <situs>"). Tanpa foto: ilustrasi per jenis kegiatan di `public/contoh/`. Jaringan lain (JMK, ILL, WLHL) atau situs yang gagal diambil memakai kartu contoh berlabel "Data contoh". Halaman WLHL tidak pernah dibuka.

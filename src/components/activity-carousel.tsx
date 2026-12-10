@@ -1,0 +1,274 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+} from "lucide-react";
+
+export type ActivityCard = {
+  id: string;
+  network: string;
+  type: string;
+  title: string;
+  date: string;
+  place: string | null;
+  isSample?: boolean;
+  summary: string;
+  url: string;
+  // The original page's own photo, or an illustration per activity type.
+  image?: string;
+  // Host of the page the photo came from; unset for illustrations.
+  photoSource?: string;
+  sensitive?: boolean;
+};
+
+const reduceMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Finite carousel on native scroll snap: buttons and markers only start scrolling;
+// state is read back from the settled scroll position.
+export function ActivityCarousel({ items }: { items: ActivityCard[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  const prevBtn = useRef<HTMLButtonElement>(null);
+  const nextBtn = useRef<HTMLButtonElement>(null);
+  const pending = useRef<number | null>(null);
+  const settled = useRef(0);
+  const [current, setCurrent] = useState(0);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+  const [status, setStatus] = useState("");
+
+  const slides = () =>
+    Array.from(track.current?.children ?? []) as HTMLElement[];
+  const nearest = () => {
+    const t = track.current!;
+    const left = t.getBoundingClientRect().left;
+    let best = 0,
+      dist = Infinity;
+    slides().forEach((s, i) => {
+      const d = Math.abs(s.getBoundingClientRect().left - left);
+      if (d < dist) {
+        dist = d;
+        best = i;
+      }
+    });
+    return best;
+  };
+  const scrollToSlide = (i: number) => {
+    const t = track.current!,
+      s = slides()[i];
+    if (!s) return;
+    pending.current = i;
+    setCurrent(i);
+    t.scrollBy({
+      left: s.getBoundingClientRect().left - t.getBoundingClientRect().left,
+      behavior: reduceMotion() ? "auto" : "smooth",
+    });
+  };
+  const step = (dir: 1 | -1) =>
+    scrollToSlide(
+      Math.max(
+        0,
+        Math.min(items.length - 1, (pending.current ?? nearest()) + dir),
+      ),
+    );
+
+  useEffect(() => {
+    const t = track.current;
+    if (!t) return;
+    let frame = 0,
+      timer = 0;
+    const settle = (announce: boolean) => {
+      const end0 = t.scrollLeft >= t.scrollWidth - t.clientWidth - 1;
+      // At the end the last cards can't reach the left edge; keep the card that was asked for.
+      const i = end0 ? Math.max(nearest(), pending.current ?? 0) : nearest();
+      pending.current = null;
+      setCurrent(i);
+      const start = t.scrollLeft <= 1,
+        end = t.scrollLeft >= t.scrollWidth - t.clientWidth - 1;
+      setAtStart(start);
+      setAtEnd(end);
+      // Keep focus on a usable control when the focused one becomes disabled.
+      if (start && document.activeElement === prevBtn.current)
+        nextBtn.current?.focus();
+      if (end && document.activeElement === nextBtn.current)
+        prevBtn.current?.focus();
+      if (announce && i !== settled.current)
+        setStatus(`Kegiatan ${i + 1} dari ${items.length}`);
+      settled.current = i;
+    };
+    const onScroll = () => {
+      if (pending.current === null && !frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          setCurrent(nearest());
+        });
+      if (!("onscrollend" in window)) {
+        clearTimeout(timer);
+        timer = setTimeout(() => settle(true), 120) as unknown as number;
+      }
+    };
+    const onEnd = () => settle(true);
+    t.addEventListener("scroll", onScroll, { passive: true });
+    t.addEventListener("scrollend", onEnd);
+    settle(false);
+    return () => {
+      t.removeEventListener("scroll", onScroll);
+      t.removeEventListener("scrollend", onEnd);
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length]);
+
+  const btn =
+    "inline-flex size-8 items-center justify-center rounded-full border border-border-control bg-surface text-text-strong shadow-button touch-manipulation outline-none hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40";
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label="Kegiatan terbaru jaringan"
+      className="flex flex-col gap-3"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-medium text-text-ink">
+          Kegiatan terbaru jaringan
+        </h2>
+        <div className="flex gap-2">
+          <button
+            ref={prevBtn}
+            type="button"
+            className={btn}
+            onClick={() => step(-1)}
+            disabled={atStart}
+            aria-label="Kegiatan sebelumnya"
+          >
+            <ChevronLeftIcon className="size-4" aria-hidden />
+          </button>
+          <button
+            ref={nextBtn}
+            type="button"
+            className={btn}
+            onClick={() => step(1)}
+            disabled={atEnd}
+            aria-label="Kegiatan berikutnya"
+          >
+            <ChevronRightIcon className="size-4" aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={track}
+        tabIndex={0}
+        role="group"
+        aria-label="Daftar kegiatan"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 touch-manipulation outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:scroll-smooth"
+      >
+        {items.map((a, i) => (
+          <article
+            key={a.id}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} dari ${items.length}`}
+            className="flex w-[min(85%,300px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
+          >
+            {/* Sensitive content never gets an image (rule 5): neutral block keeps cards aligned. */}
+            {a.image && !a.sensitive ? (
+              <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element -- photo hosts are not known ahead of time */}
+              <img
+                src={a.image}
+                alt=""
+                width={600}
+                height={300}
+                // First cards are visible on load; the rest sit off to the right.
+                {...(i >= 3
+                  ? { loading: "lazy" as const, fetchPriority: "low" as const }
+                  : {})}
+                className="aspect-[2/1] w-full bg-surface-subtle object-cover"
+              />
+              {a.photoSource && (
+                <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
+                  Foto: {a.photoSource}
+                </span>
+              )}
+              </div>
+            ) : (
+              <div className="flex aspect-[2/1] w-full items-center justify-center bg-surface-subtle text-text-meta">
+                <FileTextIcon className="size-6" aria-hidden />
+              </div>
+            )}
+            <div className="flex flex-1 flex-col gap-2 p-4">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                {/* Same style for every network: no ranking, no colour per organisation. */}
+                <span className="rounded-md bg-surface-subtle px-1.5 py-0.5 font-semibold tracking-wide text-text-label">
+                  {a.network}
+                </span>
+                <span className="text-text-meta">
+                  {a.type} · {a.date}
+                </span>
+              </div>
+              {a.isSample && (
+                <span className="w-fit rounded-md bg-status-amber-bg px-1.5 py-0.5 text-[11px] font-medium text-status-amber-fg">
+                  Data contoh
+                </span>
+              )}
+              <h3 className="line-clamp-3 text-sm leading-snug font-medium text-text-ink">
+                {a.title}
+              </h3>
+              {a.sensitive ? (
+                <p className="text-xs text-text-meta">
+                  Hanya judul dan tautan.
+                </p>
+              ) : (
+                <>
+                  <p className="line-clamp-3 text-xs text-text-muted">
+                    {a.summary}
+                  </p>
+                  {a.place && (
+                    <p className="text-xs text-text-label">{a.place}</p>
+                  )}
+                </>
+              )}
+              <a
+                href={a.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-auto inline-flex items-center gap-1 text-xs font-medium text-teal hover:underline"
+              >
+                Baca di situs asli{" "}
+                <ExternalLinkIcon className="size-3" aria-hidden />
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p className="sr-only" role="status" aria-live="polite">
+        {status}
+      </p>
+
+      <nav aria-label="Pilih kegiatan" className="flex justify-center gap-1">
+        {items.map((a, i) => (
+          <button
+            key={a.id}
+            type="button"
+            onClick={() => scrollToSlide(i)}
+            aria-label={`Ke kegiatan ${i + 1}: ${a.title}`}
+            aria-current={current === i ? "true" : undefined}
+            className="flex h-6 min-w-6 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {/* Active marker is wider, not only darker. */}
+            <span
+              className={`block h-2 rounded-full transition-all ${current === i ? "w-5 bg-teal" : "w-2 bg-text-secondary/50"}`}
+            />
+          </button>
+        ))}
+      </nav>
+    </section>
+  );
+}

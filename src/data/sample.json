@@ -7,7 +7,8 @@
       "title": "Hibah partisipatif putaran 4 untuk OMS kabupaten",
       "deadline": "2026-12-31",
       "source": "lokadana",
-      "url": "https://lokadana.lokadaya.id/"
+      "url": "https://lokadana.lokadaya.id/",
+      "provinces": []
     },
     {
       "type": "event",
@@ -28,7 +29,8 @@
       "title": "Galang dana bersama untuk pemulihan banjir",
       "deadline": "2027-01-15",
       "source": "galangdaya",
-      "url": "https://galangdaya.id/"
+      "url": "https://galangdaya.id/",
+      "provinces": []
     },
     {
       "type": "resource",
@@ -36,6 +38,27 @@
       "deadline": "",
       "source": "ILL",
       "url": "https://www.near.ngo/"
+    },
+    {
+      "type": "opportunity",
+      "title": "Dana respons cepat untuk OMS di wilayah terdampak gempa Sulawesi Tengah",
+      "deadline": "2026-12-20",
+      "source": "simpulpfb",
+      "url": "https://simpulpfb.id/",
+      "provinces": [
+        "72"
+      ]
+    },
+    {
+      "type": "opportunity",
+      "title": "Beasiswa pelatihan fasilitator kebencanaan untuk NTT dan NTB",
+      "deadline": "2027-01-10",
+      "source": "sadaya",
+      "url": "https://sadaya.network/",
+      "provinces": [
+        "52",
+        "53"
+      ]
     }
   ],
   "pillars": [
@@ -576,7 +599,8 @@
           "label": "Simpul PFB",
           "url": "https://simpulpfb.id/"
         }
-      ]
+      ],
+      "ai_confidence": 0.86
     },
     {
       "text": "Pelatihan evakuasi yang dirancang bersama penyandang disabilitas makin sering dirujuk di wilayah lain.",
@@ -585,7 +609,18 @@
           "label": "JMK Indonesia",
           "url": "https://jmk-indonesia.org/"
         }
-      ]
+      ],
+      "ai_confidence": 0.74
+    },
+    {
+      "text": "Beberapa forum mulai menyusun data pengungsi yang dikelola warga sendiri.",
+      "sources": [
+        {
+          "label": "Simpul PFB",
+          "url": "https://simpulpfb.id/"
+        }
+      ],
+      "ai_confidence": 0.58
     }
   ],
   "source_status": [
@@ -603,6 +638,89 @@
       "name": "lokadaya.id",
       "ok": true,
       "down_days": 0
+    }
+  ],
+  "activity_items": [
+    {
+      "id": "a1",
+      "network": "LOKADAYA",
+      "type": "Pelatihan",
+      "title": "Kelas menyusun proposal hibah untuk OMS kabupaten",
+      "date": "2026-12-06",
+      "kode_wilayah": "72.71",
+      "summary": "Pendampingan dua hari bagi OMS di Kota Palu untuk menyiapkan proposal hibah partisipatif.",
+      "url": "https://lokadaya.id/"
+    },
+    {
+      "id": "a2",
+      "network": "JMK",
+      "type": "Simulasi",
+      "title": "Simulasi evakuasi inklusif bersama organisasi penyandang disabilitas",
+      "date": "2026-12-04",
+      "kode_wilayah": "34.02",
+      "summary": "Warga dan organisasi penyandang disabilitas di Bantul menguji jalur evakuasi tanpa tangga.",
+      "url": "https://jmk-indonesia.org/"
+    },
+    {
+      "id": "a3",
+      "network": "KSO",
+      "type": "Respons",
+      "title": "Posko warga untuk pendataan pengungsi banjir",
+      "date": "2026-12-03",
+      "kode_wilayah": "63.71",
+      "summary": "Simpul jaringan membuka posko pendataan bersama pemerintah kelurahan di Banjarmasin.",
+      "url": "https://simpulpfb.id/"
+    },
+    {
+      "id": "a4",
+      "network": "ILL",
+      "type": "Diskusi",
+      "title": "Forum belajar kepemimpinan lokal dalam aksi kemanusiaan",
+      "date": "2026-12-02",
+      "kode_wilayah": "73.71",
+      "summary": "Diskusi terbuka tentang cara aktor lokal memimpin koordinasi respons di Sulawesi.",
+      "url": "https://www.near.ngo/"
+    },
+    {
+      "id": "a5",
+      "network": "WLHL",
+      "type": "Cerita",
+      "title": "Cerita perubahan kepemimpinan perempuan",
+      "date": "2026-11-30",
+      "kode_wilayah": null,
+      "summary": "",
+      "url": "https://lbhapik.or.id/wlh/",
+      "sensitive": true
+    },
+    {
+      "id": "a6",
+      "network": "LOKADAYA",
+      "type": "Pendanaan",
+      "title": "Putaran baru hibah partisipatif dibuka",
+      "date": "2026-11-28",
+      "kode_wilayah": null,
+      "summary": "Lokadana membuka putaran hibah kecil untuk OMS di tingkat kabupaten, terbuka nasional.",
+      "url": "https://lokadana.lokadaya.id/"
+    },
+    {
+      "id": "a7",
+      "network": "KSO",
+      "type": "Pelatihan",
+      "title": "Pelatihan rencana kontinjensi desa",
+      "date": "2026-11-25",
+      "kode_wilayah": "53.71",
+      "summary": "Forum PRB di Kupang menyusun rencana kontinjensi bersama perangkat desa dan relawan.",
+      "url": "https://simpulpfb.id/"
+    },
+    {
+      "id": "a8",
+      "network": "JMK",
+      "type": "Diskusi",
+      "title": "Temu jaringan relawan Lombok Utara",
+      "date": "2026-11-22",
+      "kode_wilayah": "52.08",
+      "summary": "Relawan berbagi pengalaman pemulihan pascagempa dan kebutuhan pelatihan berikutnya.",
+      "url": "https://jmk-indonesia.org/"
     }
   ]
 }
