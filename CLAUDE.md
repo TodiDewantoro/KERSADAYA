@@ -54,7 +54,7 @@ Partner websites (scrape only new/changed content; prefer API, RSS, sitemap, or 
 | --- | --- | --- | --- |
 | lokadaya.id | LOKADAYA | Agenda, liputan, pustaka (kajian, referensi, materi), OMS count per province | WordPress; best real source |
 | lokadana.lokadaya.id | LOKADAYA | Participatory grants | |
-| galangdaya.id | LOKADAYA | Crowdfunding | JS-rendered |
+| galangdaya.id | LOKADAYA | Crowdfunding | Server-rendered listing at /galang_daya |
 | sadaya.network | to confirm | Facilitator marketplace | |
 | simpulpfb.id | KSO | Info, knowledge, fundraising | |
 | jmk-indonesia.org | JMK | Info & knowledge | JS-rendered |

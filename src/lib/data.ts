@@ -1,4 +1,5 @@
 import sample from "@/data/sample.json";
+import type { LearningItem, TickerItem } from "@/lib/feed-parsers";
 
 export type Source = { label: string; url: string; quote?: string };
 export type Beneficiary = {
@@ -33,7 +34,26 @@ export type ActivityItem = Omit<(typeof sample)["activity_items"][number], "kode
   photo_source?: string;
   is_sample?: boolean; // card shows "Data contoh"
 };
-export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activity_items"> & {
+export type Pillar = {
+  id: string;
+  value: number;
+  change_30d: number | null; // null until there are 30 days of history
+  series: number[];
+  sources: Source[];
+  unit?: string; // computed pillars: what the number counts
+  formula?: string; // computed pillars: draft formula, shown in the source drawer
+  days?: number; // days of history behind the series
+};
+export type Signal = { text: string; sources: Source[]; ai_confidence: number };
+export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activity_items" | "ticker" | "learning" | "pillars" | "signals" | "source_status"> & {
+  pillars: Pillar[];
+  today?: string; // WIB date of this build, for deadline filters
+  pillars_draft?: boolean; // computed with the draft formula, awaiting the PM's decision
+  signals: Signal[];
+  source_status: { name: string; ok: boolean; down_days: number }[];
+  source_checks?: Record<string, boolean>; // today's fetch result per source, for the daily history
+  ticker: TickerItem[];
+  learning: LearningItem[];
   beneficiaries: Beneficiary[];
   regions: Region[];
   activity_items: ActivityItem[];
@@ -51,7 +71,7 @@ export async function getDashboard(): Promise<Dashboard> {
 }
 
 // "1.240" and "1240" both count as the value appearing in the quote.
-const quoteHasValue = (b: Beneficiary) =>
+export const quoteHasValue = (b: Pick<Beneficiary, "value" | "source_quote">) =>
   b.source_quote.replace(/[.\s]/g, "").includes(String(b.value));
 
 export function splitBeneficiaries(all: Beneficiary[]) {
@@ -131,9 +151,9 @@ export const OWNER: Record<string, string> = {
   sadaya: "pemilik belum dikonfirmasi",
 };
 
-export type Module = Dashboard["learning"][number] & { id: string; summary?: string };
+export type Module = LearningItem & { id: string; summary?: string };
 
 // Modules that may go into an AI merge: never sensitive ones (rule 5).
 export function mergeableModules(data: Dashboard) {
-  return (data.learning as Module[]).filter((m) => !("sensitive" in m && m.sensitive) && m.summary);
+  return data.learning.filter((m): m is Module => !m.sensitive && !!m.id && !!m.summary);
 }

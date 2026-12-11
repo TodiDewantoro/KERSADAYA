@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 
 import kabupaten from "@/data/kabupaten.json";
+import { PROVINCES } from "@/lib/data";
 
 export type Hazard = {
   id: string;
@@ -53,6 +54,17 @@ export function kodeByName(name: string): string | null {
   const n = norm(name);
   if (!n) return null;
   const hits = KAB.filter((k) => norm(k.nama) === n);
+  return hits.length === 1 ? hits[0].kode : null;
+}
+
+// A place named by AI: the exact name ("Kota Kupang") first, then the bare name narrowed by province.
+// Anything not exactly one kabupaten/kota stays null ("lokasi tidak pasti").
+export function kodeByPlace(name: string, province?: string): string | null {
+  const full = name.trim().toLowerCase().replace(/^kab\.?\s+/, "kabupaten ");
+  const exact = KAB.filter((k) => k.nama.toLowerCase() === full);
+  if (exact.length === 1) return exact[0].kode;
+  const prov = province ? Object.entries(PROVINCES).find(([, v]) => v.toLowerCase() === province.trim().toLowerCase())?.[0] : undefined;
+  const hits = KAB.filter((k) => norm(k.nama) === norm(name) && (!prov || k.kode.startsWith(`${prov}.`)));
   return hits.length === 1 ? hits[0].kode : null;
 }
 
@@ -155,8 +167,9 @@ const RETRY_AFTER = 3600e3;
 const failedAt: Record<string, number> = {};
 // Tag on every outside source; /api/refresh expires it so the daily cron refetches everything.
 export const SOURCES_TAG = "sources";
-export const cached = <T>(key: string, fn: () => Promise<T>) => {
-  const get = unstable_cache(fn, [key], { revalidate: REFRESH, tags: [SOURCES_TAG] });
+export const STORE_TAG = "store";
+export const cached = <T>(key: string, fn: () => Promise<T>, tag = SOURCES_TAG) => {
+  const get = unstable_cache(fn, [key], { revalidate: REFRESH, tags: [tag] });
   return async () => {
     if (Date.now() - (failedAt[key] ?? 0) < RETRY_AFTER) throw new Error(`${key}: waiting before retry`);
     try {

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cached } from "@/lib/hazards";
+import { clip, text } from "@/lib/text";
 
 // Real activity posts from partner WordPress sites, through their public REST API (wp-json).
 // Title, date, link, excerpt and featured photo come from the site as published.
@@ -27,15 +28,6 @@ const SOURCES: Source[] = [
 ];
 const PER_NETWORK = 2;
 
-const ENTITIES: Record<string, string> = { amp: "&", quot: '"', apos: "'", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", lt: "<", gt: ">" };
-const decode = (s: string) =>
-  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
-    e[0] === "#" ? String.fromCodePoint(parseInt(e[1] === "x" || e[1] === "X" ? e.slice(2) : e.slice(1), e[1] === "x" || e[1] === "X" ? 16 : 10)) : (ENTITIES[e.toLowerCase()] ?? m),
-  );
-const text = (html: string) => decode(html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
-// A short excerpt, not a copy of the article (rule 8).
-const clip = (s: string, n = 180) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n)).replace(/[,.;:]$/, "") + "…");
-
 type Post = {
   id: number;
   date: string;
@@ -46,8 +38,8 @@ type Post = {
   _embedded?: { "wp:featuredmedia"?: { source_url?: string }[] };
 };
 
-async function fetchSource(s: Source): Promise<PartnerActivity[]> {
-  const url = `${s.site}/wp-json/wp/v2/posts?per_page=${PER_NETWORK}&_embed=wp:featuredmedia${s.query ? "&" + s.query : ""}`;
+async function fetchSource(s: Source, n = PER_NETWORK): Promise<PartnerActivity[]> {
+  const url = `${s.site}/wp-json/wp/v2/posts?per_page=${n}&_embed=wp:featuredmedia${s.query ? "&" + s.query : ""}`;
   const res = await fetch(url, { headers: { "User-Agent": "KERSADAYA-prototype/0.1" }, signal: AbortSignal.timeout(10000), cache: "no-store" });
   if (!res.ok) throw new Error(`${s.site}: HTTP ${res.status}`);
   const posts = (await res.json()) as Post[];
@@ -91,23 +83,31 @@ async function fetchJMK(): Promise<PartnerActivity[]> {
 
 // ILL (near.ngo) is not here: the site answers automated requests with a captcha.
 const fetchers = [
-  ...SOURCES.map((s) => ({ network: s.network, get: cached(`wp-v2:${s.site}`, async () => ({ at: new Date().toISOString(), items: await fetchSource(s) })) })),
-  { network: "JMK", get: cached("jmk-v2", async () => ({ at: new Date().toISOString(), items: await fetchJMK() })) },
+  ...SOURCES.map((s) => ({ network: s.network, name: new URL(s.site).hostname, get: cached(`wp-v2:${s.site}`, async () => ({ at: new Date().toISOString(), items: await fetchSource(s) })) })),
+  { network: "JMK", name: "jmk-indonesia.org", get: cached("jmk-v2", async () => ({ at: new Date().toISOString(), items: await fetchJMK() })) },
 ];
 
 // Newest PER_NETWORK posts per network. A network whose sites all failed is left out,
 // so the caller keeps its sample cards.
 // fetched_at: the oldest successful fetch, so "Diperbarui" never overstates freshness.
-export async function getPartnerActivities(): Promise<{ byNet: Map<string, PartnerActivity[]>; fetched_at: string | null }> {
+export async function getPartnerActivities(): Promise<{ byNet: Map<string, PartnerActivity[]>; fetched_at: string | null; sources: Record<string, boolean> }> {
   const results = await Promise.allSettled(fetchers.map((f) => f.get()));
   const byNet = new Map<string, PartnerActivity[]>();
   let fetched_at: string | null = null;
+  const sources: Record<string, boolean> = {};
   results.forEach((r, i) => {
+    sources[fetchers[i].name] = r.status === "fulfilled";
     if (r.status === "rejected") return console.error("partner activities:", r.reason);
     const net = fetchers[i].network;
     byNet.set(net, [...(byNet.get(net) ?? []), ...r.value.items]);
     if (!fetched_at || r.value.at < fetched_at) fetched_at = r.value.at;
   });
   for (const [net, list] of byNet) byNet.set(net, list.sort((a, b) => b.date.localeCompare(a.date)).slice(0, PER_NETWORK));
-  return { byNet, fetched_at };
+  return { byNet, fetched_at, sources };
+}
+
+// For AI extraction (daily cron): the newest 10 posts per site, so the index has enough to count.
+export async function extractionCandidates(): Promise<PartnerActivity[]> {
+  const results = await Promise.allSettled([...SOURCES.map((s) => fetchSource(s, 10)), fetchJMK()]);
+  return results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
 }

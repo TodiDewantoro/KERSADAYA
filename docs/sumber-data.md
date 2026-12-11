@@ -14,8 +14,16 @@
 | Foto kegiatan | Asli bila ada | Foto utama WordPress, atau `og:image` halaman | `src/lib/activity-photos.ts` |
 | Kegiatan ILL | Contoh | near.ngo memblokir dengan captcha | — |
 | Kegiatan WLHL | Contoh | Konten sensitif, hanya judul dan tautan | — |
-| Ticker peluang, agenda, sumber daya | Contoh (bencana di ticker asli) | — | `sample.json` |
-| Indeks 6 pilar, aktivitas, penerima manfaat, Pojok Belajar, sinyal inovasi | Contoh | — | `sample.json` |
+| Ticker: panggilan hibah | Asli | lokadana.lokadaya.id kategori 8 (panggilan-hibah), `wp-json`. Tenggat belum diambil (ada di isi teks, perlu ekstraksi AI), jadi yang tampil tanggal diumumkan | `src/lib/partner-feeds.ts` |
+| Ticker: agenda | Asli | lokadaya.id `mec-events`, tanggal mulai dari JSON-LD halaman acara; hanya acara yang belum mulai | `src/lib/partner-feeds.ts` |
+| Ticker: galang dana | Asli | galangdaya.id/galang_daya (HTML dari server), "N hari lagi" → tanggal tenggat; 3 tenggat terdekat | `src/lib/partner-feeds.ts` |
+| Pojok Belajar: pustaka LOKADAYA | Asli | lokadaya.id `dlm_download` (345 materi), kategori unduhan dipetakan ke kategori A–H | `src/lib/partner-feeds.ts`, `src/lib/feed-parsers.ts` |
+| Pojok Belajar: fasilitasi sadaya | Asli | sadaya.network `wp-json` (laporan fasilitasi, kategori B; tulisan terbaru 2022) | `src/lib/partner-feeds.ts` |
+| Ticker dan Pojok Belajar sumber lain | Contoh, berlabel "contoh" per butir | — | `sample.json` |
+| Lokasi kegiatan, tenggat hibah, penerima manfaat, sinyal inovasi, tanggapan bencana | Analisis AI dari isi halaman mitra, kutipan diperiksa; sampai ada hasil, penerima manfaat dan sinyal memakai contoh | Claude (Batch API) | `src/lib/extraction.ts`, `src/lib/pipeline.ts` |
+| Indeks 6 pilar | Rumus draf dari data di atas (keputusan terbuka #12); contoh sebelum run harian pertama | — | `src/lib/index-6.ts` |
+| Riwayat bencana 30 hari | Asli, ditimbun setiap hari (melewati batas 15 kejadian BMKG) | `history.json` di Vercel Blob | `src/lib/pipeline.ts` |
+| Aktivitas per bulan | Contoh | — | `sample.json` |
 | Wilayah kerja jaringan (16 kab/kota) | Contoh | — | `sample.json` |
 | Batas kabupaten/kota | Asli | cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025, 514 kab/kota | `src/data/kabupaten.json`, `src/data/peta.json` |
 
@@ -30,14 +38,13 @@
 
 - Diambil 2 tulisan terbaru per jaringan. Judul, tanggal, tautan, dan foto apa adanya dari situs. Ringkasan = kutipan pembuka artikel, dipotong ±180 karakter (bukan salinan penuh).
 - Lokasi kabupaten **tidak diisi** untuk tulisan asli (tulisan tidak punya kolom wilayah; tidak ditebak). Mengisinya tugas ekstraksi AI.
-- Bila satu situs gagal, kartu contoh jaringan itu muncul lagi.
+- Bila satu situs gagal, kartu contoh jaringan itu muncul lagi. Sama untuk ticker dan Pojok Belajar: butir asli menggantikan butir contoh dari sumber yang sama; sumber yang gagal atau belum tersambung tetap memakai contoh berlabel.
 - Situs yang dicek tapi belum dipakai:
   - **near.ngo (ILL)**: semua permintaan otomatis (halaman, RSS, sitemap) dijawab captcha SiteGround. Tidak diakali.
-  - **galangdaya.id**: dibangun dengan JavaScript, tanpa `wp-json` dan tanpa `og:image`.
-  - **sadaya.network**: pemilik belum dikonfirmasi.
-  - **sherpa.penabuluoxfam.or.id**: banyak artikel masih teks placeholder.
+  - **sadaya.network**: pemilik belum dikonfirmasi (dipakai di Pojok Belajar, belum di kegiatan).
+  - **sherpa.penabuluoxfam.or.id**: sitemap hanya berisi 5 halaman bagian; banyak artikel masih teks placeholder.
   - **oxindash.penabulu.id**: belum bisa diakses.
-  - **lbhapik.or.id/wlh/ (WLHL)**: sengaja tidak dibuka (aturan konten sensitif).
+  - **lbhapik.or.id/wlh/ (WLHL)**: kode tidak pernah membuka halamannya (aturan konten sensitif). Bagian /wlh/ hanya punya halaman profil dan anggota, tanpa daftar cerita. Tulisan LBH APIK lainnya bukan milik WLHL, jadi tidak diatributkan ke WLHL.
 
 ## Foto
 

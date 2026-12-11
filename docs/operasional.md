@@ -21,8 +21,9 @@ npm run typecheck && npm run lint && npm run build
 | `AUTH_SECRET` | Ya | Kunci sesi Auth.js |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Untuk login Google | OAuth client; redirect URI `<domain>/api/auth/callback/google` |
 | `KERSADAYA_DEV_LOGIN` | Lokal saja | `1` = tombol "Masuk sebagai demo"; selalu mati di produksi |
-| `ANTHROPIC_API_KEY` | Untuk Gabungkan knowledge | Kunci Claude API (di lokal bisa `ant auth login`) |
+| `ANTHROPIC_API_KEY` | Untuk Gabungkan knowledge dan ekstraksi harian | Kunci Claude API (di lokal bisa `ant auth login`). Tanpa kunci, pipeline tetap menyimpan riwayat; ekstraksi dilewati |
 | `CRON_SECRET` | Ya di produksi | Kunci untuk `/api/refresh` |
+| `BLOB_READ_WRITE_TOKEN` | Ya di produksi | Vercel Blob (store privat) untuk riwayat harian dan hasil ekstraksi AI. Kosong di lokal: file disimpan di `.data/` |
 | `KERSADAYA_REFRESH_SECONDS` | Tidak | Umur cache sumber luar, default 86400 |
 | `KERSADAYA_HAZARD_DAYS` | Tidak | Jendela "terkini", default 30 |
 | `KERSADAYA_CONFIDENCE` | Tidak | Ambang keyakinan AI, default 0,7 |
@@ -50,11 +51,29 @@ npx vercel env add NAMA production
 npx vercel deploy --prod     # variabel baru berlaku setelah deploy ulang
 ```
 
+## Pemeriksaan otomatis (CI)
+
+Setiap push ke `main` dan setiap pull request menjalankan `.github/workflows/ci.yml`: typecheck, lint, test, build. Di lokal:
+
+```bash
+npm run typecheck && npm run lint && npm test && npm run build
+```
+
+Test (`tests/`, Vitest) memeriksa aturan wajib PM (kutipan memuat angka, ambang keyakinan, penerima manfaat tidak dijumlah, kode wilayah tingkat kabupaten, konten sensitif tanpa ringkasan dan tidak masuk Gabungkan, label data contoh) dan pengurai sumber mitra.
+
 ## Pembaruan harian
 
 - Jadwal: `vercel.json`, `0 23 * * *` (06.00 WIB). Cek: `npx vercel crons ls`.
 - Jalankan sekarang: `npx vercel crons run /api/refresh`.
-- Panggilan tanpa kunci ditolak (401). Jawaban sukses memuat `hazards_fetched_at`, `activities_fetched_at`, dan jumlah kegiatan asli.
+- Panggilan tanpa kunci ditolak (401). Jawaban sukses memuat `hazards_fetched_at`, `activities_fetched_at`, jumlah kegiatan asli, `ai` (`collected`, `submitted`, `pending`, atau `error`), nilai Indeks hari ini, dan `sources_down`.
+- Batas waktu route 300 detik (`maxDuration`).
+- Ekstraksi AI punya jeda satu hari: halaman dikirim hari ini, hasilnya diambil pada run besok.
+- Uji lokal tanpa biaya AI: `CRON_SECRET=x ANTHROPIC_API_KEY=palsu npm run dev`, lalu `curl -H "Authorization: Bearer x" localhost:3000/api/refresh`. Hasilnya di `.data/`.
+
+## Feed tenggat
+
+- `/feed/tenggat.ics` (kalender) dan `/feed/tenggat.xml` (RSS). Per provinsi: `?provinsi=72` (kode Kemendagri). Butir nasional selalu ikut.
+- Hanya butir asli yang punya tenggat atau tanggal mulai; data contoh tidak pernah masuk feed.
 
 ## Membangun ulang data peta
 

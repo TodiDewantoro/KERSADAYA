@@ -43,6 +43,9 @@ export function SourceDrawer({
               {s.quote && (
                 <blockquote className="mb-2 border-l-2 border-teal pl-3 text-text-strong italic">“{s.quote}”</blockquote>
               )}
+              {!s.url ? (
+                <span className="font-medium text-text-strong">{s.label}</span>
+              ) : (
               <a
                 href={s.url}
                 target="_blank"
@@ -52,6 +55,7 @@ export function SourceDrawer({
                 {s.label}
                 <ExternalLinkIcon className="size-3.5" aria-hidden />
               </a>
+              )}
             </li>
           ))}
         </ul>

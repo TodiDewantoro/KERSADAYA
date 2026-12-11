@@ -4,6 +4,7 @@ import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon, LockIcon, Sparkle
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ActivityCarousel } from "@/components/activity-carousel";
+import { Deadlines } from "@/components/deadlines";
 import { Finder } from "@/components/finder";
 import { RegionMap } from "@/components/region-map";
 import { SourceDrawer } from "@/components/source-drawer";
@@ -57,7 +58,7 @@ export function Header({ data, lens, base }: { data: Dashboard; lens: Lens; base
 /* ---------- Ticker ---------- */
 
 const TICKER_TYPE: Record<string, string> = {
-  opportunity: "Peluang", event: "Agenda", resource: "Sumber daya baru", disaster: "Bencana",
+  opportunity: "Peluang", event: "Agenda", resource: "Sumber daya baru", campaign: "Galang dana", disaster: "Bencana",
 };
 
 export function Ticker({ items }: { items: Dashboard["ticker"] }) {
@@ -75,8 +76,13 @@ export function Ticker({ items }: { items: Dashboard["ticker"] }) {
             {TICKER_TYPE[it.type]}
           </span>
           <span>{it.title}</span>
-          {it.deadline && <span className="text-xs text-text-meta">· s.d. {it.deadline}</span>}
+          {it.deadline ? (
+            <span className="text-xs text-text-meta">· {it.type === "event" ? "mulai" : "s.d."} {it.deadline}</span>
+          ) : (
+            it.date && <span className="text-xs text-text-meta">· diumumkan {it.date}</span>
+          )}
           <span className="text-xs text-text-meta">· {it.source}</span>
+          {it.is_sample && <span className="text-xs text-status-amber-fg">· contoh</span>}
         </a>
       </li>
     ));
@@ -102,7 +108,9 @@ function Sparkline({ series }: { series: number[] }) {
   );
 }
 
-function Change({ n, en }: { n: number; en?: boolean }) {
+function Change({ n, en, days }: { n: number | null; en?: boolean; days?: number }) {
+  if (n === null)
+    return <span className="text-xs text-text-meta">{en ? `${days ?? 0} days of history` : `riwayat baru ${days ?? 0} hari`}</span>;
   // Neutral styling: a network is only compared to its own past (rule 1).
   const Icon = n > 0 ? ArrowUpRightIcon : n < 0 ? ArrowDownRightIcon : ArrowRightIcon;
   return (
@@ -114,20 +122,24 @@ function Change({ n, en }: { n: number; en?: boolean }) {
   );
 }
 
-export function PillarIndex({ pillars }: { pillars: Dashboard["pillars"] }) {
+export function PillarIndex({ pillars, draft }: { pillars: Dashboard["pillars"]; draft?: boolean }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Indeks KERSADAYA</CardTitle>
-        <CardDescription>Enam pilar kekuatan kolektif, 30 hari terakhir. Ketuk angka untuk melihat sumbernya.</CardDescription>
+        <CardDescription>
+          Enam pilar kekuatan kolektif, 30 hari terakhir. Ketuk angka untuk melihat sumbernya.
+          {draft && " Rumus masih draf dan menunggu keputusan PM; angka dibandingkan hanya dengan masa lalunya sendiri."}
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
         {pillars.map((p) => (
-          <SourceDrawer key={p.id} title={`Pilar ${PILLAR_NAMES[p.id]}`} sources={p.sources} className="flex flex-col gap-1 border border-border-subtle p-3">
+          <SourceDrawer key={p.id} title={`Pilar ${PILLAR_NAMES[p.id]}`} sources={p.sources} meta={p.formula && `Rumus draf: ${p.formula}`} className="flex flex-col gap-1 border border-border-subtle p-3">
             <span className="text-xs text-text-label">{PILLAR_NAMES[p.id]}</span>
             <span className="text-2xl font-semibold text-text-ink">{p.value}</span>
-            <Change n={p.change_30d} />
-            <Sparkline series={p.series} />
+            {p.unit && <span className="text-xs text-text-muted">{p.unit}</span>}
+            <Change n={p.change_30d} days={p.days} />
+            {p.series.length > 1 && <Sparkline series={p.series} />}
           </SourceDrawer>
         ))}
       </CardContent>
@@ -308,11 +320,12 @@ export function Learning({ items, embed = false }: { items: Dashboard["learning"
                 {l.title}
               </a>
               {/* Sensitive content: title + link only (rule 5). */}
-              {"sensitive" in l && l.sensitive ? (
+              {l.sensitive ? (
                 <span className="text-xs text-text-meta">{l.source} · hanya judul dan tautan</span>
               ) : (
                 <span className="text-xs text-text-muted">
                   {l.category} · {CATEGORIES[l.category]} · {l.region} · {l.source}
+                  {l.is_sample && <span className="text-status-amber-fg"> · contoh</span>}
                 </span>
               )}
             </li>
@@ -421,7 +434,7 @@ export function MikroView({ data, embed = false }: { data: Dashboard; embed?: bo
     <div className="grid grid-cols-1 gap-4 p-4 md:p-6 xl:grid-cols-3 [&>*]:min-w-0">
       <div className="xl:col-span-3">
         <Finder
-          opportunities={data.ticker.filter((t) => t.type === "opportunity").map((t) => ({ ...t, provinces: "provinces" in t ? (t.provinces as string[]) : [] }))}
+          opportunities={data.ticker.filter((t) => t.type === "opportunity" || t.type === "campaign").map((t) => ({ ...t, provinces: t.provinces ?? [] }))}
           activities={acts.map((a) => ({ title: a.title, summary: a.summary, network: a.network, url: a.url, kode: a.kode_wilayah, sensitive: "sensitive" in a ? !!a.sensitive : false }))}
           learning={data.learning}
         />
@@ -439,7 +452,8 @@ export function MikroView({ data, embed = false }: { data: Dashboard; embed?: bo
           }))}
         />
       </div>
-      <div className="xl:col-span-3"><PillarIndex pillars={data.pillars} /></div>
+      <div className="xl:col-span-3"><Deadlines items={data.ticker} today={data.today ?? data.updated_at.slice(0, 10)} /></div>
+      <div className="xl:col-span-3"><PillarIndex pillars={data.pillars} draft={data.pillars_draft} /></div>
       <div className="xl:col-span-2"><MapCard data={data} /></div>
       <Beneficiaries data={data} />
       <Activities items={data.activities} />

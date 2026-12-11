@@ -24,6 +24,11 @@ Prototype bursa pengetahuan dan sumber daya untuk 5 jaringan: LOKADAYA, JMK, WLH
 | Data bencana (BMKG, GDACS) | **Asli**, diperbarui harian |
 | Kegiatan jaringan LOKADAYA, KSO, JMK | **Asli** (judul, tanggal, tautan, foto), diperbarui harian |
 | Kegiatan ILL, WLHL | Contoh |
-| Indeks 6 pilar, aktivitas, penerima manfaat, wilayah kerja, Pojok Belajar, sinyal inovasi | Contoh |
+| Ticker (hibah lokadana, agenda lokadaya, galang dana), Pojok Belajar (pustaka lokadaya, sadaya) | **Asli**, sisanya contoh berlabel |
+| Tenggat terdekat + feed RSS/iCal per provinsi | **Asli** |
+| Riwayat harian (bencana, status sumber, Indeks) | Dibangun, tersimpan di Vercel Blob; butuh `BLOB_READ_WRITE_TOKEN` di produksi |
+| Ekstraksi AI (lokasi, tenggat hibah, penerima manfaat, sinyal inovasi, tanggapan bencana) | Dibangun; belum dijalankan dengan kunci sungguhan |
+| Indeks 6 pilar | Rumus draf dari data asli setelah run harian pertama; menunggu keputusan PM |
+| Aktivitas per bulan, wilayah kerja | Contoh |
 | Gabungkan knowledge (AI) | Dibangun; di produksi belum bisa dipakai (login Google dan kunci Anthropic belum diatur) |
 | Deploy | Vercel, cron harian 06.00 WIB |

@@ -66,6 +66,12 @@ foto ────────┘
 - Setiap sumber luar dibungkus `cached()` di `src/lib/hazards.ts`: cache Next.js 24 jam (`KERSADAYA_REFRESH_SECONDS`), bertag `sources`.
 - Gagal tidak di-cache. Sumber yang gagal didiamkan 1 jam sebelum dicoba lagi, supaya halaman tetap cepat.
 - **Cron Vercel** (`vercel.json`) memanggil `/api/refresh` setiap hari 23.00 UTC = 06.00 WIB. Route ini memeriksa `Authorization: Bearer $CRON_SECRET`, mengakhiri cache bertag `sources`, lalu memuat ulang semua sumber sekali.
+- Sesudah itu `/api/refresh` menjalankan **pipeline harian** (`src/lib/pipeline.ts`), tanpa database:
+  1. Mengambil hasil batch ekstraksi AI kemarin (bila sudah selesai), memeriksa setiap fakta (`src/lib/extraction.ts`), lalu menyimpannya.
+  2. Mengirim halaman mitra yang baru atau berubah (hash teks) sebagai satu batch baru, maksimal 30 halaman. Halaman sensitif tidak pernah dikirim.
+  3. Menyimpan riwayat hari ini: status tiap sumber, nilai Indeks, kejadian bencana, materi dan agenda.
+  4. Mengakhiri cache bertag `store`, sehingga dashboard membaca file yang baru.
+- Penyimpanan (`src/lib/store.ts`): file JSON di Vercel Blob privat (`BLOB_READ_WRITE_TOKEN`), atau `.data/` di lokal. `history.json`, `extractions.json`, `batch-texts.json`. Baca gagal = berhenti (tidak menimpa riwayat dengan data kosong).
 - Waktu "Diperbarui" yang tampil = waktu pengambilan sukses **paling lama** di antara sumbernya, supaya tidak melebih-lebihkan kesegaran.
 
 ## Aturan yang ditegakkan di kode
@@ -77,5 +83,7 @@ foto ────────┘
 | Kutipan harus memuat angka; keyakinan < 0,7 ditahan | `data.ts` (`KERSADAYA_CONFIDENCE`) |
 | Lokasi berhenti di kabupaten | Hanya `kode_wilayah` Kemendagri; lokasi tidak pasti = `null` |
 | Konten sensitif hanya judul + tautan | Flag `sensitive`; halaman WLHL tidak pernah diambil |
-| Data contoh berlabel | `is_sample` → badge "Data contoh" |
+| Data contoh berlabel | `is_sample` → badge "Data contoh" dan label "contoh" per butir; feed RSS/iCal tidak memuat data contoh |
+| Fakta AI harus ada di halaman | `checkExtraction`: kutipan dicocokkan dengan teks halaman; angka harus ada di kutipan; tempat di-resolve ke satu kabupaten atau `null`; halaman sensitif tidak menyimpan apa pun |
+| Laporan ganda tidak dijumlah | `markDuplicates` di `extraction.ts` mengisi `duplicate_of` |
 | Atribusi BMKG dan GDACS | Peta dan footer |
