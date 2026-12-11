@@ -1,0 +1,40 @@
+# KERSADAYA on the TRACE server, as its own compose project in ~/kersadaya.
+# It joins TRACE's Docker network so TRACE's Caddy can reach it as kersadaya:3000;
+# TRACE deploys never touch it. See deploy/README.md.
+name: kersadaya
+
+services:
+  kersadaya:
+    image: kersadaya-prod
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AUTH_TRUST_HOST: "true" # behind Caddy
+      NODE_OPTIONS: --max-old-space-size=256
+    volumes: [data:/app/.data]
+    networks: [trace]
+    mem_limit: 384m
+
+  # Daily refresh at 23:00 UTC (06:00 WIB): what Vercel Cron did. 300 s: the route's own limit.
+  cron:
+    image: curlimages/curl:8.11.1
+    restart: unless-stopped
+    env_file: .env
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          now=$$(date -u +%s)
+          sleep $$(( (82800 - now % 86400 + 86400) % 86400 + 1 ))
+          curl -fsS -m 320 -H "Authorization: Bearer $$CRON_SECRET" http://kersadaya:3000/api/refresh || echo "refresh failed"
+        done
+    networks: [trace]
+    mem_limit: 32m
+
+volumes:
+  data:
+
+networks:
+  trace:
+    name: trace_default
+    external: true

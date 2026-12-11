@@ -61,6 +61,10 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 Test (`tests/`, Vitest) memeriksa aturan wajib PM (kutipan memuat angka, ambang keyakinan, penerima manfaat tidak dijumlah, kode wilayah tingkat kabupaten, konten sensitif tanpa ringkasan dan tidak masuk Gabungkan, label data contoh) dan pengurai sumber mitra.
 
+## Server TRACE (sementara, untuk demo)
+
+Selain Vercel, KERSADAYA bisa berjalan di server TRACE di `https://kersadaya.trace-app.web.id`. Lihat [deploy/README.md](../deploy/README.md).
+
 ## Pembaruan harian
 
 - Jadwal: `vercel.json`, `0 23 * * *` (06.00 WIB). Cek: `npx vercel crons ls`.
