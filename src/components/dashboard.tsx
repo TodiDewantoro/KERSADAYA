@@ -35,7 +35,7 @@ export function Header({ data, lens, base }: { data: Dashboard; lens: Lens; base
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-lg font-semibold tracking-tight text-teal">KERSADAYA</span>
         {data.is_sample && (
-          <Badge className="bg-status-amber-bg text-status-amber-fg">{en ? "Sample data" : "Data contoh"}</Badge>
+          <Badge className="bg-status-amber-bg text-status-amber-fg">{en ? "Partly sample data" : "Sebagian data contoh"}</Badge>
         )}
         <span className="text-xs text-text-meta">
           {en ? "Updated" : "Diperbarui"} {formatWIB(data.updated_at, en ? "en" : "id")}

@@ -152,7 +152,10 @@ export async function runPipeline(data: Dashboard) {
   try {
     const client = new Anthropic();
     const { collected, pending } = await collectBatch(client, store);
-    ai = { collected, pending, submitted: pending ? 0 : await submitBatch(client, store, data, today) };
+    // AI_DAYS (WIB dates, comma-separated): submit new pages only on those days. Collecting is always on.
+    const days = process.env.AI_DAYS?.split(",").map((d) => d.trim()).filter(Boolean) ?? [];
+    const submitToday = !days.length || days.includes(today);
+    ai = { collected, pending, submitted: pending || !submitToday ? 0 : await submitBatch(client, store, data, today) };
   } catch (e) {
     console.error("extraction:", e);
     ai = { error: e instanceof Error ? e.message : String(e) };

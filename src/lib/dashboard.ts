@@ -151,7 +151,10 @@ export async function getLiveDashboard(): Promise<Dashboard> {
 
   return {
     ...data,
-    is_sample: true, // parts of the page still use sample data
+    // Oldest live fetch, so "Diperbarui" never overstates freshness (rule 7).
+    updated_at: [activities_fetched_at, feed.fetched_at].filter(Boolean).sort()[0] ?? new Date().toISOString(),
+    // Badge only while some part still shows sample data (rule 6).
+    is_sample: samples.length > 0 || !workLive || !facts.length || !signals.length,
     today,
     activity_items,
     activities_fetched_at,

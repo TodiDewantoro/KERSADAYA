@@ -11,6 +11,9 @@ services:
     environment:
       AUTH_TRUST_HOST: "true" # behind Caddy
       NODE_OPTIONS: --max-old-space-size=256
+      # Save cost before the demo: AI extraction submits only on these WIB dates (empty = daily).
+      # A batch is collected on the next run, so 21 Dec's results show on 22 Dec.
+      AI_DAYS: "2026-12-18,2026-12-21"
     volumes: [data:/app/.data]
     networks: [trace]
     mem_limit: 384m
