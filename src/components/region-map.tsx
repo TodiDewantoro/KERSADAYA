@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import peta from "@/data/peta.json";
-import { formatWIB, PROVINCES, recentHazards, type Region } from "@/lib/data";
+import { ACTORS, formatWIB, PROVINCES, recentHazards, type Region } from "@/lib/data";
 
 type Lang = "id" | "en";
 type Dot = { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number; kode?: string };
@@ -20,6 +20,7 @@ const T = {
     gap: "Terdampak bencana, belum ada jaringan tercatat",
     pick: "Pilih kabupaten/kota di peta atau di daftar bawah.",
     networks: "Jaringan",
+    all: "Semua jaringan",
     noNetworks: "Belum ada jaringan tercatat",
     emptyRegion: "Belum ada data untuk wilayah ini. Ini bukan berarti tidak ada kegiatan.",
     noted: "Wilayah dengan catatan",
@@ -41,6 +42,7 @@ const T = {
     gap: "Affected by disaster, no network recorded",
     pick: "Select a district on the map or in the list below.",
     networks: "Networks",
+    all: "All networks",
     noNetworks: "No network recorded",
     emptyRegion: "No data for this area yet. This does not mean there is no activity.",
     noted: "Districts with records",
@@ -59,7 +61,7 @@ const NAMES = new Map(peta.items.map((i) => [i.kode, i.nama]));
 const xy = (lng: number, lat: number) => [(lng - peta.lng0) * peta.k, (peta.lat0 - lat) * peta.k];
 
 export function RegionMap({
-  regions,
+  regions: allRegions,
   now,
   lang = "id",
   unlocated = [],
@@ -73,6 +75,9 @@ export function RegionMap({
   const today = new Date(now);
   const [showWork, setShowWork] = useState(true);
   const [showHazard, setShowHazard] = useState(true);
+  // One network's work area against current disasters: its own picture, not a comparison (rule 1).
+  const [net, setNet] = useState("");
+  const regions = net ? allRegions.map((r) => ({ ...r, networks: r.networks.filter((n) => n === net) })) : allRegions;
 
   const byKode = new Map(regions.map((r) => [r.kode_wilayah, r]));
   const state = (kode: string) => {
@@ -185,6 +190,15 @@ export function RegionMap({
         <label className="inline-flex items-center gap-2">
           <input type="checkbox" checked={showHazard} onChange={(e) => setShowHazard(e.target.checked)} className="accent-teal" />
           {t.hazard}
+        </label>
+        <label className="inline-flex items-center gap-2">
+          {t.networks}
+          <select value={net} onChange={(e) => setNet(e.target.value)} className="h-8 rounded-lg border border-border-control bg-surface px-2 text-sm">
+            <option value="">{t.all}</option>
+            {ACTORS.map((a) => (
+              <option key={a} value={a}>{a}</option>
+            ))}
+          </select>
         </label>
       </div>
 

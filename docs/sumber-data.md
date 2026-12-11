@@ -21,7 +21,8 @@
 | Pojok Belajar: fasilitasi sadaya | Asli | sadaya.network `wp-json` (laporan fasilitasi, kategori B; tulisan terbaru 2022) | `src/lib/partner-feeds.ts` |
 | Ticker dan Pojok Belajar sumber lain | Contoh, berlabel "contoh" per butir | — | `sample.json` |
 | Lokasi kegiatan, tenggat hibah, penerima manfaat, sinyal inovasi, tanggapan bencana | Analisis AI dari isi halaman mitra, kutipan diperiksa; sampai ada hasil, penerima manfaat dan sinyal memakai contoh | Claude (Batch API) | `src/lib/extraction.ts`, `src/lib/pipeline.ts` |
-| Indeks 6 pilar | Rumus draf dari data di atas (keputusan terbuka #12); contoh sebelum run harian pertama | — | `src/lib/index-6.ts` |
+| Wilayah kerja jaringan (peta) | Kab/kota yang disebut di tulisan jaringan (Analisis AI); contoh sebelum ada hasil | — | `src/lib/dashboard.ts` |
+| Panel Jaringan | Keaktifan = terbitan 30 hari; anggota = nama organisasi di tulisan (Analisis AI) dicocokkan dengan `src/data/anggota.json`; respons bencana = wilayah kerja × bencana 30 hari, ada tulisan jaringan tentang kab/kota itu sesudah kejadian | — | `src/lib/network-stats.ts` |
 | Riwayat bencana 30 hari | Asli, ditimbun setiap hari (melewati batas 15 kejadian BMKG) | `history.json` di Vercel Blob | `src/lib/pipeline.ts` |
 | Aktivitas per bulan | Contoh | — | `sample.json` |
 | Wilayah kerja jaringan (16 kab/kota) | Contoh | — | `sample.json` |

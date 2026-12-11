@@ -1,14 +1,14 @@
 import "server-only";
 
-import { getDashboard, type Dashboard, type Pillar, type Region } from "@/lib/data";
+import { OWNER, getDashboard, type Dashboard, type Region } from "@/lib/data";
 import { findPhoto } from "@/lib/activity-photos";
 import { STORE_TAG, cached, getHazards, kabName } from "@/lib/hazards";
 import { getPartnerActivities } from "@/lib/partner-activities";
 import { getPartnerLearning, getPartnerTicker } from "@/lib/partner-feeds";
 import { mergeWithSamples, wibDate } from "@/lib/feed-parsers";
 import type { PageRecord } from "@/lib/extraction";
-import { PILLAR_FORMULA, PILLAR_UNITS, computePillars, downDays, pillarHistory } from "@/lib/index-6";
-import { getStored } from "@/lib/pipeline";
+import { downDays } from "@/lib/network-stats";
+import { allNetworkStats, getStored } from "@/lib/pipeline";
 
 // The activity's own documentation photo, checked once a day; failures retried after an hour.
 const photo = (url: string) => cached(`photo-v1:${url}`, () => findPhoto(url))().catch(() => null);
@@ -79,7 +79,17 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   const allHazards = [...new Map([...store.history.hazards, ...feed.hazards].map((h) => [h.id, h])).values()]
     .filter((h) => new Date(h.date).getTime() >= windowStart)
     .sort((a, z) => z.date.localeCompare(a.date));
-  const regions = new Map<string, Region>(data.regions.map((r) => [r.kode_wilayah, { ...r, hazards: [] }]));
+  // Work areas: kabupaten named in each network's pages (AI). Until there are any, the sample (labelled).
+  const located = Object.values(pages).filter((p) => p.status === "done" && p.kode_wilayah);
+  const workLive = located.length > 0;
+  const regions = new Map<string, Region>(
+    workLive ? [] : data.regions.map((r) => [r.kode_wilayah, { ...r, hazards: [] }]),
+  );
+  for (const p of located) {
+    const r = regions.get(p.kode_wilayah!) ?? { kode_wilayah: p.kode_wilayah!, name: kabName(p.kode_wilayah!), networks: [], has_data: true, hazards: [] };
+    if (!r.networks.includes(p.network)) r.networks.push(p.network);
+    regions.set(r.kode_wilayah, r);
+  }
   const unlocated: NonNullable<Dashboard["hazard_feed"]>["unlocated"] = [];
 
   for (const h of allHazards) {
@@ -103,11 +113,21 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   }));
 
   // Grant calls: the deadline AI found on the page (quote checked). A call past its deadline is closed: left out.
-  const liveTicker = ticker.items.flatMap((t) => {
+  const opportunities = ticker.items.flatMap((t) => {
     const d = t.source === "lokadana" ? pages[t.url]?.deadline : null;
     if (!d) return [t];
     return d.date >= today ? [{ ...t, deadline: d.date }] : [];
   });
+  // Running banner leads with learning: agenda (with how to join, when AI found it) and new materials.
+  const learningTicker = [
+    ...opportunities.filter((t) => t.type === "event").map((t) => ({ ...t, access: pages[t.url]?.access?.how })),
+    ...learning.items
+      .filter((l) => l.date)
+      .sort((a, b) => b.date!.localeCompare(a.date!))
+      .slice(0, 3)
+      .map((l) => ({ type: "resource" as const, title: l.title, deadline: "", date: l.date, source: l.source, url: l.url, access: `Buka atau unduh di ${new URL(l.url).hostname}` })),
+  ];
+  const liveTicker = [...learningTicker, ...opportunities.filter((t) => t.type !== "event")];
 
   // AI facts, once there are any; until then the sample stays (labelled).
   const done = Object.values(pages).filter((p) => p.status === "done");
@@ -118,25 +138,10 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     .slice(0, 6)
     .map((p) => ({ text: p.innovation!.text, ai_confidence: p.innovation!.ai_confidence, sources: [{ label: `${p.network} · ${p.title}`, url: p.url, quote: p.innovation!.quote }] }));
 
-  // Index: the draft formula once the daily run has stored at least one day.
   const days = store.history.days;
-  const lastDay = days.at(-1);
-  const counted = lastDay && computePillars(lastDay.date, done, Object.values(store.history.items), lastDay.sources);
-  const pillars: Pillar[] = lastDay
-    ? data.pillars.map((p) => {
-        const h = pillarHistory(days, p.id, lastDay.date);
-        return {
-          id: p.id,
-          value: lastDay.pillars[p.id] ?? 0,
-          change_30d: h.change_30d,
-          series: h.series,
-          days: h.days,
-          unit: PILLAR_UNITS[p.id],
-          formula: PILLAR_FORMULA[p.id],
-          sources: (counted as Record<string, { sources: Pillar["sources"] }>)[p.id]?.sources ?? [],
-        };
-      })
-    : data.pillars;
+  // Networks with a readable site today; ILL and WLHL show "belum ada sumber" instead of zero.
+  const network_sources = [...new Set([...partner.keys(), ...[...ticker.items, ...learning.items].map((i) => OWNER[i.source])])];
+  const network_stats = allNetworkStats(today, Object.values(pages), store.history, network_sources);
 
   const source_status = Object.keys(source_checks).map((name) => ({
     name,
@@ -154,8 +159,10 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     learning: mergeWithSamples(learning.items, data.learning),
     beneficiaries: facts.length ? facts : data.beneficiaries,
     signals: signals.length ? signals : data.signals,
-    pillars,
-    pillars_draft: !!lastDay,
+    network_stats,
+    history_days: days.length,
+    network_sources,
+    work_area_live: workLive,
     source_status,
     source_checks,
     regions: [...regions.values()],

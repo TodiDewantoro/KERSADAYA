@@ -85,5 +85,6 @@ foto ────────┘
 | Konten sensitif hanya judul + tautan | Flag `sensitive`; halaman WLHL tidak pernah diambil |
 | Data contoh berlabel | `is_sample` → badge "Data contoh" dan label "contoh" per butir; feed RSS/iCal tidak memuat data contoh |
 | Fakta AI harus ada di halaman | `checkExtraction`: kutipan dicocokkan dengan teks halaman; angka harus ada di kutipan; tempat di-resolve ke satu kabupaten atau `null`; halaman sensitif tidak menyimpan apa pun |
+| Jaringan tidak diperingkat | Panel Jaringan: satu kartu per jaringan, urutan bergiliran harian, gaya sama, pembanding hanya angka jaringan itu 30 hari lalu; Hub: ukuran dan jarak sama |
 | Laporan ganda tidak dijumlah | `markDuplicates` di `extraction.ts` mengisi `duplicate_of` |
 | Atribusi BMKG dan GDACS | Peta dan footer |

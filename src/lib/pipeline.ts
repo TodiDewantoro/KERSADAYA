@@ -11,7 +11,9 @@ import {
 } from "@/lib/extraction";
 import { wibDate } from "@/lib/feed-parsers";
 import { getHazards, kodeByPlace, type Hazard } from "@/lib/hazards";
-import { computePillars, type DayEntry, type ItemSeen } from "@/lib/index-6";
+import anggota from "@/data/anggota.json";
+import { ACTORS, OWNER } from "@/lib/data";
+import { dayAgo, networkStats, type DayEntry, type ItemSeen } from "@/lib/network-stats";
 import { extractionCandidates } from "@/lib/partner-activities";
 import { readJSON, writeJSON } from "@/lib/store";
 import { text } from "@/lib/text";
@@ -93,11 +95,11 @@ async function collectBatch(client: Anthropic, store: ExtractionStore) {
 // 2. Submit new or changed pages (never sensitive ones) as one batch: half price, done within 24 hours.
 async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dashboard, today: string) {
   const activities = await extractionCandidates();
-  const calls = data.ticker.filter((t) => t.type === "opportunity" && !t.is_sample && t.source === "lokadana");
+  const calls = data.ticker.filter((t) => (t.type === "event" || t.source === "lokadana") && t.type !== "disaster" && !t.is_sample);
   const sensitive = new Set(data.activity_items.filter((a) => a.sensitive).map((a) => a.url));
   const candidates = [
     ...activities.map((a) => ({ url: a.url, network: a.network, title: a.title, date: a.date })),
-    ...calls.map((c) => ({ url: c.url, network: "LOKADAYA", title: c.title, date: c.date ?? today })),
+    ...calls.map((c) => ({ url: c.url, network: OWNER[c.source] ?? c.source, title: c.title, date: c.date ?? today })),
   ].filter((c, i, all) => !sensitive.has(c.url) && c.date >= daysAgo(today, KEEP_DAYS) && all.findIndex((o) => o.url === c.url) === i);
 
   const texts: Record<string, string> = {};
@@ -165,17 +167,30 @@ export async function runPipeline(data: Dashboard) {
   // History: disaster events beyond BMKG's 15 latest, learning items and agenda by publication date.
   const hazards = new Map([...history.hazards, ...feed.hazards].map((h) => [h.id, h]));
   history.hazards = [...hazards.values()].filter((h) => h.date.slice(0, 10) >= daysAgo(today, KEEP_DAYS));
-  for (const l of data.learning) if (!l.is_sample && l.date) history.items[l.url] = { url: l.url, kind: "learning", date: l.date, title: l.title, source: l.source };
-  for (const t of data.ticker) if (t.type === "event" && !t.is_sample && t.date) history.items[t.url] = { url: t.url, kind: "event", date: t.date, title: t.title, source: t.source };
+  for (const l of data.learning) if (!l.is_sample && l.date) history.items[l.url] = { url: l.url, kind: "learning", date: l.date, title: l.title, source: l.source, network: OWNER[l.source] };
+  for (const t of data.ticker) if (t.type === "event" && !t.is_sample && t.date) history.items[t.url] = { url: t.url, kind: "event", date: t.date, title: t.title, source: t.source, network: OWNER[t.source] };
   history.items = Object.fromEntries(Object.entries(history.items).filter(([, i]) => i.date >= daysAgo(today, KEEP_DAYS)));
 
   const sources = data.source_checks ?? {};
-  const pillars = computePillars(today, pages, Object.values(history.items), sources);
-  const entry: DayEntry = { date: today, sources, pillars: Object.fromEntries(Object.entries(pillars).map(([k, v]) => [k, v.value])) };
+  const stats = allNetworkStats(today, pages, history, data.network_sources ?? []);
+  const entry: DayEntry = {
+    date: today,
+    sources,
+    networks: Object.fromEntries(stats.map((s) => [s.network, { active: s.active, affected: s.affected.length, responded: s.responded.length, members_named: s.members_named ?? 0 }])),
+  };
   history.days = [...history.days.filter((d) => d.date !== today), entry].filter((d) => d.date >= daysAgo(today, 400));
 
   await Promise.all([writeJSON(HISTORY_KEY, history), writeJSON(EXTRACTIONS_KEY, store)]);
-  return { date: today, ai, pages: pages.length, pillars: entry.pillars, sources_down: Object.keys(sources).filter((s) => !sources[s]) };
+  return { date: today, ai, pages: pages.length, networks: entry.networks, sources_down: Object.keys(sources).filter((s) => !sources[s]) };
+}
+
+// Networks that have at least one readable partner site; the others show "belum ada sumber".
+export function allNetworkStats(today: string, pages: PageRecord[], history: History, withSource: string[]) {
+  const past = dayAgo(history.days, today);
+  const members = anggota as unknown as Record<string, { members: string[] }>;
+  return ACTORS.map((n) =>
+    networkStats(n, today, pages, Object.values(history.items), history.hazards, members[n]?.members ?? [], withSource.includes(n), past?.networks?.[n]),
+  );
 }
 
 // For the dashboard: the stored files, read once a day (refreshed by the cron after writing).

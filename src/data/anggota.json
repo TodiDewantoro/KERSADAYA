@@ -1,0 +1,8 @@
+{
+  "_catatan": "Daftar anggota resmi tiap jaringan, dikirim oleh jaringan itu sendiri. Isi 'members' dengan nama organisasi, 'source' dengan asal daftar dan tanggalnya. Kosong = belum diterima.",
+  "LOKADAYA": { "source": "", "members": [] },
+  "JMK": { "source": "", "members": [] },
+  "WLHL": { "source": "", "members": [] },
+  "ILL": { "source": "", "members": [] },
+  "KSO": { "source": "", "members": [] }
+}

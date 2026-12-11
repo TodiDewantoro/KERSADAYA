@@ -9,7 +9,7 @@ import { Finder } from "@/components/finder";
 import { RegionMap } from "@/components/region-map";
 import { SourceDrawer } from "@/components/source-drawer";
 import {
-  ACTORS, CATEGORIES, CONFIDENCE_THRESHOLD, PILLAR_NAMES, PROVINCES,
+  ACTORS, CATEGORIES, CONFIDENCE_THRESHOLD, NETWORKS, PROVINCES,
   fmt, formatWIB, mergeDuplicates, recentHazards, splitBeneficiaries,
   type Dashboard,
 } from "@/lib/data";
@@ -58,7 +58,7 @@ export function Header({ data, lens, base }: { data: Dashboard; lens: Lens; base
 /* ---------- Ticker ---------- */
 
 const TICKER_TYPE: Record<string, string> = {
-  opportunity: "Peluang", event: "Agenda", resource: "Sumber daya baru", campaign: "Galang dana", disaster: "Bencana",
+  opportunity: "Peluang", event: "Agenda belajar", resource: "Materi belajar baru", campaign: "Galang dana", disaster: "Bencana",
 };
 
 export function Ticker({ items }: { items: Dashboard["ticker"] }) {
@@ -81,6 +81,7 @@ export function Ticker({ items }: { items: Dashboard["ticker"] }) {
           ) : (
             it.date && <span className="text-xs text-text-meta">· diumumkan {it.date}</span>
           )}
+          {it.access && <span className="text-xs text-text-meta">· {it.access}</span>}
           <span className="text-xs text-text-meta">· {it.source}</span>
           {it.is_sample && <span className="text-xs text-status-amber-fg">· contoh</span>}
         </a>
@@ -96,54 +97,128 @@ export function Ticker({ items }: { items: Dashboard["ticker"] }) {
   );
 }
 
-/* ---------- Indeks KERSADAYA ---------- */
+/* ---------- Jaringan: keaktifan, anggota, respons bencana ---------- */
 
-function Sparkline({ series }: { series: number[] }) {
-  const min = Math.min(...series), max = Math.max(...series), span = max - min || 1;
-  const pts = series.map((v, i) => `${(i / (series.length - 1)) * 100},${28 - ((v - min) / span) * 24}`).join(" ");
-  return (
-    <svg viewBox="0 0 100 30" className="h-8 w-full" preserveAspectRatio="none" aria-hidden>
-      <polyline points={pts} fill="none" stroke="var(--teal)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-function Change({ n, en, days }: { n: number | null; en?: boolean; days?: number }) {
-  if (n === null)
-    return <span className="text-xs text-text-meta">{en ? `${days ?? 0} days of history` : `riwayat baru ${days ?? 0} hari`}</span>;
+function Change({ n, days }: { n: number | null; days: number }) {
   // Neutral styling: a network is only compared to its own past (rule 1).
+  if (n === null) return <span className="text-xs text-text-meta">pembanding 30 hari lalu belum ada (riwayat {days} hari)</span>;
   const Icon = n > 0 ? ArrowUpRightIcon : n < 0 ? ArrowDownRightIcon : ArrowRightIcon;
   return (
     <span className="inline-flex items-center gap-0.5 text-xs text-text-muted">
       <Icon className="size-3" aria-hidden />
       {n > 0 ? "+" : ""}
-      {n} {en ? "vs 30 days ago" : "vs 30 hari lalu"}
+      {n} vs 30 hari lalu
     </span>
   );
 }
 
-export function PillarIndex({ pillars, draft }: { pillars: Dashboard["pillars"]; draft?: boolean }) {
+// Each network in its own card, in a daily rotating order, same style for all (rule 1: no ranking).
+export function NetworkPanel({ stats, days }: { stats: NonNullable<Dashboard["network_stats"]>; days: number }) {
+  const shift = days % stats.length;
+  const ordered = [...stats.slice(shift), ...stats.slice(0, shift)];
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Indeks KERSADAYA</CardTitle>
+        <CardTitle>Jaringan</CardTitle>
         <CardDescription>
-          Enam pilar kekuatan kolektif, 30 hari terakhir. Ketuk angka untuk melihat sumbernya.
-          {draft && " Rumus masih draf dan menunggu keputusan PM; angka dibandingkan hanya dengan masa lalunya sendiri."}
+          Keaktifan, anggota yang tersebut di website, dan respons bencana tiap jaringan. Setiap jaringan hanya dibandingkan dengan masa lalunya sendiri. Urutan bergiliran setiap hari.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-        {pillars.map((p) => (
-          <SourceDrawer key={p.id} title={`Pilar ${PILLAR_NAMES[p.id]}`} sources={p.sources} meta={p.formula && `Rumus draf: ${p.formula}`} className="flex flex-col gap-1 border border-border-subtle p-3">
-            <span className="text-xs text-text-label">{PILLAR_NAMES[p.id]}</span>
-            <span className="text-2xl font-semibold text-text-ink">{p.value}</span>
-            {p.unit && <span className="text-xs text-text-muted">{p.unit}</span>}
-            <Change n={p.change_30d} days={p.days} />
-            {p.series.length > 1 && <Sparkline series={p.series} />}
-          </SourceDrawer>
-        ))}
+      <CardContent className="grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-5">
+        {ordered.map((s) => {
+          const net = NETWORKS[s.network];
+          return (
+            <div key={s.network} className="flex flex-col gap-2 rounded-lg border border-border-subtle p-3">
+              <a href={net.url} target="_blank" rel="noopener noreferrer" className="flex flex-col hover:underline">
+                <span className="text-sm font-semibold tracking-wide text-text-ink">{s.network}</span>
+                <span className="text-xs text-text-muted">{net.name}</span>
+              </a>
+              {!s.has_source ? (
+                <p className="text-xs text-text-meta">Belum ada sumber yang bisa dibaca otomatis. Ini bukan berarti tidak aktif.</p>
+              ) : (
+                <>
+                  <SourceDrawer title={`Keaktifan ${s.network}`} sources={s.pages.map((p) => ({ label: p.title, url: p.url }))} className="flex flex-col p-1"
+                    meta="Tulisan, agenda, dan materi yang terbit di website jaringan dalam 30 hari terakhir.">
+                    <span className="text-xs text-text-label">Keaktifan website</span>
+                    <span className="text-lg font-semibold text-text-ink">{s.active} <span className="text-xs font-normal text-text-muted">terbitan / 30 hari</span></span>
+                    <Change n={s.active_change} days={days} />
+                  </SourceDrawer>
+                  <div className="flex flex-col p-1">
+                    <span className="text-xs text-text-label">Anggota tersebut di website</span>
+                    {s.members_total === null ? (
+                      <span className="text-xs text-text-meta">
+                        Daftar anggota resmi belum diterima{s.orgs_named.length ? ` · ${s.orgs_named.length} organisasi tersebut (Analisis AI)` : ""}
+                      </span>
+                    ) : (
+                      <span className="text-lg font-semibold text-text-ink">
+                        {s.members_named} <span className="text-xs font-normal text-text-muted">dari {s.members_total} anggota (Analisis AI)</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-col p-1">
+                    <span className="text-xs text-text-label">Respons bencana (Analisis AI)</span>
+                    {s.work_area.length === 0 ? (
+                      <span className="text-xs text-text-meta">Wilayah kerja belum tercatat</span>
+                    ) : s.affected.length === 0 ? (
+                      <span className="text-xs text-text-muted">Tidak ada bencana tercatat di {s.work_area.length} kab/kota wilayah kerja (30 hari)</span>
+                    ) : (
+                      <span className="text-xs text-text-muted">
+                        {s.affected.length} kab/kota wilayah kerja terdampak; ada kabar jaringan sesudah kejadian di {s.responded.length}:{" "}
+                        {s.affected.map((k) => `${kabName(k)}${s.responded.includes(k) ? " ✓" : ""}`).join(", ")}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          );
+        })}
       </CardContent>
     </Card>
+  );
+}
+
+/* ---------- KERSADAYA sebagai hub ---------- */
+
+// KERSADAYA in the middle, the five networks around it at equal size and distance (rule 1).
+export function Hub({ lang = "id" }: { lang?: Lang }) {
+  const en = lang === "en";
+  return (
+    <section aria-label={en ? "KERSADAYA connects five networks" : "KERSADAYA menghubungkan lima jaringan"} className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+      <div className="relative mx-auto aspect-square w-full max-w-sm">
+        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
+          {ACTORS.map((a, i) => {
+            const t = (i / ACTORS.length) * 2 * Math.PI - Math.PI / 2;
+            return <line key={a} x1="50" y1="50" x2={50 + 38 * Math.cos(t)} y2={50 + 38 * Math.sin(t)} stroke="var(--color-neutral-l82)" strokeWidth="0.6" />;
+          })}
+        </svg>
+        <div className="absolute top-1/2 left-1/2 flex size-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-teal text-center text-white shadow-button">
+          <span className="text-sm font-semibold tracking-tight">KERSADAYA</span>
+          <span className="px-2 text-[10px] leading-tight opacity-90">{en ? "knowledge & resource exchange" : "bursa pengetahuan & sumber daya"}</span>
+        </div>
+        <ul>
+          {ACTORS.map((a, i) => {
+            const t = (i / ACTORS.length) * 2 * Math.PI - Math.PI / 2;
+            const net = NETWORKS[a];
+            return (
+              <li key={a} className="absolute size-[24%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + 38 * Math.cos(t)}%`, top: `${50 + 38 * Math.sin(t)}%` }}>
+                <a href={net.url} target="_blank" rel="noopener noreferrer" title={`${net.name} (${new URL(net.url).hostname})`}
+                  className="flex h-full w-full flex-col items-center justify-center rounded-full border border-border-subtle bg-surface p-1 text-center hover:border-teal hover:bg-surface-hover">
+                  {net.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={net.logo} alt={a} className="max-h-[60%] max-w-[80%] object-contain" />
+                  ) : (
+                    <span className="text-xs font-semibold tracking-wide text-text-ink">{a}</span>
+                  )}
+                  <span className="sr-only">{net.name}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <p className="mt-2 text-center text-xs text-text-meta">{en ? "Select a network to open its website." : "Klik jaringan untuk membuka websitenya."}</p>
+    </section>
   );
 }
 
@@ -264,9 +339,15 @@ export function MapCard({ data, lang = "id" }: { data: Dashboard; lang?: Lang })
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2 text-xs">
-          <Badge className="h-auto whitespace-normal bg-status-amber-bg text-status-amber-fg">
-            {en ? "Network areas: sample data" : "Wilayah kerja: data contoh"}
-          </Badge>
+          {data.work_area_live ? (
+            <Badge variant="outline" className="h-auto whitespace-normal">
+              {en ? "Network areas: districts named in network posts (AI)" : "Wilayah kerja: kab/kota yang disebut di tulisan jaringan (Analisis AI)"}
+            </Badge>
+          ) : (
+            <Badge className="h-auto whitespace-normal bg-status-amber-bg text-status-amber-fg">
+              {en ? "Network areas: sample data" : "Wilayah kerja: data contoh"}
+            </Badge>
+          )}
           <Badge variant="outline" className="h-auto whitespace-normal">
             {feed?.fetched_at
               ? `${en ? "Disasters: BMKG & GDACS, updated" : "Bencana: BMKG & GDACS, diperbarui"} ${formatWIB(feed.fetched_at, lang)}`
@@ -395,8 +476,11 @@ export function Footer({ data, lang = "id" }: { data: Dashboard; lang?: Lang }) 
       {/* Equal strip: same size and weight for every actor (rule 1). */}
       <ul className="grid grid-cols-5 gap-2" aria-label={en ? "Core actors" : "Aktor inti"}>
         {ACTORS.map((a) => (
-          <li key={a} className="flex h-12 items-center justify-center rounded-lg border border-border-subtle text-xs font-semibold tracking-wide text-text-label">
-            {a}
+          <li key={a}>
+            <a href={NETWORKS[a].url} target="_blank" rel="noopener noreferrer" title={NETWORKS[a].name}
+              className="flex h-12 items-center justify-center rounded-lg border border-border-subtle text-xs font-semibold tracking-wide text-text-label hover:border-teal">
+              {a}
+            </a>
           </li>
         ))}
       </ul>
@@ -432,6 +516,7 @@ export function MikroView({ data, embed = false }: { data: Dashboard; embed?: bo
   const acts = roundRobin(data.activity_items);
   return (
     <div className="grid grid-cols-1 gap-4 p-4 md:p-6 xl:grid-cols-3 [&>*]:min-w-0">
+      <div className="xl:col-span-3"><Hub /></div>
       <div className="xl:col-span-3">
         <Finder
           opportunities={data.ticker.filter((t) => t.type === "opportunity" || t.type === "campaign").map((t) => ({ ...t, provinces: t.provinces ?? [] }))}
@@ -453,7 +538,7 @@ export function MikroView({ data, embed = false }: { data: Dashboard; embed?: bo
         />
       </div>
       <div className="xl:col-span-3"><Deadlines items={data.ticker} today={data.today ?? data.updated_at.slice(0, 10)} /></div>
-      <div className="xl:col-span-3"><PillarIndex pillars={data.pillars} draft={data.pillars_draft} /></div>
+      {data.network_stats && !!data.history_days && <div className="xl:col-span-3"><NetworkPanel stats={data.network_stats} days={data.history_days ?? 0} /></div>}
       <div className="xl:col-span-2"><MapCard data={data} /></div>
       <Beneficiaries data={data} />
       <Activities items={data.activities} />

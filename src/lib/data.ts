@@ -1,5 +1,6 @@
 import sample from "@/data/sample.json";
 import type { LearningItem, TickerItem } from "@/lib/feed-parsers";
+import type { NetworkStats } from "@/lib/network-stats";
 
 export type Source = { label: string; url: string; quote?: string };
 export type Beneficiary = {
@@ -34,21 +35,13 @@ export type ActivityItem = Omit<(typeof sample)["activity_items"][number], "kode
   photo_source?: string;
   is_sample?: boolean; // card shows "Data contoh"
 };
-export type Pillar = {
-  id: string;
-  value: number;
-  change_30d: number | null; // null until there are 30 days of history
-  series: number[];
-  sources: Source[];
-  unit?: string; // computed pillars: what the number counts
-  formula?: string; // computed pillars: draft formula, shown in the source drawer
-  days?: number; // days of history behind the series
-};
 export type Signal = { text: string; sources: Source[]; ai_confidence: number };
-export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activity_items" | "ticker" | "learning" | "pillars" | "signals" | "source_status"> & {
-  pillars: Pillar[];
+export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activity_items" | "ticker" | "learning" | "signals" | "source_status"> & {
   today?: string; // WIB date of this build, for deadline filters
-  pillars_draft?: boolean; // computed with the draft formula, awaiting the PM's decision
+  network_stats?: NetworkStats[]; // per network, each against its own past (rule 1)
+  history_days?: number; // days of stored history
+  network_sources?: string[]; // networks with at least one readable partner site
+  work_area_live?: boolean; // map work areas come from partner pages (AI), not the sample
   signals: Signal[];
   source_status: { name: string; ok: boolean; down_days: number }[];
   source_checks?: Record<string, boolean>; // today's fetch result per source, for the daily history
@@ -139,9 +132,14 @@ export const CATEGORIES: Record<string, string> = {
   G: "Operasional & logistik", H: "Ruang keputusan",
 };
 
-export const PILLAR_NAMES: Record<string, string> = {
-  inovasi: "Inovasi", kolaborasi: "Kolaborasi", kapasitas: "Kapasitas",
-  dampak: "Dampak", agilitas: "Agilitas", rtm: "RTM",
+// Identity of each network, linked to its own site (3e). logo: an official file from the network
+// in public/jaringan/, added once the network sends it; until then every network shows its name (equal, rule 1).
+export const NETWORKS: Record<string, { name: string; url: string; logo?: string }> = {
+  LOKADAYA: { name: "Jejaring Lokadaya Nusantara", url: "https://lokadaya.id" },
+  JMK: { name: "Jejaring Mitra Kemanusiaan", url: "https://jmk-indonesia.org" },
+  WLHL: { name: "Women Leadership in Humanitarian", url: "https://lbhapik.or.id/wlh/" },
+  ILL: { name: "Indonesia Localisation Lab", url: "https://www.near.ngo/" },
+  KSO: { name: "KSO · Simpul PFB", url: "https://simpulpfb.id" },
 };
 
 // Owner organisation of each content source, cited with every merged module (rule 9).

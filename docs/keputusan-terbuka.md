@@ -18,15 +18,7 @@ Pertanyaan yang muncul selama membangun prototype. Yang ditandai **Penting** seb
 9. **Porsi LOKADAYA.** Liputan kegiatan lokadaya.id lebih lama dan tanpa foto, sehingga dua kartu LOKADAYA sekarang dari lokadana. Perlu aturan "minimal satu dari tiap situs"? simpulpfb (KSO) juga baru punya 1 tulisan.
 10. **Kartu contoh tampil di depan.** Kartu contoh bertanggal karangan (Desember), sehingga muncul sebelum tulisan asli. Selama masa campuran, apakah kartu contoh sebaiknya diletakkan di belakang?
 11. **Sumber yang belum jelas**: sadaya.network (pemilik?), sherpa (banyak teks placeholder), oxindash (tidak bisa diakses), WLHL (bagian /wlh/ tidak punya daftar cerita: dari mana judul dan tautannya?). galangdaya.id ternyata bisa diambil dan sudah tersambung.
-12. **Penting. Rumus Indeks 6 pilar.** Ada draf yang sudah berjalan (`src/lib/index-6.ts`), tampil dengan label "Rumus masih draf". Setiap pilar = hitungan 30 hari terakhir, dibandingkan hanya dengan masa lalunya sendiri:
-    - Inovasi: halaman mitra dengan cara kerja baru (Analisis AI).
-    - Kolaborasi: kegiatan yang melibatkan 2 organisasi atau lebih (Analisis AI).
-    - Kapasitas: materi Pojok Belajar dan agenda yang terbit.
-    - Dampak: jumlah **laporan** penerima manfaat (bukan jumlah orang, aturan 2).
-    - Agilitas: halaman yang menceritakan tanggapan atas bencana tertentu (Analisis AI).
-    - RTM: persentase sumber yang berhasil diperbarui hari ini.
-
-    Perlu keputusan PM: setuju, ubah, atau pakai skala 0–100? Angka akan kecil di awal karena hanya mencakup tulisan yang terbit 30 hari terakhir, dan "vs 30 hari lalu" baru muncul setelah riwayat 30 hari terkumpul.
+12. **Indeks 6 pilar diganti** (masukan tim data): RTM diwujudkan oleh peta bencana dan aktivitas jaringan, Dampak oleh infografis penerima manfaat, Inovasi oleh Gabungkan knowledge (modul baru dari kekuatan dan kelemahan modul beberapa jaringan). Di landing page, tempat Indeks diisi panel **Jaringan**: keaktifan website, anggota yang tersebut di website, dan respons bencana, per jaringan, dibandingkan hanya dengan masa lalunya sendiri, urutan bergiliran harian (aturan 1). Bentuk Kolaborasi, Kapasitas, dan Agilitas masih perlu dicari bersama.
 13. **Lensa Global**: jenis bencana masih berbahasa Indonesia.
 
 ## AI dan login
@@ -48,3 +40,11 @@ Pertanyaan yang muncul selama membangun prototype. Yang ditandai **Penting** seb
 - Carousel tidak berputar otomatis dan tidak berulang.
 - Foto: foto asli bila ada, selain itu ilustrasi; WLHL tanpa gambar.
 - Captcha tidak diakali.
+
+## Masukan bos dan tim (Des 2026)
+
+- **Daftar anggota resmi tiap jaringan.** "Anggota tersebut di website" butuh daftar nama organisasi anggota dari setiap jaringan. Isi di `src/data/anggota.json`. Sampai daftar datang, panel menampilkan "Daftar anggota resmi belum diterima". Siapa yang meminta ke jaringan?
+- **Logo resmi.** Hub dan identitas jaringan menampilkan nama dulu, karena logo yang ada di website tidak semuanya jelas milik jaringan (mis. KSO dan Simpul PFB, WLHL di situs LBH APIK). Minta file logo resmi dan izin pakainya, simpan di `public/jaringan/`, isi `logo` di `NETWORKS` (`src/lib/data.ts`). Semua jaringan tampil dengan ukuran yang sama.
+- **Keaktifan = frekuensi terbit**, bukan engagement. Data kunjungan hanya dimiliki pemilik website. Bila jaringan memberi akses Google Analytics, bisa ditambah kemudian.
+- **Nama lengkap KSO** perlu dikonfirmasi (sementara "KSO · Simpul PFB").
+

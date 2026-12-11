@@ -17,7 +17,8 @@ export type PageRecord = {
   place_uncertain?: boolean; // places named, but not exactly one kabupaten resolved
   deadline?: { date: string; quote: string } | null;
   beneficiaries?: Beneficiary[];
-  org_count?: number;
+  organisations?: string[]; // organisation names only, never people
+  access?: { mode: string; how: string; quote: string } | null; // events: how to join
   innovation?: { text: string; quote: string; ai_confidence: number } | null;
   disaster_response?: { quote: string } | null;
   discarded?: number; // facts dropped because the quote was not on the page or lacked the value
@@ -34,6 +35,7 @@ Aturan:
 - beneficiaries: jumlah penerima manfaat yang dilaporkan halaman. value berupa bilangan bulat yang tertulis di kutipan; unit seperti "orang", "keluarga", "desa", "organisasi"; period seperti "2026-Q3" atau "2026" bila jelas, selain itu ""; group adalah kelompok sasaran; kabupaten diisi bila disebut, selain itu "".
 - organisations: nama organisasi atau lembaga yang terlibat dalam kegiatan. Jangan pernah menulis nama orang.
 - innovations: cara kerja baru yang bisa ditiru jaringan lain, ditulis dalam satu kalimat bahasa Indonesia yang sederhana.
+- access: untuk agenda atau pelatihan, cara mengikutinya. mode "daring", "luring", "hybrid", atau "tidak disebut"; how berisi satu kalimat singkat cara mendaftar atau bergabung (misalnya "Daftar lewat formulir di halaman, tautan Zoom dikirim lewat email"). Bila bukan agenda, mode "tidak disebut" dan how serta quote kosong.
 - disaster_response: is_response = true bila halaman menceritakan tanggapan terhadap satu bencana tertentu (gempa, banjir, longsor, kekeringan, kabut asap, dan sejenisnya).
 - confidence: 0 sampai 1, seberapa yakin fakta itu benar menurut halaman.`;
 
@@ -50,6 +52,7 @@ export const OUTPUT_SCHEMA = obj({
   organisations: { type: "array", items: str },
   innovations: { type: "array", items: obj({ text: str, quote: str, confidence: { type: "number" } }) },
   disaster_response: obj({ is_response: { type: "boolean" }, quote: str }),
+  access: obj({ mode: { type: "string", enum: ["daring", "luring", "hybrid", "tidak disebut"] }, how: str, quote: str }),
 });
 
 export type Extraction = {
@@ -60,6 +63,7 @@ export type Extraction = {
   organisations: string[];
   innovations: { text: string; quote: string; confidence: number }[];
   disaster_response: { is_response: boolean; quote: string };
+  access: { mode: string; how: string; quote: string };
 };
 
 export const userMessage = (p: Pick<PageRecord, "url" | "title" | "date">, text: string) =>
@@ -111,7 +115,8 @@ export function checkExtraction(x: Extraction, page: Pick<PageRecord, "url" | "n
     place_uncertain: x.places.length > 0 && !kode_wilayah,
     deadline: deadlines[0] ?? null,
     beneficiaries,
-    org_count: new Set(x.organisations.map((o) => o.trim().toLowerCase()).filter(Boolean)).size,
+    organisations: [...new Map(x.organisations.map((o) => o.trim()).filter(Boolean).map((o) => [o.toLowerCase(), o])).values()],
+    access: x.access.mode !== "tidak disebut" && x.access.how && onPage(x.access.quote) ? x.access : null,
     innovation: innovation ? { text: innovation.text, quote: innovation.quote, ai_confidence: innovation.confidence } : null,
     disaster_response: x.disaster_response.is_response && onPage(x.disaster_response.quote) ? { quote: x.disaster_response.quote } : null,
     discarded,

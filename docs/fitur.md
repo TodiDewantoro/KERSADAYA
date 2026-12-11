@@ -23,7 +23,7 @@ Pilih lewat `?lens=mikro|meso|makro|global` (default `mikro`).
    - WLHL: judul dan tautan saja, tanpa gambar, halamannya tidak pernah dibuka.
    - Kartu contoh berlabel "Data contoh". Tertulis "Dari situs mitra, diperbarui …".
    - Aksesibel: tombol sebelumnya/berikutnya, penanda per kartu (yang aktif lebih lebar, bukan hanya beda warna), pengumuman "Kegiatan N dari M" untuk pembaca layar, tidak berputar otomatis.
-5. **Indeks KERSADAYA**: 6 pilar (Inovasi, Kolaborasi, Kapasitas, Dampak, Agilitas, RTM) dengan grafik 30 hari. Perubahan dibandingkan dengan masa lalu pilar itu sendiri, tanpa warna merah/hijau. Setiap angka membuka laci sumber.
+5. **Jaringan** (menggantikan Indeks 6 pilar): satu kartu per jaringan dengan keaktifan website (terbitan 30 hari), anggota yang tersebut di website dibanding daftar resmi, dan respons bencana (wilayah kerja yang terdampak dan yang sudah ada kabar jaringan sesudah kejadian). Hanya dibandingkan dengan masa lalu jaringan itu sendiri, urutan bergiliran harian, tanpa warna merah/hijau. Di atasnya, **Hub**: KERSADAYA di tengah, lima jaringan di sekelilingnya, klik untuk membuka websitenya.
 6. **Peta wilayah kerja dan bencana** (SVG per kabupaten/kota, 514 wilayah):
    - Teal = ada kegiatan jaringan, putih = tidak ada kegiatan, abu-abu = belum ada data (dibedakan dengan sengaja).
    - Titik oranye = bencana 30 hari di lokasi kejadian. Garis tepi oranye = terdampak bencana tapi belum ada jaringan tercatat.

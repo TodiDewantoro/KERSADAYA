@@ -14,12 +14,13 @@ const base: Extraction = {
   organisations: ["KSO", "Yayasan A", "kso"],
   innovations: [],
   disaster_response: { is_response: true, quote: "Kegiatan ini tanggapan atas banjir bandang di Sigi." },
+  access: { mode: "tidak disebut", how: "", quote: "" },
 };
 
 describe("AI extraction checks", () => {
   it("keeps facts whose quote is on the page", () => {
     const r = checkExtraction(base, page, text, lookup);
-    expect(r).toMatchObject({ status: "done", kode_wilayah: "72.10", deadline: { date: "2026-12-20" }, org_count: 2, discarded: 0 });
+    expect(r).toMatchObject({ status: "done", kode_wilayah: "72.10", deadline: { date: "2026-12-20" }, organisations: ["kso", "Yayasan A"], discarded: 0 });
     expect(r.status === "done" && r.beneficiaries[0]).toMatchObject({ value: 1240, kode_wilayah: "72.10", source_url: page.url, network: "KSO" });
     expect(r.status === "done" && r.disaster_response).toBeTruthy();
   });

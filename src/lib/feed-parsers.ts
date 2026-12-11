@@ -10,6 +10,7 @@ export type TickerItem = {
   source: string;
   url: string;
   provinces?: string[];
+  access?: string; // how to join or open it
   is_sample?: boolean;
 };
 
