@@ -40,6 +40,10 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
   const [status, setStatus] = useState("");
+  // Scroll stops that can actually be reached: once the track hits its end, the last
+  // cards show together and can't move to the left edge, so they share one marker.
+  const [stops, setStops] = useState(items.length);
+  const stopsRef = useRef(items.length);
 
   const slides = () =>
     Array.from(track.current?.children ?? []) as HTMLElement[];
@@ -72,7 +76,7 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
     scrollToSlide(
       Math.max(
         0,
-        Math.min(items.length - 1, (pending.current ?? nearest()) + dir),
+        Math.min(stopsRef.current - 1, (pending.current ?? nearest()) + dir),
       ),
     );
 
@@ -81,10 +85,19 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
     if (!t) return;
     let frame = 0,
       timer = 0;
+    const measure = () => {
+      const all = slides();
+      if (!all.length) return;
+      const max = t.scrollWidth - t.clientWidth;
+      const base = all[0].getBoundingClientRect().left;
+      const n = all.findIndex((s) => s.getBoundingClientRect().left - base >= max - 1);
+      stopsRef.current = n === -1 ? all.length : n + 1;
+      setStops(stopsRef.current);
+    };
     const settle = (announce: boolean) => {
       const end0 = t.scrollLeft >= t.scrollWidth - t.clientWidth - 1;
-      // At the end the last cards can't reach the left edge; keep the card that was asked for.
-      const i = end0 ? Math.max(nearest(), pending.current ?? 0) : nearest();
+      // At the end the last cards share the final marker.
+      const i = end0 ? stopsRef.current - 1 : Math.min(nearest(), stopsRef.current - 1);
       pending.current = null;
       setCurrent(i);
       const start = t.scrollLeft <= 1,
@@ -104,7 +117,7 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
       if (pending.current === null && !frame)
         frame = requestAnimationFrame(() => {
           frame = 0;
-          setCurrent(nearest());
+          setCurrent(Math.min(nearest(), stopsRef.current - 1));
         });
       if (!("onscrollend" in window)) {
         clearTimeout(timer);
@@ -114,8 +127,15 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
     const onEnd = () => settle(true);
     t.addEventListener("scroll", onScroll, { passive: true });
     t.addEventListener("scrollend", onEnd);
+    const ro = new ResizeObserver(() => {
+      measure();
+      settle(false);
+    });
+    ro.observe(t);
+    measure();
     settle(false);
     return () => {
+      ro.disconnect();
       t.removeEventListener("scroll", onScroll);
       t.removeEventListener("scrollend", onEnd);
       cancelAnimationFrame(frame);
@@ -258,7 +278,7 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
       </p>
 
       <nav aria-label="Pilih kegiatan" className="flex justify-center gap-1">
-        {items.map((a, i) => (
+        {items.slice(0, stops).map((a, i) => (
           <button
             key={a.id}
             type="button"
