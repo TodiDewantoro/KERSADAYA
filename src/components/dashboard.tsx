@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+import { DEV_LOGIN } from "@/auth";
 import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon, LockIcon, SparklesIcon, TriangleAlertIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -412,7 +414,9 @@ export function Learning({ items, embed = false }: { items: Dashboard["learning"
             </li>
           ))}
         </ul>
+        {/* Only once a login is set up (Google keys on the server, or local demo login). */}
         {/* In an iframe, open on the KERSADAYA domain in a new tab: third-party cookies are blocked. */}
+        {(Boolean(process.env.AUTH_GOOGLE_ID) || DEV_LOGIN) && (
         <a
           href="/gabungkan"
           target={embed ? "_blank" : undefined}
@@ -424,6 +428,7 @@ export function Learning({ items, embed = false }: { items: Dashboard["learning"
             <span className="font-medium text-teal">Gabungkan knowledge</span>: bandingkan 2 modul atau lebih untuk wilayah Anda. Perlu masuk dengan Google.
           </span>
         </a>
+        )}
       </CardContent>
     </Card>
   );
