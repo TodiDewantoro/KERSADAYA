@@ -222,11 +222,12 @@ export function Intro({ lang = "id" }: { lang?: Lang }) {
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <span className="text-xs text-text-meta">{en ? "Networks" : "Jaringan"}</span>
-        <ul className="flex flex-wrap gap-2">
+        {/* Mobile: five equal columns on one line; wider screens: equal chips. */}
+        <ul className="grid w-full grid-cols-5 gap-1.5 md:flex md:w-auto md:gap-2">
           {ACTORS.map((a) => (
-            <li key={a}>
+            <li key={a} className="min-w-0">
               <a href={NETWORKS[a].url} target="_blank" rel="noopener noreferrer" title={NETWORKS[a].name}
-                className="inline-flex h-8 min-w-20 items-center justify-center rounded-full border border-border-subtle bg-surface px-3 text-xs font-semibold tracking-wide text-text-ink hover:border-teal">
+                className="flex h-7 w-full items-center justify-center rounded-full border border-border-subtle bg-surface px-1 text-[10px] font-semibold text-text-ink hover:border-teal md:h-8 md:min-w-20 md:px-3 md:text-xs md:tracking-wide">
                 {a}
               </a>
             </li>
