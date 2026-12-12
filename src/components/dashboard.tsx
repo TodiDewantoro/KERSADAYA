@@ -59,6 +59,12 @@ export function Header({ data, lens, base }: { data: Dashboard; lens: Lens; base
 
 /* ---------- Ticker ---------- */
 
+// Label colours on the dark board; disaster stays amber.
+const TICKER_TONE: Record<string, string> = {
+  opportunity: "bg-emerald-400/15 text-emerald-300", event: "bg-sky-400/15 text-sky-300", resource: "bg-violet-400/15 text-violet-300",
+  campaign: "bg-teal-400/15 text-teal-200", disaster: "bg-amber-400/20 text-amber-300",
+};
+
 const TICKER_TYPE: Record<string, string> = {
   opportunity: "Peluang", event: "Agenda belajar", resource: "Materi belajar baru", campaign: "Galang dana", disaster: "Bencana",
 };
@@ -72,26 +78,26 @@ export function Ticker({ items }: { items: Dashboard["ticker"] }) {
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={dup ? -1 : undefined}
-          className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-surface-hover"
+          className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-white/90 hover:bg-white/10"
         >
-          <span className={`text-xs font-medium ${it.type === "disaster" ? "text-status-amber-fg" : "text-teal"}`}>
+          <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${TICKER_TONE[it.type]}`}>
             {TICKER_TYPE[it.type]}
           </span>
           <span>{it.title}</span>
           {it.deadline ? (
-            <span className="text-xs text-text-meta">· {it.type === "event" ? "mulai" : "s.d."} {it.deadline}</span>
+            <span className="text-xs text-white/60">· {it.type === "event" ? "mulai" : "s.d."} {it.deadline}</span>
           ) : (
-            it.date && <span className="text-xs text-text-meta">· diumumkan {it.date}</span>
+            it.date && <span className="text-xs text-white/60">· diumumkan {it.date}</span>
           )}
-          {it.access && <span className="text-xs text-text-meta">· {it.access}</span>}
-          <span className="text-xs text-text-meta">· {it.source}</span>
-          {it.is_sample && <span className="text-xs text-status-amber-fg">· contoh</span>}
+          {it.access && <span className="text-xs text-white/60">· {it.access}</span>}
+          <span className="text-xs text-white/60">· {it.source}</span>
+          {it.is_sample && <span className="text-xs text-amber-300">· contoh</span>}
         </a>
       </li>
     ));
   return (
-    <section aria-label="Kabar terkini" className="overflow-hidden border-b border-border-default bg-surface">
-      <ul className="ticker-track flex w-max gap-4 px-4 py-1.5">
+    <section aria-label="Kabar terkini" className="overflow-hidden bg-teal-dark">
+      <ul className="ticker-track flex w-max gap-6 px-4 py-2">
         {row(false)}
         {row(true)}
       </ul>
@@ -180,46 +186,53 @@ export function NetworkPanel({ stats, days }: { stats: NonNullable<Dashboard["ne
   );
 }
 
-/* ---------- KERSADAYA sebagai hub ---------- */
+/* ---------- Pengantar ---------- */
 
-// KERSADAYA in the middle, the five networks around it at equal size and distance (rule 1).
-export function Hub({ lang = "id" }: { lang?: Lang }) {
+// Text-only hero, no diagram. Networks as equal chips in fixed order (rule 1).
+export function Intro({ lang = "id" }: { lang?: Lang }) {
   const en = lang === "en";
   return (
-    <section aria-label={en ? "KERSADAYA connects five networks" : "KERSADAYA menghubungkan lima jaringan"} className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-      <div className="relative mx-auto aspect-square w-full max-w-sm">
-        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
-          {ACTORS.map((a, i) => {
-            const t = (i / ACTORS.length) * 2 * Math.PI - Math.PI / 2;
-            return <line key={a} x1="50" y1="50" x2={50 + 38 * Math.cos(t)} y2={50 + 38 * Math.sin(t)} stroke="var(--color-neutral-l82)" strokeWidth="0.6" />;
-          })}
-        </svg>
-        <div className="absolute top-1/2 left-1/2 flex size-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-teal text-center text-white shadow-button">
-          <span className="text-sm font-semibold tracking-tight">KERSADAYA</span>
-          <span className="px-2 text-[10px] leading-tight opacity-90">{en ? "knowledge & resource exchange" : "bursa pengetahuan & sumber daya"}</span>
-        </div>
-        <ul>
-          {ACTORS.map((a, i) => {
-            const t = (i / ACTORS.length) * 2 * Math.PI - Math.PI / 2;
-            const net = NETWORKS[a];
-            return (
-              <li key={a} className="absolute size-[24%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + 38 * Math.cos(t)}%`, top: `${50 + 38 * Math.sin(t)}%` }}>
-                <a href={net.url} target="_blank" rel="noopener noreferrer" title={`${net.name} (${new URL(net.url).hostname})`}
-                  className="flex h-full w-full flex-col items-center justify-center rounded-full border border-border-subtle bg-surface p-1 text-center hover:border-teal hover:bg-surface-hover">
-                  {net.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={net.logo} alt={a} className="max-h-[60%] max-w-[80%] object-contain" />
-                  ) : (
-                    <span className="text-xs font-semibold tracking-wide text-text-ink">{a}</span>
-                  )}
-                  <span className="sr-only">{net.name}</span>
-                </a>
-              </li>
-            );
-          })}
+    <section aria-label={en ? "About KERSADAYA" : "Tentang KERSADAYA"}
+      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-teal-soft via-surface to-surface px-5 py-7 ring-1 ring-foreground/10 md:px-10 md:py-10">
+      <p className="text-xs font-semibold tracking-[0.18em] text-text-meta uppercase">
+        KERSADAYA · {en ? "Knowledge & resource exchange" : "Bursa daya & pengetahuan lokal"}
+      </p>
+      <h1 className="mt-3 max-w-4xl text-3xl leading-tight font-semibold tracking-tight text-teal md:text-5xl">
+        {en ? "Where local knowledge meets resources" : "Dari Jaringan untuk Jaringan"}
+      </h1>
+      <p className="mt-2 max-w-3xl text-lg text-text-strong md:text-xl">
+        {en
+          ? "to scale locally-led response across Indonesia."
+          : "Bursa daya dan pengetahuan lokal Indonesia untuk aksi kemanusiaan yang lebih berdampak."}
+      </p>
+      <p className="mt-3 max-w-2xl text-sm text-text-muted">
+        {en
+          ? "A cross-network framework for Indonesian humanitarian networks: an exchange of knowledge and resources that widens support for more innovative, responsive and measurable action, rooted in local context."
+          : "Kerangka kerja lintas jaringan kemanusiaan sebagai bursa pengetahuan dan sumber daya, untuk memperluas dukungan bagi aksi yang lebih inovatif, responsif, dan terukur dengan tetap mengedepankan konteks lokal."}
+      </p>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {!en && (
+          <a href="#tenggat" className="inline-flex h-10 items-center rounded-lg bg-teal px-4 text-sm font-medium text-white shadow-button hover:bg-teal-dark">
+            Lihat peluang terbuka
+          </a>
+        )}
+        <a href="#peta" className={`inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium ${en ? "bg-teal text-white shadow-button hover:bg-teal-dark" : "border border-border-control bg-surface text-text-strong hover:bg-surface-hover"}`}>
+          {en ? "See the needs map" : "Lihat peta kebutuhan"}
+        </a>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <span className="text-xs text-text-meta">{en ? "Networks" : "Jaringan"}</span>
+        <ul className="flex flex-wrap gap-2">
+          {ACTORS.map((a) => (
+            <li key={a}>
+              <a href={NETWORKS[a].url} target="_blank" rel="noopener noreferrer" title={NETWORKS[a].name}
+                className="inline-flex h-8 min-w-20 items-center justify-center rounded-full border border-border-subtle bg-surface px-3 text-xs font-semibold tracking-wide text-text-ink hover:border-teal">
+                {a}
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
-      <p className="mt-2 text-center text-xs text-text-meta">{en ? "Select a network to open its website." : "Klik jaringan untuk membuka websitenya."}</p>
     </section>
   );
 }
@@ -521,7 +534,7 @@ export function MikroView({ data, embed = false }: { data: Dashboard; embed?: bo
   const acts = roundRobin(data.activity_items);
   return (
     <div className="grid grid-cols-1 gap-4 p-4 md:p-6 xl:grid-cols-3 [&>*]:min-w-0">
-      <div className="xl:col-span-3"><Hub /></div>
+      <div className="xl:col-span-3"><Intro /></div>
       <div className="xl:col-span-3">
         <Finder
           opportunities={data.ticker.filter((t) => t.type === "opportunity" || t.type === "campaign").map((t) => ({ ...t, provinces: t.provinces ?? [] }))}
@@ -542,9 +555,9 @@ export function MikroView({ data, embed = false }: { data: Dashboard; embed?: bo
           }))}
         />
       </div>
-      <div className="xl:col-span-3"><Deadlines items={data.ticker} today={data.today ?? data.updated_at.slice(0, 10)} /></div>
+      <div id="tenggat" className="scroll-mt-4 xl:col-span-3"><Deadlines items={data.ticker} today={data.today ?? data.updated_at.slice(0, 10)} /></div>
       {data.network_stats && !!data.history_days && <div className="xl:col-span-3"><NetworkPanel stats={data.network_stats} days={data.history_days ?? 0} /></div>}
-      <div className="xl:col-span-2"><MapCard data={data} /></div>
+      <div id="peta" className="scroll-mt-4 xl:col-span-2"><MapCard data={data} /></div>
       <Beneficiaries data={data} />
       <Activities items={data.activities} />
       <Learning items={data.learning} embed={embed} />
@@ -560,6 +573,7 @@ export function GlobalView({ data }: { data: Dashboard }) {
   const byCat = Object.keys(CATEGORIES).map((c) => ({ c, n: data.learning.filter((l) => l.category === c).length }));
   return (
     <div className="grid grid-cols-1 gap-4 p-4 md:p-6 xl:grid-cols-3 [&>*]:min-w-0">
+      <div className="xl:col-span-3"><Intro lang="en" /></div>
       <Card className="xl:col-span-3">
         <CardHeader>
           <CardTitle>Needs and collective capacity</CardTitle>
@@ -586,7 +600,7 @@ export function GlobalView({ data }: { data: Dashboard }) {
           </div>
         </CardContent>
       </Card>
-      <div className="xl:col-span-2"><MapCard data={data} lang="en" /></div>
+      <div id="peta" className="scroll-mt-4 xl:col-span-2"><MapCard data={data} lang="en" /></div>
       <Beneficiaries data={data} lang="en" />
     </div>
   );

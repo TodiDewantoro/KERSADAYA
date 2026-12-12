@@ -44,7 +44,7 @@ Pertanyaan yang muncul selama membangun prototype. Yang ditandai **Penting** seb
 ## Masukan bos dan tim (Des 2026)
 
 - **Daftar anggota resmi tiap jaringan.** "Anggota tersebut di website" butuh daftar nama organisasi anggota dari setiap jaringan. Isi di `src/data/anggota.json`. Sampai daftar datang, panel menampilkan "Daftar anggota resmi belum diterima". Siapa yang meminta ke jaringan?
-- **Logo resmi.** Hub dan identitas jaringan menampilkan nama dulu, karena logo yang ada di website tidak semuanya jelas milik jaringan (mis. KSO dan Simpul PFB, WLHL di situs LBH APIK). Minta file logo resmi dan izin pakainya, simpan di `public/jaringan/`, isi `logo` di `NETWORKS` (`src/lib/data.ts`). Semua jaringan tampil dengan ukuran yang sama.
+- **Logo resmi.** Identitas jaringan menampilkan nama dulu, karena logo yang ada di website tidak semuanya jelas milik jaringan (mis. KSO dan Simpul PFB, WLHL di situs LBH APIK). Minta file logo resmi dan izin pakainya, simpan di `public/jaringan/`, isi `logo` di `NETWORKS` (`src/lib/data.ts`). Semua jaringan tampil dengan ukuran yang sama.
 - **Keaktifan = frekuensi terbit**, bukan engagement. Data kunjungan hanya dimiliki pemilik website. Bila jaringan memberi akses Google Analytics, bisa ditambah kemudian.
 - **Nama lengkap KSO** perlu dikonfirmasi (sementara "KSO · Simpul PFB").
 

@@ -29,7 +29,7 @@ Prototype bursa pengetahuan dan sumber daya untuk 5 jaringan: LOKADAYA, JMK, WLH
 | Riwayat harian (bencana, status sumber, Indeks) | Dibangun, tersimpan di Vercel Blob; butuh `BLOB_READ_WRITE_TOKEN` di produksi |
 | Ekstraksi AI (lokasi, tenggat hibah, penerima manfaat, sinyal inovasi, tanggapan bencana) | Dibangun; belum dijalankan dengan kunci sungguhan |
 | Panel Jaringan (keaktifan, anggota tersebut, respons bencana) | Asli dari run harian; anggota menunggu daftar resmi, respons bencana menunggu ekstraksi AI |
-| Hub KERSADAYA + identitas jaringan tertaut | Dibangun; logo menunggu file resmi |
+| Pengantar KERSADAYA + identitas jaringan tertaut | Dibangun (teks, tanpa diagram); logo menunggu file resmi |
 | Peta: filter per jaringan | Dibangun; wilayah kerja dari Analisis AI setelah ekstraksi pertama (sebelumnya contoh) |
 | Indeks 6 pilar | Dihapus dari landing page (masukan tim data) |
 | Aktivitas per bulan, wilayah kerja | Contoh |
