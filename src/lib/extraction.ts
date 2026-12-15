@@ -1,9 +1,12 @@
 // AI extraction: prompt, output schema, and the checks every answer must pass before it is kept.
 // Pure module (no fetch, no server-only), so the checks are tested.
 
+import { LEVELS, PHASES, THEMES, isLevel, type Level, type Phase, type Theme } from "@/lib/classify";
 import { CONFIDENCE_THRESHOLD, quoteHasValue, type Beneficiary } from "@/lib/data";
 
 export const EXTRACTION_MODEL = "claude-opus-5-5";
+// Raise when the schema gains a field: pages read under an older version are read once more.
+export const EXTRACTION_VERSION = 2;
 
 export type PageRecord = {
   url: string;
@@ -20,7 +23,10 @@ export type PageRecord = {
   organisations?: string[]; // organisation names only, never people
   access?: { mode: string; how: string; quote: string } | null; // events: how to join
   innovation?: { text: string; quote: string; ai_confidence: number } | null;
-  disaster_response?: { quote: string } | null;
+  disaster_response?: { quote: string; phase?: Phase | null } | null;
+  themes?: Theme[];
+  level?: Level;
+  v?: number; // EXTRACTION_VERSION it was read under
   discarded?: number; // facts dropped because the quote was not on the page or lacked the value
 };
 
@@ -36,7 +42,9 @@ Aturan:
 - organisations: nama organisasi atau lembaga yang terlibat dalam kegiatan. Jangan pernah menulis nama orang.
 - innovations: cara kerja baru yang bisa ditiru jaringan lain, ditulis dalam satu kalimat bahasa Indonesia yang sederhana.
 - access: untuk agenda atau pelatihan, cara mengikutinya. mode "daring", "luring", "hybrid", atau "tidak disebut"; how berisi satu kalimat singkat cara mendaftar atau bergabung (misalnya "Daftar lewat formulir di halaman, tautan Zoom dikirim lewat email"). Bila bukan agenda, mode "tidak disebut" dan how serta quote kosong.
-- disaster_response: is_response = true bila halaman menceritakan tanggapan terhadap satu bencana tertentu (gempa, banjir, longsor, kekeringan, kabut asap, dan sejenisnya).
+- disaster_response: is_response = true bila halaman menceritakan tanggapan terhadap satu bencana tertentu (gempa, banjir, longsor, kekeringan, kabut asap, dan sejenisnya). phase: "respons" untuk tanggap darurat, "rehab" untuk pemulihan layanan dan penghidupan, "rekon" untuk pembangunan kembali, "tidak disebut" bila tidak jelas atau bukan tanggapan bencana.
+- themes: tema utama halaman, paling banyak dua: gender (penguatan gender), livelihood (penghidupan), wash (air, sanitasi, kebersihan), pengorganisasian (pengorganisasian warga atau organisasi masyarakat sipil), advokasi (advokasi kebijakan). Kosongkan bila tidak ada yang cocok.
+- level: "global" bila kegiatan berlangsung di luar Indonesia atau bersama forum internasional; "nasional" bila tentang kebijakan, dialog, atau agenda tingkat nasional (berlangsung di Jakarta saja belum berarti nasional); "regional" bila melibatkan lebih dari satu jaringan atau satu lanskap wilayah lintas kabupaten; selain itu "lokal".
 - confidence: 0 sampai 1, seberapa yakin fakta itu benar menurut halaman.`;
 
 const str = { type: "string" };
@@ -51,7 +59,9 @@ export const OUTPUT_SCHEMA = obj({
   },
   organisations: { type: "array", items: str },
   innovations: { type: "array", items: obj({ text: str, quote: str, confidence: { type: "number" } }) },
-  disaster_response: obj({ is_response: { type: "boolean" }, quote: str }),
+  disaster_response: obj({ is_response: { type: "boolean" }, phase: { type: "string", enum: [...PHASES.map((p) => p.id), "tidak disebut"] }, quote: str }),
+  themes: { type: "array", items: { type: "string", enum: THEMES.map((t) => t.id) } },
+  level: { type: "string", enum: LEVELS.map((l) => l.id) },
   access: obj({ mode: { type: "string", enum: ["daring", "luring", "hybrid", "tidak disebut"] }, how: str, quote: str }),
 });
 
@@ -62,7 +72,9 @@ export type Extraction = {
   beneficiaries: { value: number; unit: string; period: string; group: string; kabupaten: string; quote: string; confidence: number }[];
   organisations: string[];
   innovations: { text: string; quote: string; confidence: number }[];
-  disaster_response: { is_response: boolean; quote: string };
+  disaster_response: { is_response: boolean; phase: string; quote: string };
+  themes: string[];
+  level: string;
   access: { mode: string; how: string; quote: string };
 };
 
@@ -118,7 +130,11 @@ export function checkExtraction(x: Extraction, page: Pick<PageRecord, "url" | "n
     organisations: [...new Map(x.organisations.map((o) => o.trim()).filter(Boolean).map((o) => [o.toLowerCase(), o])).values()],
     access: x.access.mode !== "tidak disebut" && x.access.how && onPage(x.access.quote) ? x.access : null,
     innovation: innovation ? { text: innovation.text, quote: innovation.quote, ai_confidence: innovation.confidence } : null,
-    disaster_response: x.disaster_response.is_response && onPage(x.disaster_response.quote) ? { quote: x.disaster_response.quote } : null,
+    disaster_response: x.disaster_response.is_response && onPage(x.disaster_response.quote) 
+      ? { quote: x.disaster_response.quote, phase: PHASES.find((p) => p.id === x.disaster_response.phase)?.id ?? null }
+      : null,
+    themes: THEMES.map((t) => t.id).filter((t) => x.themes.includes(t)).slice(0, 2),
+    level: isLevel(x.level) ? x.level : undefined,
     discarded,
   };
 }

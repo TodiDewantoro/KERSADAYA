@@ -1,6 +1,8 @@
 import sample from "@/data/sample.json";
 import type { LearningItem, TickerItem } from "@/lib/feed-parsers";
 import type { NetworkStats } from "@/lib/network-stats";
+import type { Level, Phase, Theme } from "@/lib/classify";
+import type { NetworkInsight, Published } from "@/lib/insights";
 
 export type Source = { label: string; url: string; quote?: string };
 export type Beneficiary = {
@@ -20,6 +22,7 @@ export type Region = {
   name: string;
   networks: string[];
   has_data: boolean;
+  responses?: { network: string; phase: Phase; title: string; url: string; date: string }[]; // network posts about a disaster here (AI)
   hazards: { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number }[];
 };
 export type HazardMeta = {
@@ -34,10 +37,17 @@ export type ActivityItem = Omit<(typeof sample)["activity_items"][number], "kode
   image?: string;
   photo_source?: string;
   is_sample?: boolean; // card shows "Data contoh"
+  level?: Level;
+  themes?: Theme[];
 };
-export type Signal = { text: string; sources: Source[]; ai_confidence: number };
+export type Signal = { is_sample?: boolean; text: string; sources: Source[]; ai_confidence: number };
 export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activity_items" | "ticker" | "learning" | "signals" | "source_status"> & {
   today?: string; // WIB date of this build, for deadline filters
+  recent_items?: ActivityItem[]; // every post read, for one network's or one level's own view
+  past_events?: TickerItem[]; // agenda of the last year that already happened
+  member_lists?: Record<string, { names: string[]; source: string }>; // published by the network itself
+  published?: Published[]; // real posts, materials and events, for themes and gaps
+  insights?: NetworkInsight[];
   network_stats?: NetworkStats[]; // per network, each against its own past (rule 1)
   history_days?: number; // days of stored history
   network_sources?: string[]; // networks with at least one readable partner site
@@ -48,13 +58,14 @@ export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activ
   ticker: TickerItem[];
   learning: LearningItem[];
   beneficiaries: Beneficiary[];
+  beneficiaries_sample?: boolean; // no figure read from partner pages yet
   regions: Region[];
   activity_items: ActivityItem[];
   activities_fetched_at?: string | null; // last successful fetch of partner posts
   hazard_feed?: HazardMeta;
 };
 
-export const ACTORS = ["LOKADAYA", "JMK", "WLHL", "ILL", "KSO"] as const;
+export { ACTORS } from "@/lib/actors";
 export const CONFIDENCE_THRESHOLD = Number(process.env.KERSADAYA_CONFIDENCE ?? 0.7);
 export const HAZARD_WINDOW_DAYS = Number(process.env.KERSADAYA_HAZARD_DAYS ?? 30);
 
@@ -132,6 +143,11 @@ export const CATEGORIES: Record<string, string> = {
   G: "Operasional & logistik", H: "Ruang keputusan",
 };
 
+export const CATEGORIES_EN: Record<string, string> = {
+  A: "Funding", B: "Expertise", C: "Tools", D: "Data & evidence",
+  E: "Knowledge", F: "Networks", G: "Logistics", H: "Decision spaces",
+};
+
 // Identity of each network, linked to its own site (3e). logo: an official file from the network
 // in public/jaringan/, added once the network sends it; until then every network shows its name (equal, rule 1).
 export const NETWORKS: Record<string, { name: string; url: string; logo?: string }> = {
@@ -146,7 +162,7 @@ export const NETWORKS: Record<string, { name: string; url: string; logo?: string
 export const OWNER: Record<string, string> = {
   lokadaya: "LOKADAYA", lokadana: "LOKADAYA", galangdaya: "LOKADAYA", simpulpfb: "KSO",
   KSO: "KSO", JMK: "JMK", WLHL: "WLHL", ILL: "ILL", sherpa: "Penabulu-Oxfam",
-  sadaya: "pemilik belum dikonfirmasi",
+  sadaya: "sadaya.network (pemilik belum dikonfirmasi)",
 };
 
 export type Module = LearningItem & { id: string; summary?: string };

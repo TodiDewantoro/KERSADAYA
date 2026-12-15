@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import peta from "@/data/peta.json";
-import { ACTORS, formatWIB, PROVINCES, recentHazards, type Region } from "@/lib/data";
+import { PHASES, needsResponse, type Phase } from "@/lib/classify";
+import { ACTORS, fmt, formatWIB, PROVINCES, recentHazards, type Region } from "@/lib/data";
 
 type Lang = "id" | "en";
 type Dot = { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number; kode?: string };
@@ -17,6 +18,13 @@ const T = {
     active: "Ada kegiatan jaringan",
     none: "Tidak ada kegiatan",
     nodata: "Belum ada data",
+    blank: "Belum ada catatan kegiatan",
+    response: "Respons jaringan",
+    phase: "Tahap",
+    responded: "Ada respons jaringan",
+    noResponse: "Belum ada respons yang terbaca untuk tahap ini. Lokasi kegiatan menunggu analisis AI.",
+    reached: "Penerima manfaat dilaporkan",
+    small: "Gempa di bawah M5 tampil, tetapi tidak dihitung perlu respons.",
     gap: "Terdampak bencana, belum ada jaringan tercatat",
     pick: "Pilih kabupaten/kota di peta atau di daftar bawah.",
     networks: "Jaringan",
@@ -39,6 +47,13 @@ const T = {
     active: "Network activity",
     none: "No activity",
     nodata: "No data yet",
+    blank: "No activity on record",
+    response: "Network response",
+    phase: "Phase",
+    responded: "Network response recorded",
+    noResponse: "No response read for this phase yet. Activity locations await AI analysis.",
+    reached: "People reached, as reported",
+    small: "Quakes below M5 are shown but not counted as needing a response.",
     gap: "Affected by disaster, no network recorded",
     pick: "Select a district on the map or in the list below.",
     networks: "Networks",
@@ -65,31 +80,49 @@ export function RegionMap({
   now,
   lang = "id",
   unlocated = [],
+  reached = [],
 }: {
   regions: Region[];
   now: string;
   lang?: Lang;
   unlocated?: Dot[];
+  reached?: { kode: string; value: number; unit: string; group: string; network: string; url: string }[];
 }) {
   const t = T[lang];
   const today = new Date(now);
   const [showWork, setShowWork] = useState(true);
   const [showHazard, setShowHazard] = useState(true);
+  const [showResponse, setShowResponse] = useState(true);
+  const [phase, setPhase] = useState<Phase>("respons");
   // One network's work area against current disasters: its own picture, not a comparison (rule 1).
   const [net, setNet] = useState("");
-  const regions = net ? allRegions.map((r) => ({ ...r, networks: r.networks.filter((n) => n === net) })) : allRegions;
+  const regions = net ? allRegions.map((r) => ({ ...r, networks: r.networks.filter((n) => n === net), responses: r.responses?.filter((x) => x.network === net) })) : allRegions;
 
   const byKode = new Map(regions.map((r) => [r.kode_wilayah, r]));
   const state = (kode: string) => {
     const r = byKode.get(kode);
     const hz = r ? recentHazards(r, today) : [];
     const hasNet = !!r && r.networks.length > 0;
-    return { r, hz, hasNet, hasData: !!r?.has_data, gap: hz.length > 0 && !hasNet };
+    const responses = (r?.responses ?? []).filter((x) => x.phase === phase);
+    return { r, hz, hasNet, responses, hasData: !!r?.has_data, gap: hz.some((h) => needsResponse(h.type)) && !hasNet };
   };
   const noted = regions
     .filter((r) => r.networks.length > 0 || recentHazards(r, today).length > 0 || r.has_data)
     .sort((a, b) => Number(state(b.kode_wilayah).gap) - Number(state(a.kode_wilayah).gap) || a.kode_wilayah.localeCompare(b.kode_wilayah));
   const [sel, setSel] = useState<string | null>(noted.find((r) => state(r.kode_wilayah).gap)?.kode_wilayah ?? null);
+
+  // "Lihat di peta" links elsewhere on the page point to #kab-<kode>.
+  useEffect(() => {
+    const onHash = () => {
+      const kode = /^#kab-(\d{2}\.\d{2})$/.exec(location.hash)?.[1];
+      if (!kode || !NAMES.has(kode)) return;
+      setSel(kode);
+      document.getElementById("peta")?.scrollIntoView();
+    };
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   const label = (kode: string) => {
     const s = state(kode);
@@ -192,6 +225,20 @@ export function RegionMap({
           {t.hazard}
         </label>
         <label className="inline-flex items-center gap-2">
+          <input type="checkbox" checked={showResponse} onChange={(e) => setShowResponse(e.target.checked)} className="accent-teal" />
+          {t.response}
+        </label>
+        {showResponse && (
+          <label className="inline-flex items-center gap-2">
+            {t.phase}
+            <select value={phase} onChange={(e) => setPhase(e.target.value as Phase)} className="h-8 rounded-lg border border-border-control bg-surface px-2 text-sm">
+              {PHASES.map((p) => (
+                <option key={p.id} value={p.id}>{lang === "id" ? `${p.label} (${p.days === 30 ? "30 hari" : "1 tahun"})` : `${{ respons: "Response (30 days)", rehab: "Recovery (1 year)", rekon: "Reconstruction (1 year)" }[p.id]}`}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="inline-flex items-center gap-2">
           {t.networks}
           <select value={net} onChange={(e) => setNet(e.target.value)} className="h-8 rounded-lg border border-border-control bg-surface px-2 text-sm">
             <option value="">{t.all}</option>
@@ -202,11 +249,13 @@ export function RegionMap({
         </label>
       </div>
 
+      {showResponse && !regions.some((r) => r.responses?.some((x) => x.phase === phase)) && <p className="text-xs text-text-muted">{t.noResponse}</p>}
+
       <div className="relative">
       <svg onPointerOver={onOver} onPointerOut={onOut} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-status-blue-bg/40" role="group" aria-label={t.map}>
         {peta.items.map(({ kode, d }) => {
           const s = state(kode);
-          const fill = showWork && s.hasNet ? "var(--teal)" : s.hasData ? "#ffffff" : "var(--color-neutral-l82)";
+          const fill = showWork && s.hasNet ? "var(--teal)" : "var(--color-neutral-l82)";
           const gap = showHazard && s.gap;
           const recorded = !!s.r;
           return (
@@ -242,7 +291,8 @@ export function RegionMap({
           .map((i) => {
             const s = state(i.kode);
             const net = showWork && s.hasNet;
-            if (!net && !s.hasData) return null;
+            const responded = showResponse && s.responses.length > 0;
+            if (!net && !responded) return null;
             return (
               <g
                 key={`m-${i.kode}`}
@@ -256,10 +306,12 @@ export function RegionMap({
                 cx={i.c[0]}
                 cy={i.c[1]}
                 r={sel === i.kode ? 3.2 : 2.6}
-                fill={net ? "var(--teal)" : "#ffffff"}
-                stroke={sel === i.kode ? "var(--color-focus-border)" : net ? "#ffffff" : "var(--color-text-secondary)"}
+                fill="var(--teal)"
+                stroke={sel === i.kode ? "var(--color-focus-border)" : "#ffffff"}
                 strokeWidth={0.6}
               />
+              {/* A ring, not only a colour, marks a response. */}
+              {responded && <circle cx={i.c[0]} cy={i.c[1]} r={4.4} fill="none" stroke="var(--color-status-blue-dot)" strokeWidth={1.1} />}
               </g>
             );
           })}
@@ -289,8 +341,8 @@ export function RegionMap({
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full bg-teal" />{t.active}</li>
-        <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full bg-surface ring-1 ring-text-secondary" />{t.none}</li>
-        <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm bg-neutral-l82" />{t.nodata}</li>
+        <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full ring-2 ring-status-blue-dot" />{t.responded}</li>
+        <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm bg-neutral-l82" />{t.blank}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-status-amber-dot" />{t.hazard}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm ring-2 ring-status-amber-dot" />{t.gap}</li>
       </ul>
@@ -314,6 +366,17 @@ export function RegionMap({
                     {t.networks}: {selState.hasNet ? selState.r.networks.join(", ") : t.noNetworks}
                   </p>
                 )}
+                {selState.responses.map((x) => (
+                  <p key={x.url} className="text-text-label">
+                    {t.response} ({x.network}, {x.date}):{" "}
+                    <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">{x.title}</a>
+                  </p>
+                ))}
+                {reached.filter((b) => b.kode === sel).map((b, i) => (
+                  <p key={i} className="text-text-label">
+                    {t.reached}: {fmt(b.value, lang)} {b.unit}, {b.group} (<a href={b.url} target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">{b.network}</a>)
+                  </p>
+                ))}
                 {selState.hz.map((h, i) => (
                   <p key={i} className="text-status-amber-fg">
                     {h.type}, {h.date.slice(0, 10)}
@@ -349,7 +412,7 @@ export function RegionMap({
           })}
         </ul>
       </details>
-      <p className="text-xs text-text-meta">{t.attribution}</p>
+      <p className="text-xs text-text-muted">{t.small} {t.attribution}</p>
     </div>
   );
 }

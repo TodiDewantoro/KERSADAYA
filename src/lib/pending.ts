@@ -1,0 +1,63 @@
+// Features whose screen is ready but whose data is not: why, what is needed, from whom.
+// Shown next to the feature itself and together in "Belum aktif dan alasannya".
+
+export type Pending = { feature: string; why: string; need: string; from: string; meanwhile: string };
+export const PENDING = {
+  traffic: {
+    feature: "Kunjungan website",
+    why: "Jumlah pengunjung hanya bisa dilihat pemilik website.",
+    need: "Akses baca Google Analytics",
+    from: "Tiap jaringan",
+    meanwhile: "Yang tampil baru kebaruan isi website.",
+  },
+  members: {
+    feature: "Kontribusi anggota, selain JMK",
+    why: "Daftar anggota resmi belum kami terima, kecuali JMK yang menampilkannya di website.",
+    need: "Daftar nama organisasi anggota",
+    from: "LOKADAYA, WLHL, ILL, KSO",
+    meanwhile: "JMK memakai data asli. Jaringan lain menunggu.",
+  },
+  ill: {
+    feature: "Kabar ILL",
+    why: "Website ILL (near.ngo) menolak pembacaan otomatis dengan captcha.",
+    need: "Izin untuk server KERSADAYA",
+    from: "NEAR / ILL",
+    meanwhile: "Kartu ILL memakai data contoh.",
+  },
+  wlhl: {
+    feature: "Kabar WLHL",
+    why: "Halaman WLHL baru berisi profil, belum ada berita atau agenda.",
+    need: "Halaman atau daftar kegiatan yang boleh ditampilkan",
+    from: "WLHL",
+    meanwhile: "Hanya judul dan tautan, tanpa foto dan tanpa analisis.",
+  },
+  logo: {
+    feature: "Logo jaringan",
+    why: "Logo di website belum tentu logo resmi, dan izin pakainya belum ada.",
+    need: "File logo resmi dan izin pakai",
+    from: "Tiap jaringan",
+    meanwhile: "Semua jaringan tampil dengan nama, ukuran sama.",
+  },
+  phase: {
+    feature: "Respons, rehabilitasi, rekonstruksi di peta",
+    why: "Lokasi kegiatan butuh analisis AI, dan kata kunci tiap tahap belum disepakati.",
+    need: "Daftar kata kunci, lalu satu kali analisis AI",
+    from: "Tim program",
+    meanwhile: "Memakai draf kata kunci dari kami.",
+  },
+  bnpb: {
+    feature: "Status bencana nasional",
+    why: "Penetapan bencana nasional dikeluarkan BNPB, dan akses datanya belum ada.",
+    need: "Akses data BNPB",
+    from: "BNPB, lewat tim program",
+    meanwhile: "Penetapan diisi manual bila ada.",
+  },
+  pdf: {
+    feature: "Isi modul dan PDF",
+    why: "Sistem baru membaca judul, belum isi dokumen.",
+    need: "Pembacaan PDF dengan AI",
+    from: "Tim KERSADAYA, setelah demo",
+    meanwhile: "Analisis antarmodul dihitung dari judul.",
+  },
+} satisfies Record<string, Pending>;
+export type PendingId = keyof typeof PENDING;

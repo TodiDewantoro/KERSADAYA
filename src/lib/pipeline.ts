@@ -6,7 +6,7 @@ import Anthropic from "@anthropic-ai/sdk";
 
 import type { Dashboard } from "@/lib/data";
 import {
-  EXTRACTION_MODEL, OUTPUT_SCHEMA, SYSTEM_PROMPT, checkExtraction, markDuplicates, userMessage,
+  EXTRACTION_MODEL, EXTRACTION_VERSION, OUTPUT_SCHEMA, SYSTEM_PROMPT, checkExtraction, markDuplicates, userMessage,
   type Extraction, type PageRecord,
 } from "@/lib/extraction";
 import { wibDate } from "@/lib/feed-parsers";
@@ -28,7 +28,8 @@ export type ExtractionStore = { pages: Record<string, PageRecord>; batch: { id: 
 export const HISTORY_KEY = "history.json";
 export const EXTRACTIONS_KEY = "extractions.json";
 const TEXTS_KEY = "batch-texts.json";
-const KEEP_DAYS = 120;
+const KEEP_DAYS = 120; // how old a page may be when first read by AI
+const HISTORY_DAYS = 365; // stored pages, events and disasters: Ruang Sinergi and rehab/rekon look back a year
 const MAX_PAGES_PER_BATCH = 30;
 const UA = { "User-Agent": "KERSADAYA-prototype/0.1" };
 
@@ -108,10 +109,10 @@ async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dash
       try {
         const t = await pageText(c.url);
         const old = store.pages[c.url];
-        if (t.length < 200 || (old && old.hash === sha1(t) && (old.status === "done" || old.status === "sensitive" || old.status === "refused"))) return;
+        if (t.length < 200 || (old && old.hash === sha1(t) && (old.v ?? 1) >= EXTRACTION_VERSION && (old.status === "done" || old.status === "sensitive" || old.status === "refused"))) return;
         if (Object.keys(texts).length >= MAX_PAGES_PER_BATCH) return;
         texts[c.url] = t;
-        store.pages[c.url] = { ...old, ...c, hash: sha1(t), status: "pending" };
+        store.pages[c.url] = { ...old, ...c, hash: sha1(t), v: EXTRACTION_VERSION, status: "pending" };
       } catch (e) {
         console.error("extraction: page", e);
       }
@@ -162,20 +163,20 @@ export async function runPipeline(data: Dashboard) {
   }
 
   // Same figure on several pages: one fact, several sources (rule 2).
-  const pages = Object.values(store.pages).filter((p) => p.date >= daysAgo(today, KEEP_DAYS) || p.status === "pending");
+  const pages = Object.values(store.pages).filter((p) => p.date >= daysAgo(today, HISTORY_DAYS) || p.status === "pending");
   const dedup = markDuplicates(pages.flatMap((p) => p.beneficiaries ?? []));
   for (const p of pages) if (p.beneficiaries) p.beneficiaries = dedup.filter((b) => b.source_url === p.url);
   store.pages = Object.fromEntries(pages.map((p) => [p.url, p]));
 
   // History: disaster events beyond BMKG's 15 latest, learning items and agenda by publication date.
   const hazards = new Map([...history.hazards, ...feed.hazards].map((h) => [h.id, h]));
-  history.hazards = [...hazards.values()].filter((h) => h.date.slice(0, 10) >= daysAgo(today, KEEP_DAYS));
+  history.hazards = [...hazards.values()].filter((h) => h.date.slice(0, 10) >= daysAgo(today, HISTORY_DAYS));
   for (const l of data.learning) if (!l.is_sample && l.date) history.items[l.url] = { url: l.url, kind: "learning", date: l.date, title: l.title, source: l.source, network: OWNER[l.source] };
   for (const t of data.ticker) if (t.type === "event" && !t.is_sample && t.date) history.items[t.url] = { url: t.url, kind: "event", date: t.date, title: t.title, source: t.source, network: OWNER[t.source] };
-  history.items = Object.fromEntries(Object.entries(history.items).filter(([, i]) => i.date >= daysAgo(today, KEEP_DAYS)));
+  history.items = Object.fromEntries(Object.entries(history.items).filter(([, i]) => i.date >= daysAgo(today, HISTORY_DAYS)));
 
   const sources = data.source_checks ?? {};
-  const stats = allNetworkStats(today, pages, history, data.network_sources ?? []);
+  const stats = allNetworkStats(today, pages, history, data.network_sources ?? [], data.member_lists);
   const entry: DayEntry = {
     date: today,
     sources,
@@ -187,12 +188,18 @@ export async function runPipeline(data: Dashboard) {
   return { date: today, ai, pages: pages.length, networks: entry.networks, sources_down: Object.keys(sources).filter((s) => !sources[s]) };
 }
 
+// The list a network sent us, else the one it publishes on its own site.
+const OFFICIAL = anggota as unknown as Record<string, { source: string; members: string[] }>;
+export function memberList(network: string, published: Dashboard["member_lists"] = {}) {
+  const sent = OFFICIAL[network]?.members ?? [];
+  return sent.length ? { names: sent, source: OFFICIAL[network].source } : { names: published[network]?.names ?? [], source: published[network]?.source ?? "" };
+}
+
 // Networks that have at least one readable partner site; the others show "belum ada sumber".
-export function allNetworkStats(today: string, pages: PageRecord[], history: History, withSource: string[]) {
+export function allNetworkStats(today: string, pages: PageRecord[], history: History, withSource: string[], published: Dashboard["member_lists"] = {}) {
   const past = dayAgo(history.days, today);
-  const members = anggota as unknown as Record<string, { members: string[] }>;
   return ACTORS.map((n) =>
-    networkStats(n, today, pages, Object.values(history.items), history.hazards, members[n]?.members ?? [], withSource.includes(n), past?.networks?.[n]),
+    networkStats(n, today, pages, Object.values(history.items), history.hazards, memberList(n, published).names, withSource.includes(n), past?.networks?.[n]),
   );
 }
 

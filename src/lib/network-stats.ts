@@ -13,7 +13,7 @@ export type NetworkStats = {
   has_source: boolean; // false: no partner site of this network can be read yet ("belum ada sumber")
   active: number; // pages, materials and agenda published in the last 30 days
   active_change: number | null; // vs 30 days ago, null until there is that much history
-  work_area: string[]; // kabupaten named in the network's pages (AI, last 120 days)
+  work_area: string[]; // kabupaten named in the network's pages (AI, last year)
   affected: string[]; // work-area kabupaten hit by a disaster in the last 30 days
   responded: string[]; // of those, where the network published about that kabupaten on or after the event
   orgs_named: string[]; // organisations named on the network's pages (AI)
@@ -26,11 +26,10 @@ const daysBefore = (iso: string, n: number) => new Date(Date.parse(iso) - n * 86
 // "Yayasan Penabulu" and "Penabulu" match; punctuation and case are ignored.
 const orgKey = (s: string) => s.toLowerCase().replace(/\b(yayasan|perkumpulan|lembaga|perhimpunan|komunitas)\b/g, "").replace(/[^a-z0-9]/g, "");
 export function matchMembers(members: string[], named: string[]) {
-  const keys = named.map(orgKey).filter((k) => k.length >= 4);
-  return members.filter((m) => {
-    const k = orgKey(m);
-    return k.length >= 4 && keys.some((n) => n === k || n.includes(k) || k.includes(n));
-  });
+  const ids = members.map(orgKey);
+  // "PKBI" fits several members: a shorter name counts only when it fits exactly one.
+  const keys = named.map(orgKey).filter((n) => n.length >= 4 && ids.filter((k) => k !== n && k.includes(n)).length <= 1);
+  return members.filter((_, i) => ids[i].length >= 4 && keys.some((n) => n.includes(ids[i]) || ids[i].includes(n)));
 }
 
 export function networkStats(

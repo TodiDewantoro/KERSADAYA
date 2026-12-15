@@ -1,6 +1,6 @@
 import "server-only";
 
-import { OWNER, getDashboard, type Dashboard, type Region } from "@/lib/data";
+import { NETWORKS, OWNER, getDashboard, type Dashboard, type Region } from "@/lib/data";
 import { findPhoto } from "@/lib/activity-photos";
 import { STORE_TAG, cached, getHazards, kabName } from "@/lib/hazards";
 import { getPartnerActivities } from "@/lib/partner-activities";
@@ -8,7 +8,10 @@ import { getPartnerLearning, getPartnerTicker } from "@/lib/partner-feeds";
 import { mergeWithSamples, wibDate } from "@/lib/feed-parsers";
 import type { PageRecord } from "@/lib/extraction";
 import { downDays } from "@/lib/network-stats";
-import { allNetworkStats, getStored } from "@/lib/pipeline";
+import { allNetworkStats, getStored, memberList } from "@/lib/pipeline";
+import { ACTORS } from "@/lib/actors";
+import { PHASES, levelOf, phaseOf, themesOf, type Phase } from "@/lib/classify";
+import { networkInsight, type Published } from "@/lib/insights";
 
 // The activity's own documentation photo, checked once a day; failures retried after an hour.
 const photo = (url: string) => cached(`photo-v1:${url}`, () => findPhoto(url))().catch(() => null);
@@ -62,14 +65,21 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   // Real posts replace a network's sample cards; networks without a live source keep theirs.
   const samples = data.activity_items.filter((a) => !partner.has(a.network)).map((a) => ({ ...a, is_sample: true }));
   // Kabupaten from AI extraction, only when the page names exactly one (rule 4).
-  const live = [...partner.values()].flat().map((a) => ({ ...a, kode_wilayah: pages[a.url]?.kode_wilayah ?? null }));
+  // Level and themes: AI once the page is read, keywords in the title and excerpt until then.
+  const tagged = <T extends { network: string; title: string; summary: string; url: string }>(a: T) => ({
+    ...a,
+    level: pages[a.url]?.level ?? levelOf(a),
+    themes: pages[a.url]?.themes ?? themesOf(`${a.title} ${a.summary}`),
+  });
+  const onSite = (a: (typeof partnerRes.recent)[number]) => tagged({ ...a, image: a.image ?? PLACEHOLDER[a.type], kode_wilayah: pages[a.url]?.kode_wilayah ?? null });
+  const live = [...partner.values()].flat().map(onSite);
   const activity_items = [
-    ...live.map((a) => ({ ...a, image: a.image ?? PLACEHOLDER[a.type] })),
+    ...live,
     // Sensitive pages are never fetched (rule 5).
     ...(await Promise.all(
       samples.map(async (a) => {
         const found = "sensitive" in a && a.sensitive ? null : await photo(a.url);
-        return { ...a, image: found ?? PLACEHOLDER[a.type], photo_source: found ? new URL(a.url).hostname : undefined };
+        return { ...tagged(a), image: found ?? PLACEHOLDER[a.type], photo_source: found ? new URL(a.url).hostname : undefined };
       }),
     )),
   ];
@@ -89,6 +99,14 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     const r = regions.get(p.kode_wilayah!) ?? { kode_wilayah: p.kode_wilayah!, name: kabName(p.kode_wilayah!), networks: [], has_data: true, hazards: [] };
     if (!r.networks.includes(p.network)) r.networks.push(p.network);
     regions.set(r.kode_wilayah, r);
+  }
+  // Disaster responses the networks published, per district and phase.
+  for (const p of located) {
+    if (!p.disaster_response) continue;
+    const phase: Phase = p.disaster_response.phase ?? phaseOf(p.title) ?? "respons";
+    if (Date.parse(today) - Date.parse(p.date) > PHASES.find((x) => x.id === phase)!.days * 864e5) continue;
+    const r = regions.get(p.kode_wilayah!)!;
+    (r.responses ??= []).push({ network: p.network, phase, title: p.title, url: p.url, date: p.date });
   }
   const unlocated: NonNullable<Dashboard["hazard_feed"]>["unlocated"] = [];
 
@@ -141,7 +159,23 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   const days = store.history.days;
   // Networks with a readable site today; ILL and WLHL show "belum ada sumber" instead of zero.
   const network_sources = [...new Set([...partner.keys(), ...[...ticker.items, ...learning.items].map((i) => OWNER[i.source])])];
-  const network_stats = allNetworkStats(today, Object.values(pages), store.history, network_sources);
+  const member_lists = Object.fromEntries(Object.entries(partnerRes.members).map(([n, names]) => [n, { names, source: new URL(NETWORKS[n].url).hostname }]));
+  const network_stats = allNetworkStats(today, Object.values(pages), store.history, network_sources, member_lists);
+
+  // Publications JMK lists on its homepage join Pojok Belajar.
+  const learningLive: typeof learning.items = [
+    ...learning.items,
+    ...partnerRes.publications.map((p, i) => ({ id: `${p.network}-pub-${i}`, title: p.title, category: "E", region: "Nasional", source: p.network, url: p.url })),
+  ];
+  const published: Published[] = [
+    ...partnerRes.recent.map((a) => ({ ...tagged(a), kind: "kegiatan" as const })),
+    ...[...learningLive, ...ticker.past_events, ...opportunities.filter((t) => t.type === "event")]
+      .filter((i) => (ACTORS as readonly string[]).includes(OWNER[i.source]))
+      .map((i) => ({ network: OWNER[i.source], title: i.title, url: i.url, date: i.date, kind: "type" in i && i.type === "event" ? ("kegiatan" as const) : ("produk" as const) })),
+  ];
+  const insights = ACTORS.map((n) =>
+    networkInsight(n, published, memberList(n, member_lists), today, network_sources.includes(n), network_stats.find((s) => s.network === n)),
+  );
 
   const source_status = Object.keys(source_checks).map((name) => ({
     name,
@@ -157,11 +191,17 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     is_sample: samples.length > 0 || !workLive || !facts.length || !signals.length,
     today,
     activity_items,
+    recent_items: partnerRes.recent.map(onSite),
+    past_events: ticker.past_events.filter((t) => Date.parse(today) - Date.parse(t.deadline) <= 365 * 864e5).sort((a, b) => b.deadline.localeCompare(a.deadline)),
+    member_lists,
+    published,
+    insights,
     activities_fetched_at,
     ticker: interleave(mergeWithSamples(liveTicker, data.ticker), latest),
-    learning: mergeWithSamples(learning.items, data.learning),
+    learning: mergeWithSamples(learningLive, data.learning),
+    beneficiaries_sample: !facts.length,
     beneficiaries: facts.length ? facts : data.beneficiaries,
-    signals: signals.length ? signals : data.signals,
+    signals: signals.length ? signals : data.signals.map((s) => ({ ...s, is_sample: true })),
     network_stats,
     history_days: days.length,
     network_sources,

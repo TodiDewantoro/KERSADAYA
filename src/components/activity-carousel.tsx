@@ -23,6 +23,7 @@ export type ActivityCard = {
   // Host of the page the photo came from; unset for illustrations.
   photoSource?: string;
   sensitive?: boolean;
+  level?: string;
 };
 
 const reduceMotion = () =>
@@ -30,7 +31,7 @@ const reduceMotion = () =>
 
 // Finite carousel on native scroll snap: buttons and markers only start scrolling;
 // state is read back from the settled scroll position.
-export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; updated?: string }) {
+export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jaringan", children }: { items: ActivityCard[]; updated?: string; title?: string; children?: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const prevBtn = useRef<HTMLButtonElement>(null);
   const nextBtn = useRef<HTMLButtonElement>(null);
@@ -150,19 +151,19 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Kegiatan terbaru jaringan"
+      aria-label={title}
       className="flex flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-medium text-text-ink">
-            Kegiatan terbaru jaringan
+            {title}
           </h2>
           {updated && (
             <p className="text-xs text-text-meta">Dari situs mitra, diperbarui {updated}</p>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className={stops > 1 ? "flex gap-2" : "hidden"}>
           <button
             ref={prevBtn}
             type="button"
@@ -185,6 +186,7 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
           </button>
         </div>
       </div>
+      {children}
 
       <div
         ref={track}
@@ -234,7 +236,7 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
                   {a.network}
                 </span>
                 <span className="text-text-meta">
-                  {a.type} · {a.date}
+                  {a.type}{a.level ? ` · ${a.level}` : ""} · {a.date}
                 </span>
               </div>
               {a.isSample && (
@@ -277,7 +279,7 @@ export function ActivityCarousel({ items, updated }: { items: ActivityCard[]; up
         {status}
       </p>
 
-      <nav aria-label="Pilih kegiatan" className="flex justify-center gap-1">
+      <nav aria-label="Pilih kegiatan" className={stops > 1 ? "flex justify-center gap-1" : "hidden"}>
         {items.slice(0, stops).map((a, i) => (
           <button
             key={a.id}

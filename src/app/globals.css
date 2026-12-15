@@ -185,24 +185,10 @@
   }
 }
 /* ---- KERSADAYA ---- */
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.ticker-track {
-  animation: ticker 60s linear infinite;
-}
-.ticker-track:hover,
-.ticker-track:focus-within {
-  animation-play-state: paused;
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  /* Static ticker: no movement, one copy, wrapped. */
-  .ticker-track { animation: none !important; flex-wrap: wrap; width: auto !important; }
-  .ticker-dup { display: none; }
 }

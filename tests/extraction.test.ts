@@ -13,7 +13,9 @@ const base: Extraction = {
   beneficiaries: [{ value: 1240, unit: "orang", period: "2026", group: "Perempuan kepala keluarga", kabupaten: "Sigi", quote: "Program ini menjangkau 1.240 perempuan kepala keluarga.", confidence: 0.9 }],
   organisations: ["KSO", "Yayasan A", "kso"],
   innovations: [],
-  disaster_response: { is_response: true, quote: "Kegiatan ini tanggapan atas banjir bandang di Sigi." },
+  themes: ["wash", "lainnya"],
+  level: "lokal",
+  disaster_response: { is_response: true, phase: "respons", quote: "Kegiatan ini tanggapan atas banjir bandang di Sigi." },
   access: { mode: "tidak disebut", how: "", quote: "" },
 };
 
@@ -22,7 +24,7 @@ describe("AI extraction checks", () => {
     const r = checkExtraction(base, page, text, lookup);
     expect(r).toMatchObject({ status: "done", kode_wilayah: "72.10", deadline: { date: "2026-12-20" }, organisations: ["kso", "Yayasan A"], discarded: 0 });
     expect(r.status === "done" && r.beneficiaries[0]).toMatchObject({ value: 1240, kode_wilayah: "72.10", source_url: page.url, network: "KSO" });
-    expect(r.status === "done" && r.disaster_response).toBeTruthy();
+    expect(r).toMatchObject({ disaster_response: { phase: "respons" }, themes: ["wash"], level: "lokal" }); // unknown themes are dropped
   });
 
   it("rule 3: drops a fact whose quote is not on the page, or lacks the value", () => {

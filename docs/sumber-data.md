@@ -14,12 +14,12 @@
 | Foto kegiatan | Asli bila ada | Foto utama WordPress, atau `og:image` halaman | `src/lib/activity-photos.ts` |
 | Kegiatan ILL | Contoh | near.ngo memblokir dengan captcha | — |
 | Kegiatan WLHL | Contoh | Konten sensitif, hanya judul dan tautan | — |
-| Ticker: panggilan hibah | Asli | lokadana.lokadaya.id kategori 8 (panggilan-hibah), `wp-json`. Tenggat belum diambil (ada di isi teks, perlu ekstraksi AI), jadi yang tampil tanggal diumumkan | `src/lib/partner-feeds.ts` |
-| Ticker: agenda | Asli | lokadaya.id `mec-events`, tanggal mulai dari JSON-LD halaman acara; hanya acara yang belum mulai | `src/lib/partner-feeds.ts` |
-| Ticker: galang dana | Asli | galangdaya.id/galang_daya (HTML dari server), "N hari lagi" → tanggal tenggat; 3 tenggat terdekat | `src/lib/partner-feeds.ts` |
+| Banner dan Ruang Sinergi: panggilan hibah | Asli | lokadana.lokadaya.id kategori 8 (panggilan-hibah), `wp-json`. Tenggat belum diambil (ada di isi teks, perlu ekstraksi AI), jadi yang tampil tanggal diumumkan | `src/lib/partner-feeds.ts` |
+| Banner dan Ruang Sinergi: agenda | Asli | lokadaya.id `mec-events`, tanggal mulai dari JSON-LD halaman acara; hanya acara yang belum mulai | `src/lib/partner-feeds.ts` |
+| Banner dan Ruang Sinergi: galang dana | Asli | galangdaya.id/galang_daya (HTML dari server), "N hari lagi" → tanggal tenggat; 3 tenggat terdekat | `src/lib/partner-feeds.ts` |
 | Pojok Belajar: pustaka LOKADAYA | Asli | lokadaya.id `dlm_download` (345 materi), kategori unduhan dipetakan ke kategori A–H | `src/lib/partner-feeds.ts`, `src/lib/feed-parsers.ts` |
 | Pojok Belajar: fasilitasi sadaya | Asli | sadaya.network `wp-json` (laporan fasilitasi, kategori B; tulisan terbaru 2022) | `src/lib/partner-feeds.ts` |
-| Ticker dan Pojok Belajar sumber lain | Contoh, berlabel "contoh" per butir | — | `sample.json` |
+| Banner, Ruang Sinergi, dan Pojok Belajar sumber lain | Contoh, berlabel "contoh" per butir | — | `sample.json` |
 | Lokasi kegiatan, tenggat hibah, penerima manfaat, sinyal inovasi, tanggapan bencana | Analisis AI dari isi halaman mitra, kutipan diperiksa; sampai ada hasil, penerima manfaat dan sinyal memakai contoh | Claude (Batch API) | `src/lib/extraction.ts`, `src/lib/pipeline.ts` |
 | Wilayah kerja jaringan (peta) | Kab/kota yang disebut di tulisan jaringan (Analisis AI); contoh sebelum ada hasil | — | `src/lib/dashboard.ts` |
 | Panel Jaringan | Keaktifan = terbitan 30 hari; anggota = nama organisasi di tulisan (Analisis AI) dicocokkan dengan `src/data/anggota.json`; respons bencana = wilayah kerja × bencana 30 hari, ada tulisan jaringan tentang kab/kota itu sesudah kejadian | — | `src/lib/network-stats.ts` |
@@ -39,7 +39,7 @@
 
 - Diambil 2 tulisan terbaru per jaringan. Judul, tanggal, tautan, dan foto apa adanya dari situs. Ringkasan = kutipan pembuka artikel, dipotong ±180 karakter (bukan salinan penuh).
 - Lokasi kabupaten **tidak diisi** untuk tulisan asli (tulisan tidak punya kolom wilayah; tidak ditebak). Mengisinya tugas ekstraksi AI.
-- Bila satu situs gagal, kartu contoh jaringan itu muncul lagi. Sama untuk ticker dan Pojok Belajar: butir asli menggantikan butir contoh dari sumber yang sama; sumber yang gagal atau belum tersambung tetap memakai contoh berlabel.
+- Bila satu situs gagal, kartu contoh jaringan itu muncul lagi. Sama untuk banner, Ruang Sinergi, dan Pojok Belajar: butir asli menggantikan butir contoh dari sumber yang sama; sumber yang gagal atau belum tersambung tetap memakai contoh berlabel.
 - Situs yang dicek tapi belum dipakai:
   - **near.ngo (ILL)**: semua permintaan otomatis (halaman, RSS, sitemap) dijawab captcha SiteGround. Tidak diakali.
   - **sadaya.network**: pemilik belum dikonfirmasi (dipakai di Pojok Belajar, belum di kegiatan).

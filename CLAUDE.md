@@ -14,7 +14,7 @@ Use this skill for ANY work in the KERSADAYA codebase: UI, scrapers, AI pipeline
 
 ## Hard rules (never break)
 
-1. **Collective, never ranked.** No leaderboards, no network-vs-network comparison, no red/green winner/loser styling. A network may only be compared to its own past.
+1. **Collective, never ranked.** No leaderboards, no network-vs-network comparison, no red/green winner/loser styling. A network may only be compared to its own past. Exception approved by the PM (15 Dec 2026): each network may show a level (tinggi/sedang/rendah) from fixed, published criteria that are the same for all. Neutral colour, rotating order, evidence one click away. A network without a readable source shows "belum ada sumber", never "rendah".
 2. **Beneficiaries are "reported", never summed blindly.** Show figures per source with "dilaporkan oleh N sumber". Never show one grand total across networks. Only aggregate values with identical `unit` and `period`, and only after de-duplication.
 3. **Every number and item traces to a source.** Store and show `source_url` + `source_quote`. A UI number without a source drawer is a bug.
 4. **Location stops at kabupaten.** Use Kemendagri kode wilayah (kabupaten level) as the only geo key. Never store or show village/address/coordinates of beneficiaries.
@@ -23,22 +23,28 @@ Use this skill for ANY work in the KERSADAYA codebase: UI, scrapers, AI pipeline
 7. **Freshness is honest.** Data refreshes on a schedule (daily). Show "Diperbarui <tanggal, jam WIB>". Animate transitions only; never fake live movement. Respect `prefers-reduced-motion`.
 8. **Attribution.** BMKG data must display BMKG as source (required by BMKG). GDACS must be acknowledged. Partner content always links to the original page; show summaries, not full copies.
 9. **Gabungan knowledge output is private.** Merged modules belong to the logged-in user only, cite every source module and its owner organisation, and show: "Disusun AI dari pengetahuan milik organisasi asal. Hanya terlihat oleh Anda."
-10. **Donor (Global) lens is screening only.** No donate or contact buttons. Show gaps and collective capacity, in English.
+10. **The donor page (`?lens=donor`) is screening only.** No donate or contact buttons there. "Ambil peran: Dana" exists only on the Indonesian pages and links to the organiser; KERSADAYA stores no personal data. Show gaps and collective capacity, in English.
 
-## Audience lenses
+## Levels and the donor page
 
-| Lens | Who | Priority content | Language |
-| --- | --- | --- | --- |
-| Mikro | Member organisations | Opportunities per region, Pojok Belajar, Gabungan knowledge | Indonesian |
-| Meso | Networks & regional nodes (KSO, JMK, WLHL) | Map by region, activities, unreached affected areas | Indonesian |
-| Makro | National level | Six-pillar index, national trends, gaps per province | Indonesian |
-| Global | Donors / international partners | Needs vs capacity, coverage gaps | English |
+Levels describe the content (client meeting 13 Dec 2026; they replace the Mikro/Meso/Makro/Global lenses):
 
-Prototype scope: Mikro and Global fully built; Meso and Makro show "segera hadir".
+| Level | Content |
+| --- | --- |
+| Lokal | Activities per network (landing page) |
+| Regional | Cross-network or one landscape (Sumatera Bagian Utara/Selatan, NTT, Papua). KSO is regional by default |
+| Nasional | National policy, dialogue, agenda; nationally declared disasters. "Jakarta" alone is not national |
+| Global | Outside Indonesia, or with international partners |
+
+Donor page: separate, in English: needs vs capacity, coverage gaps.
+
+A feature whose data is not available yet still gets its screen, with the reason shown from `src/lib/pending.ts`.
 
 ## Modules (landing page)
 
-Pengantar (text-only intro: mantra, one-line description, the 5 networks as plain links; no diagram, the boss found the hub too presentation-like) · Ticker (learning agenda and new materials with how to access them first, then opportunities, disasters) · Jaringan panel (per network: website activity, members named on the site vs official list, disaster response = work area × recent disasters; each only vs its own past, daily rotating order; replaces the six-pillar index) · Aktivitas & program kolektif · Penerima manfaat (dilaporkan) · Peta 2 layer with a per-network filter (wilayah kerja + bencana 30 hari; distinguish "belum ada data" from "tidak ada kegiatan"; highlight affected areas without network presence) · Pojok Belajar 1.2.3c · Sinyal inovasi (labelled "Analisis AI") · Equal logo strip for the 5 actors.
+Banner (learning events and how to join, new knowledge, network news, one current disaster; auto-advance with pause; illustrations until photo permission) · Pengantar (text-only: mantra, one-line description, the 5 networks as plain links; no diagram) · Etalase per jaringan · Peta, full width (wilayah kerja + bencana 30 hari + respons/rehab/rekon; one neutral colour for no record, with "belum ada data" and "belum ada jaringan tercatat" told apart in the detail panel; highlight affected areas without network presence; quakes below M5 shown but not counted as needing a response) · Penerima manfaat (dilaporkan), linked to the map · Analisis kerja jaringan · Analisis kontribusi anggota jaringan · Pojok Belajar 1.2.3c · Potensi Inovasi dan Sinergi · Ruang Sinergi (Ambil peran; past events kept one year) · Belum aktif dan alasannya · Equal logo strip for the 5 actors.
+
+Five themes, all in a humanitarian context: gender, livelihood, WASH, pengorganisasian, advokasi kebijakan.
 
 Access: everything public. Login (Google via Auth.js, simplest option) is required only to merge 2+ knowledge modules ("Gabungkan knowledge"). Inside an iframe, open login in a new tab on the KERSADAYA domain (third-party cookies are blocked).
 
@@ -104,11 +110,11 @@ Resource categories A–H (ILRH): A Pendanaan & peluang · B Keahlian & dukungan
 
 ## UI states to always build
 
-Loading skeletons · empty province ("belum ada data") · source failed ("Sumber tidak terjangkau sejak N hari") · reduced motion (static ticker) · mobile 390px for every screen.
+Loading skeletons · empty province ("belum ada data") · source failed ("Sumber tidak terjangkau sejak N hari") · reduced motion (banner does not auto-advance) · mobile 390px for every screen.
 
 ## Copy
 
-UI copy in Bahasa Indonesia (Global lens in English). Plain words, no jargon like "emiten" or "saham". Label AI output as AI.
+UI copy in Bahasa Indonesia (donor page in English). Plain words, no jargon like "emiten" or "saham". Label AI output as AI.
 
 For any KERSADAYA work, use the kersadaya-rules skill.
 

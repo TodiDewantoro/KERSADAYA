@@ -2,46 +2,35 @@
 
 Semua halaman publik. Login hanya untuk Gabungkan knowledge. Setiap layar diuji di lebar 390px dan dengan `prefers-reduced-motion`.
 
-## Lensa
+## Tingkat dan halaman donor
 
-Pilih lewat `?lens=mikro|meso|makro|global` (default `mikro`).
+Pilih lewat `?lens=lokal|regional|nasional|global|donor` (default `lokal`). Tautan lama `mikro`, `meso`, `makro` diarahkan ke `lokal`, `regional`, `nasional`. Tautan lama `global` sekarang membuka tingkat Global, bukan halaman donor.
 
-| Lensa | Untuk | Bahasa | Status |
-| --- | --- | --- | --- |
-| Mikro | Organisasi anggota | Indonesia | Lengkap |
-| Meso | Jaringan dan simpul wilayah | Indonesia | Segera hadir |
-| Makro | Nasional | Indonesia | Segera hadir |
-| Global | Donor, mitra internasional | Inggris | Lengkap |
+| Tingkat | Isi |
+| --- | --- |
+| Lokal | Halaman utama, kegiatan per jaringan |
+| Regional | Lintas jaringan atau satu lanskap (Sumbagut, Sumbagsel, NTT, Papua). Pembagian provinsinya sementara, menunggu KSO |
+| Nasional | Kebijakan, dialog, agenda, dan bencana nasional |
+| Global | Kegiatan di luar Indonesia atau bersama mitra internasional |
+| Halaman donor (bahasa Inggris) | Kebutuhan dan kapasitas, celah cakupan; tanpa tombol donasi atau kontak |
 
-## Lensa Mikro, urutan dari atas
+Tingkat ditentukan dari kata di judul dan ringkasan (`src/lib/classify.ts`), lalu dari analisis AI bila sudah ada.
 
-1. **Header**: nama, badge "Data contoh", "Diperbarui … WIB", pilihan lensa.
-2. **Ticker** (kabar terkini): peluang, agenda, sumber daya baru, bencana. Berita jaringan di depan; satu berita bencana setelah setiap 2 berita jaringan. Berhenti saat disorot; statis bila pengguna memilih kurangi gerakan.
-3. **Pencarian**: satu kotak untuk peluang, kegiatan, dan materi belajar, plus pilihan provinsi "Peluang untuk wilayah saya". Peluang nasional selalu ikut tampil.
-4. **Carousel "Kegiatan terbaru jaringan"**: 2 kegiatan terbaru per jaringan, urutan bergiliran antar jaringan (tidak ada jaringan yang mendominasi, gaya kartu sama untuk semua).
-   - Foto: foto asli dari halaman kegiatan bila ada (label "Foto: <situs>"), selain itu ilustrasi per jenis kegiatan.
-   - WLHL: judul dan tautan saja, tanpa gambar, halamannya tidak pernah dibuka.
-   - Kartu contoh berlabel "Data contoh". Tertulis "Dari situs mitra, diperbarui …".
-   - Aksesibel: tombol sebelumnya/berikutnya, penanda per kartu (yang aktif lebih lebar, bukan hanya beda warna), pengumuman "Kegiatan N dari M" untuk pembaca layar, tidak berputar otomatis.
-5. **Jaringan** (menggantikan Indeks 6 pilar): satu kartu per jaringan dengan keaktifan website (terbitan 30 hari), anggota yang tersebut di website dibanding daftar resmi, dan respons bencana (wilayah kerja yang terdampak dan yang sudah ada kabar jaringan sesudah kejadian). Hanya dibandingkan dengan masa lalu jaringan itu sendiri, urutan bergiliran harian, tanpa warna merah/hijau. Paling atas halaman, **Pengantar**: mantra, satu kalimat tentang KERSADAYA, dan lima jaringan sebagai tautan ke websitenya (tanpa diagram).
-6. **Peta wilayah kerja dan bencana** (SVG per kabupaten/kota, 514 wilayah):
-   - Teal = ada kegiatan jaringan, putih = tidak ada kegiatan, abu-abu = belum ada data (dibedakan dengan sengaja).
-   - Titik oranye = bencana 30 hari di lokasi kejadian. Garis tepi oranye = terdampak bencana tapi belum ada jaringan tercatat.
-   - Sorot titik: kartu ringkasan (wilayah: provinsi, jaringan, bencana 30 hari; bencana: jenis, waktu WIB, lokasi, sumber). Bisa disorot, tutup dengan Esc.
-   - Klik wilayah atau titik: panel detail. Daftar "Wilayah dengan catatan" untuk keyboard.
-   - "Lokasi tidak pasti (N)": kejadian yang tidak bisa dipetakan ke satu kabupaten.
-7. **Aktivitas dan program kolektif**: grafik per bulan dengan laci sumber.
-8. **Penerima manfaat (dilaporkan)**: per sumber, "dilaporkan oleh N sumber", tidak pernah dijumlah lintas jaringan. Fakta yang kutipannya tidak memuat angkanya dibuang; keyakinan AI di bawah 0,7 ditahan.
-9. **Pojok Belajar 1.2.3c** dengan tautan ke Gabungkan knowledge.
-10. **Sinyal inovasi (Analisis AI)**: menampilkan "N sumber · keyakinan AI 0,86". Di bawah 0,7 ditahan dan disebut jumlahnya.
-11. **Footer**: strip 5 aktor sama besar, status sumber ("tidak terjangkau sejak N hari"), atribusi BMKG dan GDACS.
+## Halaman utama (Lokal), urutan dari atas
 
-## Lensa Global
-
-Bahasa Inggris, untuk penyaringan donor. Tidak ada tombol donasi atau kontak.
-
-- Kabupaten terdampak bencana tanpa jaringan tercatat (jumlah dan daftarnya).
-- Provinsi dengan aktivitas, sumber daya per jenis, peta yang sama.
+1. **Header**: nama, badge "Sebagian data contoh", "Diperbarui … WIB", pilihan tingkat, tautan "For donors".
+2. **Banner**: agenda belajar, pengetahuan baru, kabar jaringan, satu bencana terkini. Berganti tiap 7 detik, bisa dijeda, berhenti saat disorot, diam bila pengguna memilih kurangi gerakan. Memakai ilustrasi sampai ada izin foto.
+3. **Pengantar**: mantra, satu kalimat tentang KERSADAYA, lima jaringan sebagai tautan.
+4. **Pencarian** (peluang, kegiatan, materi, pilihan provinsi) dan **Etalase per jaringan**: pilih jaringan, lihat kegiatannya. WLHL judul dan tautan saja.
+5. **Peta** (514 kabupaten/kota): lapisan wilayah kerja, bencana 30 hari, dan respons (respons 30 hari, rehabilitasi dan rekonstruksi 1 tahun), filter jaringan. Satu warna netral untuk "tidak ada catatan"; bedanya dijelaskan di panel detail. Gempa di bawah M5 tampil tetapi tidak dihitung perlu respons.
+6. **Penerima manfaat (dilaporkan)**: per sumber, tidak dijumlah lintas jaringan, "Lihat di peta" membuka kabupatennya.
+7. **Analisis kerja jaringan**: kebaruan isi website (tinggi ≤30 hari, sedang 31–90, rendah >90), kunjungan website, tema utama, respons bencana. Kriteria sama untuk semua, urutan bergiliran, tanpa merah/hijau.
+8. **Analisis kontribusi anggota jaringan**: anggota yang tersebut di website. Level tampil setelah minimal 10 berita terbaca (tinggi ≥50% anggota, sedang 20–49%, rendah <20%).
+9. **Pojok Belajar 1.2.3c**: kategori A–H dengan jumlah, filter tema, tombol Bagikan.
+10. **Potensi Inovasi dan Sinergi**: celah respons, tema × konteks yang belum punya modul, tema yang ditulis dua jaringan atau lebih, praktik baru (Analisis AI).
+11. **Ruang Sinergi**: agenda akan datang dan yang sudah berlangsung (1 tahun). "Ambil peran" (peserta, narasumber, pengetahuan, dana) membuka halaman penyelenggara; KERSADAYA tidak menyimpan data pribadi.
+12. **Belum aktif dan alasannya**: delapan fitur yang tampilannya sudah siap tetapi menunggu data. Isinya di `src/lib/pending.ts`; hapus entrinya dan pemakaiannya saat data datang.
+13. **Footer**: strip 5 aktor sama besar, status sumber, atribusi BMKG dan GDACS.
 
 ## Gabungkan knowledge (`/gabungkan`)
 

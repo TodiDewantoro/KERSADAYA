@@ -19,7 +19,7 @@ Pertanyaan yang muncul selama membangun prototype. Yang ditandai **Penting** seb
 10. **Kartu contoh tampil di depan.** Kartu contoh bertanggal karangan (Desember), sehingga muncul sebelum tulisan asli. Selama masa campuran, apakah kartu contoh sebaiknya diletakkan di belakang?
 11. **Sumber yang belum jelas**: sadaya.network (pemilik?), sherpa (banyak teks placeholder), oxindash (tidak bisa diakses), WLHL (bagian /wlh/ tidak punya daftar cerita: dari mana judul dan tautannya?). galangdaya.id ternyata bisa diambil dan sudah tersambung.
 12. **Indeks 6 pilar diganti** (masukan tim data): RTM diwujudkan oleh peta bencana dan aktivitas jaringan, Dampak oleh infografis penerima manfaat, Inovasi oleh Gabungkan knowledge (modul baru dari kekuatan dan kelemahan modul beberapa jaringan). Di landing page, tempat Indeks diisi panel **Jaringan**: keaktifan website, anggota yang tersebut di website, dan respons bencana, per jaringan, dibandingkan hanya dengan masa lalunya sendiri, urutan bergiliran harian (aturan 1). Bentuk Kolaborasi, Kapasitas, dan Agilitas masih perlu dicari bersama.
-13. **Lensa Global**: jenis bencana masih berbahasa Indonesia.
+13. **Halaman donor**: jenis bencana dan kelompok penerima manfaat masih berbahasa Indonesia.
 
 ## AI dan login
 
@@ -35,9 +35,17 @@ Pertanyaan yang muncul selama membangun prototype. Yang ditandai **Penting** seb
 
 ## Sudah diputuskan (untuk catatan)
 
-- Urutan lensa Mikro: ticker, pencarian + "Peluang untuk wilayah saya", carousel kegiatan, lalu Indeks.
-- Ticker dibuka dengan berita jaringan; satu bencana setelah setiap 2 berita jaringan.
-- Carousel tidak berputar otomatis dan tidak berulang.
+Disetujui PM 15 Des 2026, setelah rapat klien 13 Des (menggantikan keputusan lama yang berbeda):
+
+- Level tinggi/sedang/rendah per jaringan dengan kriteria tetap; nama panel "Analisis kerja jaringan".
+- Tingkat Lokal/Regional/Nasional/Global menggantikan lensa; halaman donor terpisah.
+- Ticker dan "Aktivitas dan program kolektif" dihapus; banner memakai ilustrasi.
+- Peta: lapisan wilayah kerja dan respons; satu warna netral; hanya gempa M5+ dihitung perlu respons; respons 30 hari, rehab dan rekon 1 tahun.
+- Ambil peran membuka halaman penyelenggara; peran Dana tidak ada di halaman donor; demo hanya punya tombol Bagikan.
+
+Masih berlaku:
+
+- Carousel kegiatan tidak berputar otomatis (banner berputar, dengan tombol jeda).
 - Foto: foto asli bila ada, selain itu ilustrasi; WLHL tanpa gambar.
 - Captcha tidak diakali.
 

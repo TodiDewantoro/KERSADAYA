@@ -24,14 +24,14 @@ async function lokadanaCalls(): Promise<TickerItem[]> {
   // The deadline comes from AI extraction (dashboard.ts), checked against the page text.
 }
 
-// lokadaya.id agenda: the newest events, kept only if they have not started yet.
-async function lokadayaEvents(now: Date): Promise<TickerItem[]> {
-  const posts = await wp("https://lokadaya.id/wp-json/wp/v2/mec-events?per_page=5&_fields=id,date,link,title");
-  const today = wibDate(now);
+// lokadaya.id agenda: the newest events with a start date.
+// Events that already happened come back separately, for Ruang Sinergi and Pojok Belajar.
+async function lokadayaEvents(): Promise<TickerItem[]> {
+  const posts = await wp("https://lokadaya.id/wp-json/wp/v2/mec-events?per_page=12&_fields=id,date,link,title");
   const items = await Promise.all(
     posts.map(async (p) => {
       const start = parseEventDate(await (await get(p.link)).text());
-      return start && start >= today ? [{ type: "event" as const, title: text(p.title.rendered), deadline: start, date: p.date.slice(0, 10), source: "lokadaya", url: p.link }] : [];
+      return start ? [{ type: "event" as const, title: text(p.title.rendered), deadline: start, date: p.date.slice(0, 10), source: "lokadaya", url: p.link }] : [];
     }),
   );
   return items.flat();
@@ -43,10 +43,11 @@ async function galangdayaCampaigns(now: Date): Promise<TickerItem[]> {
   return items.sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 3);
 }
 
-// lokadaya.id pustaka (Download Monitor): newest materials. Downloads have no excerpt, so no summary.
+// lokadaya.id pustaka (Download Monitor): the 50 newest of about 345 materials. Downloads have no excerpt, so no summary.
 async function lokadayaLibrary(): Promise<LearningItem[]> {
-  const posts = await wp("https://lokadaya.id/wp-json/wp/v2/dlm_download?per_page=4&_fields=id,date,link,title,dlm_download_category");
-  return posts.map((p) => ({
+  const posts = await wp("https://lokadaya.id/wp-json/wp/v2/dlm_download?per_page=50&_fields=id,date,link,title,dlm_download_category");
+  // "IMG-…" uploads are photos, some named after a person (rule 5).
+  return posts.filter((p) => !/^IMG[-_]/i.test(p.title.rendered)).map((p) => ({
     id: `lokadaya-dl-${p.id}`,
     title: text(p.title.rendered),
     category: downloadCategory(p.dlm_download_category ?? []),
@@ -77,11 +78,11 @@ async function sadayaFacilitation(): Promise<LearningItem[]> {
 const at = <T>(fn: () => Promise<T[]>) => async () => ({ at: new Date().toISOString(), items: await fn() });
 const tickerFeeds = [
   { name: "lokadana.lokadaya.id (hibah)", get: cached("lokadana-calls-v1", at(lokadanaCalls)) },
-  { name: "lokadaya.id (agenda)", get: cached("lokadaya-events-v1", at(() => lokadayaEvents(new Date()))) },
+  { name: "lokadaya.id (agenda)", get: cached("lokadaya-events-v2", at(lokadayaEvents)) },
   { name: "galangdaya.id", get: cached("galangdaya-v1", at(() => galangdayaCampaigns(new Date()))) },
 ];
 const learningFeeds = [
-  { name: "lokadaya.id (pustaka)", get: cached("lokadaya-library-v1", at(lokadayaLibrary)) },
+  { name: "lokadaya.id (pustaka)", get: cached("lokadaya-library-v2", at(lokadayaLibrary)) },
   { name: "sadaya.network", get: cached("sadaya-v1", at(sadayaFacilitation)) },
 ];
 
@@ -95,5 +96,10 @@ async function collect<T>(feeds: { name: string; get: () => Promise<{ at: string
   return { items, sources };
 }
 
-export const getPartnerTicker = () => collect(tickerFeeds);
+export async function getPartnerTicker() {
+  const { items, sources } = await collect(tickerFeeds);
+  const today = wibDate(new Date());
+  const past = (t: TickerItem) => t.type === "event" && t.deadline < today;
+  return { items: items.filter((t) => !past(t)), past_events: items.filter(past), sources };
+}
 export const getPartnerLearning = () => collect(learningFeeds);

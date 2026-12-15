@@ -20,9 +20,15 @@ src/
     api/gabungkan/route.ts        streaming Claude
     api/refresh/route.ts          pembaruan harian (dipanggil cron)
   components/
-    lens-page.tsx                 memilih lensa, memuat data
-    dashboard.tsx                 semua modul lensa Mikro dan Global
+    lens-page.tsx                 memilih tingkat, memuat data
+    dashboard.tsx                 susunan halaman tiap tingkat dan halaman donor
     activity-carousel.tsx         carousel kegiatan
+    hero-banner.tsx               banner berganti otomatis
+    network-showcase.tsx          etalase per jaringan
+    analysis.tsx                  analisis kerja jaringan dan kontribusi anggota
+    learning-library.tsx          Pojok Belajar
+    synergy.tsx, synergy-room.tsx Potensi Inovasi dan Sinergi, Ruang Sinergi
+    pending.tsx                   keterangan fitur yang belum aktif
     finder.tsx                    pencarian + peluang per provinsi
     region-map.tsx                peta SVG + tooltip
     source-drawer.tsx             laci sumber untuk setiap angka
@@ -32,6 +38,9 @@ src/
   lib/
     data.ts                       tipe, data contoh, aturan (ambang 0,7, dedup, format WIB)
     dashboard.ts                  menggabungkan data contoh + data asli
+    classify.ts                   tingkat, tema, tahap respons, kriteria level
+    insights.ts, members.ts       hitungan analisis jaringan dan anggota
+    pending.ts                    daftar fitur yang menunggu data
     hazards.ts                    BMKG, GDACS, pemetaan kabupaten, helper cache
     partner-activities.ts         tulisan mitra (WordPress, JMK)
     activity-photos.ts            mencari foto di halaman kegiatan
@@ -59,7 +68,7 @@ foto ────────┘
 1. Memuat data contoh.
 2. Bencana dipetakan ke kabupaten; kabupaten yang belum punya data ditambahkan sebagai "belum ada data".
 3. Tulisan asli menggantikan kartu contoh jaringan yang sama; jaringan tanpa sumber asli tetap memakai kartu contoh.
-4. Ticker = berita jaringan, disisipi 3 bencana terbaru.
+4. Banner = agenda, pengetahuan, kabar jaringan, satu bencana terbaru.
 
 ## Cache dan pembaruan
 
@@ -85,6 +94,6 @@ foto ────────┘
 | Konten sensitif hanya judul + tautan | Flag `sensitive`; halaman WLHL tidak pernah diambil |
 | Data contoh berlabel | `is_sample` → badge "Data contoh" dan label "contoh" per butir; feed RSS/iCal tidak memuat data contoh |
 | Fakta AI harus ada di halaman | `checkExtraction`: kutipan dicocokkan dengan teks halaman; angka harus ada di kutipan; tempat di-resolve ke satu kabupaten atau `null`; halaman sensitif tidak menyimpan apa pun |
-| Jaringan tidak diperingkat | Panel Jaringan: satu kartu per jaringan, urutan bergiliran harian, gaya sama, pembanding hanya angka jaringan itu 30 hari lalu; Pengantar: lima jaringan sebagai tautan teks, urutan tetap |
+| Jaringan tidak diperingkat | Analisis kerja jaringan: kriteria level sama untuk semua, urutan bergiliran harian, gaya sama, tanpa sumber = "belum ada sumber"; Pengantar: lima jaringan sebagai tautan teks, urutan tetap |
 | Laporan ganda tidak dijumlah | `markDuplicates` di `extraction.ts` mengisi `duplicate_of` |
 | Atribusi BMKG dan GDACS | Peta dan footer |
