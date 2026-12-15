@@ -4,7 +4,7 @@ INPUT=$(cat)
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command')
 
 DANGEROUS_PATTERNS=(
-  "git push"
+  "git push( .*)? (-f|--force)"
   "git reset --hard"
   "git clean -fd"
   "git clean -f"
