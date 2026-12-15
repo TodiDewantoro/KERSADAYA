@@ -11,7 +11,7 @@ npm run dev                    # http://localhost:3000
 Pemeriksaan sebelum push:
 
 ```bash
-npm run typecheck && npm run lint && npm run build
+npm run typecheck && npm run lint && npm test && npm run build
 ```
 
 ## Variabel lingkungan
@@ -24,6 +24,7 @@ npm run typecheck && npm run lint && npm run build
 | `ANTHROPIC_API_KEY` | Untuk Gabungkan knowledge dan ekstraksi harian | Kunci Claude API (di lokal bisa `ant auth login`). Tanpa kunci, pipeline tetap menyimpan riwayat; ekstraksi dilewati |
 | `CRON_SECRET` | Ya di produksi | Kunci untuk `/api/refresh` |
 | `BLOB_READ_WRITE_TOKEN` | Ya di produksi | Vercel Blob (store privat) untuk riwayat harian dan hasil ekstraksi AI. Kosong di lokal: file disimpan di `.data/` |
+| `AI_DAYS` | Tidak | Tanggal WIB (dipisah koma) saat halaman dikirim ke AI. Kosong = setiap hari. Di TRACE diisi di `deploy/docker-compose.yml` |
 | `KERSADAYA_REFRESH_SECONDS` | Tidak | Umur cache sumber luar, default 86400 |
 | `KERSADAYA_HAZARD_DAYS` | Tidak | Jendela "terkini", default 30 |
 | `KERSADAYA_CONFIDENCE` | Tidak | Ambang keyakinan AI, default 0,7 |
@@ -33,8 +34,8 @@ npm run typecheck && npm run lint && npm run build
 ## Deploy (Vercel)
 
 - Proyek: `kersadaya` di akun Vercel "Todi Dewantoro's projects" (paket Hobby).
-- URL: https://kersadaya.vercel.app
-- Di produksi sudah diisi: `AUTH_SECRET`, `CRON_SECRET`. Belum: `AUTH_GOOGLE_*`, `ANTHROPIC_API_KEY`.
+- URL: https://kersadaya.vercel.app (deploy terakhir: 15 Des 2026)
+- Di produksi sudah diisi: `AUTH_SECRET`, `CRON_SECRET`. Belum: `AUTH_GOOGLE_*`, `ANTHROPIC_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `AI_DAYS`.
 - Repo GitHub **belum tersambung** ke Vercel, jadi deploy masih manual:
 
 ```bash
@@ -69,7 +70,7 @@ Selain Vercel, KERSADAYA bisa berjalan di server TRACE di `https://kersadaya.tra
 
 - Jadwal: `vercel.json`, `0 23 * * *` (06.00 WIB). Cek: `npx vercel crons ls`.
 - Jalankan sekarang: `npx vercel crons run /api/refresh`.
-- Panggilan tanpa kunci ditolak (401). Jawaban sukses memuat `hazards_fetched_at`, `activities_fetched_at`, jumlah kegiatan asli, `ai` (`collected`, `submitted`, `pending`, atau `error`), nilai Indeks hari ini, dan `sources_down`.
+- Panggilan tanpa kunci ditolak (401). Jawaban sukses memuat `hazards_fetched_at`, `activities_fetched_at`, jumlah kegiatan asli, `ai` (`collected`, `submitted`, `pending`, atau `error`), dan `sources_down`.
 - Batas waktu route 300 detik (`maxDuration`).
 - Ekstraksi AI punya jeda satu hari: halaman dikirim hari ini, hasilnya diambil pada run besok.
 - Uji lokal tanpa biaya AI: `CRON_SECRET=x ANTHROPIC_API_KEY=palsu npm run dev`, lalu `curl -H "Authorization: Bearer x" localhost:3000/api/refresh`. Hasilnya di `.data/`.

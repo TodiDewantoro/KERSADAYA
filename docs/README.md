@@ -8,6 +8,7 @@ Prototype bursa pengetahuan dan sumber daya untuk 5 jaringan: LOKADAYA, JMK, WLH
 
 | Dokumen | Isi |
 | --- | --- |
+| **[lanjutan.md](lanjutan.md)** | **Mulai di sini bila melanjutkan pekerjaan**: yang mendesak, yang ditunggu, kekurangan yang diketahui |
 | [fitur.md](fitur.md) | Apa yang sudah dibangun per tingkat dan per modul, dan aturan yang diterapkan |
 | [sumber-data.md](sumber-data.md) | Setiap sumber data: asli atau contoh, cara ambil, batasannya |
 | [arsitektur.md](arsitektur.md) | Stack, struktur folder, alur data, cache dan pembaruan harian |

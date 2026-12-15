@@ -3,6 +3,7 @@
 Bursa pengetahuan dan sumber daya untuk 5 jaringan: LOKADAYA, JMK, WLHL, ILL, KSO. Deliverable 1.2.3c (Penabulu-Oxfam).
 
 - Produksi: https://kersadaya.vercel.app
+- **Melanjutkan pekerjaan? Mulai dari [`docs/lanjutan.md`](docs/lanjutan.md)**
 - Dokumentasi lengkap: [`docs/`](docs/README.md)
 - Aturan proyek: [`CLAUDE.md`](CLAUDE.md)
 - Hal yang perlu diputuskan tim: [`docs/keputusan-terbuka.md`](docs/keputusan-terbuka.md)

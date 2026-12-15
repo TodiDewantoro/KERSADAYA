@@ -22,9 +22,8 @@
 | Banner, Ruang Sinergi, dan Pojok Belajar sumber lain | Contoh, berlabel "contoh" per butir | — | `sample.json` |
 | Lokasi kegiatan, tenggat hibah, penerima manfaat, sinyal inovasi, tanggapan bencana | Analisis AI dari isi halaman mitra, kutipan diperiksa; sampai ada hasil, penerima manfaat dan sinyal memakai contoh | Claude (Batch API) | `src/lib/extraction.ts`, `src/lib/pipeline.ts` |
 | Wilayah kerja jaringan (peta) | Kab/kota yang disebut di tulisan jaringan (Analisis AI); contoh sebelum ada hasil | — | `src/lib/dashboard.ts` |
-| Panel Jaringan | Keaktifan = terbitan 30 hari; anggota = nama organisasi di tulisan (Analisis AI) dicocokkan dengan `src/data/anggota.json`; respons bencana = wilayah kerja × bencana 30 hari, ada tulisan jaringan tentang kab/kota itu sesudah kejadian | — | `src/lib/network-stats.ts` |
+| Analisis kerja jaringan dan anggota | Kebaruan = tanggal terbitan terakhir; tema dari kata di judul dan ringkasan; anggota = nama organisasi di tulisan dicocokkan dengan `src/data/anggota.json`, atau daftar di website JMK bila file itu kosong; respons bencana = wilayah kerja × bencana 30 hari, ada tulisan jaringan tentang kab/kota itu sesudah kejadian | — | `src/lib/insights.ts`, `members.ts`, `network-stats.ts` |
 | Riwayat bencana 30 hari | Asli, ditimbun setiap hari (melewati batas 15 kejadian BMKG) | `history.json` di Vercel Blob | `src/lib/pipeline.ts` |
-| Aktivitas per bulan | Contoh | — | `sample.json` |
 | Wilayah kerja jaringan (16 kab/kota) | Contoh | — | `sample.json` |
 | Batas kabupaten/kota | Asli | cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025, 514 kab/kota | `src/data/kabupaten.json`, `src/data/peta.json` |
 
@@ -37,7 +36,7 @@
 
 ## Kegiatan jaringan
 
-- Diambil 2 tulisan terbaru per jaringan. Judul, tanggal, tautan, dan foto apa adanya dari situs. Ringkasan = kutipan pembuka artikel, dipotong ±180 karakter (bukan salinan penuh).
+- Diambil sampai 10 tulisan terbaru per situs (JMK: hanya yang ada di halaman depannya). Judul, tanggal, tautan, dan foto apa adanya dari situs. Ringkasan = kutipan pembuka artikel, dipotong ±180 karakter (bukan salinan penuh).
 - Lokasi kabupaten **tidak diisi** untuk tulisan asli (tulisan tidak punya kolom wilayah; tidak ditebak). Mengisinya tugas ekstraksi AI.
 - Bila satu situs gagal, kartu contoh jaringan itu muncul lagi. Sama untuk banner, Ruang Sinergi, dan Pojok Belajar: butir asli menggantikan butir contoh dari sumber yang sama; sumber yang gagal atau belum tersambung tetap memakai contoh berlabel.
 - Situs yang dicek tapi belum dipakai:
