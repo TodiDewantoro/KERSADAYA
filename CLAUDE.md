@@ -109,3 +109,10 @@ Loading skeletons · empty province ("belum ada data") · source failed ("Sumber
 ## Copy
 
 UI copy in Bahasa Indonesia (Global lens in English). Plain words, no jargon like "emiten" or "saham". Label AI output as AI.
+
+For any KERSADAYA work, use the kersadaya-rules skill.
+
+## Agent skills
+
+- Issue tracker: GitHub Issues via `gh` (origin: TodiDewantoro/KERSADAYA).
+- Domain docs: single-context.
