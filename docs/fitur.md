@@ -4,7 +4,9 @@ Semua halaman publik. Login hanya untuk Gabungkan knowledge. Setiap layar diuji 
 
 ## Halaman dan tingkat
 
-Hanya ada dua halaman: halaman utama (Indonesia) dan halaman donor (English, `?lens=donor`), dipilih lewat tombol bahasa di header. Nilai `lens` lain membuka halaman utama.
+Halaman utama ada dalam dua bahasa dengan susunan yang sama: Indonesia (`/`) dan English (`/?lang=en`), dipilih lewat tombol di header. Teks kedua bahasa ditulis berdampingan di komponennya (`tr` di `src/lib/lang.ts`). Judul dan ringkasan dari situs jaringan tidak diterjemahkan. Di halaman English, peran Dana tidak ditawarkan (aturan 10).
+
+Halaman donor terpisah, berbahasa Inggris, di `?lens=donor`; tautannya ada di footer halaman English.
 
 Tingkat Lokal/Regional/Nasional/Global sekarang menjadi filter "Tingkat" di Potensi Inovasi dan Sinergi:
 
@@ -27,7 +29,7 @@ Latar tiap bagian berbeda, tetapi satu keluarga warna biru (`Band` di `dashboard
 2. **Banner**: agenda belajar, pengetahuan baru, kabar jaringan, satu bencana terkini; paling banyak tujuh. Tiap slide punya ilustrasi sendiri (`public/banner/`). Berganti tiap 7 detik mengikuti garis progres, bisa dijeda, berhenti saat disorot, diam bila pengguna memilih kurangi gerakan. Memakai ilustrasi sampai ada izin foto.
 3. **Pengantar**: mantra, satu kalimat tentang KERSADAYA, lima jaringan. Klik nama jaringan membuka profil singkat (`src/data/profil-jaringan.json`) dengan tautan ke situsnya.
 4. **Pencarian** (peluang, kegiatan, materi, pilihan provinsi) dan **Etalase per jaringan**: pilih jaringan, lihat kegiatannya. WLHL judul dan tautan saja.
-5. **Peta** (514 kabupaten/kota): lapisan wilayah kerja, bencana 30 hari, dan respons (respons 30 hari, rehabilitasi dan rekonstruksi 1 tahun), filter jaringan. Warna lembut per gugus pulau hanya pembeda wilayah; artinya tetap "belum ada catatan kegiatan". Gempa di bawah M5 tampil tetapi tidak dihitung perlu respons. Di bawahnya ada daftar semua bencana 30 hari dan tautan BMKG serta Geoportal BNPB.
+5. **Peta** (514 kabupaten/kota): lapisan wilayah kerja, bencana 30 hari, dan respons (respons 30 hari, rehabilitasi dan rekonstruksi 1 tahun), filter jaringan. Daratan hijau dan laut biru, tanpa arti; yang bermakna hanya penanda di atasnya. Gempa di bawah M5 tampil tetapi tidak dihitung perlu respons. Di bawahnya ada daftar semua bencana 30 hari dan tautan BMKG serta Geoportal BNPB.
 6. **Penerima manfaat (dilaporkan)**: per sumber, tidak dijumlah lintas jaringan, "Lihat di peta" membuka kabupatennya.
 7. **Gambaran umum kerja jaringan**: kebaruan isi website (tinggi ≤30 hari, sedang 31–90, rendah >90), kunjungan website, tema utama, respons bencana. Kriteria sama untuk semua, urutan bergiliran, tanpa merah/hijau.
 8. **Gambaran umum kontribusi kerja jaringan**: anggota yang tersebut di website. Level tampil setelah minimal 10 berita terbaca (tinggi ≥50% anggota, sedang 20–49%, rendah <20%).

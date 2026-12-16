@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { hazardName, quakePlace, type Lang } from "@/lib/lang";
 import peta from "@/data/peta.json";
 import { PHASES, needsResponse, type Phase } from "@/lib/classify";
 import { ACTORS, fmt, formatWIB, PROVINCES, recentHazards, type Region } from "@/lib/data";
 
-type Lang = "id" | "en";
 type Dot = { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number; kode?: string };
 type TipBody = { kind: "region"; kode: string } | { kind: "hazard"; dot: Dot };
 type Tip = { x: number; y: number; below: boolean } & TipBody;
@@ -18,7 +18,6 @@ const T = {
     active: "Ada kegiatan jaringan",
     none: "Tidak ada kegiatan",
     nodata: "Belum ada data",
-    blank: "Belum ada catatan kegiatan (warna hanya pembeda pulau)",
     response: "Respons jaringan",
     phase: "Tahap",
     responded: "Ada respons jaringan",
@@ -47,7 +46,6 @@ const T = {
     active: "Network activity",
     none: "No activity",
     nodata: "No data yet",
-    blank: "No activity on record (colours only tell islands apart)",
     response: "Network response",
     phase: "Phase",
     responded: "Network response recorded",
@@ -72,17 +70,8 @@ const T = {
   },
 };
 
-// One soft colour per island group, only to tell places apart: no ranking, no network, no status (rule 1).
-const ISLANDS: [prefixes: string, fill: string][] = [
-  ["1 2", "#9fd3b4"], // Sumatera
-  ["3", "#c3b1e6"], // Jawa
-  ["5", "#f2b6c6"], // Bali and Nusa Tenggara
-  ["6", "#bcd98c"], // Kalimantan
-  ["7", "#f3dc8b"], // Sulawesi
-  ["8", "#8ad3cf"], // Maluku
-  ["9", "#a8c3f0"], // Papua
-];
-const islandFill = (kode: string) => ISLANDS.find(([p]) => p.split(" ").includes(kode[0]))?.[1] ?? "var(--color-neutral-l82)";
+// Natural map colours: green land, blue sea. Only markers carry meaning.
+const LAND = "#c5e0a3";
 const NAMES = new Map(peta.items.map((i) => [i.kode, i.nama]));
 const xy = (lng: number, lat: number) => [(lng - peta.lng0) * peta.k, (peta.lat0 - lat) * peta.k];
 
@@ -195,7 +184,7 @@ export function RegionMap({
         </p>
         {s.hz.length ? (
           <p className="text-status-amber-fg">
-            {s.hz.length} {t.hazards30} · {s.hz[0].type}, {formatWIB(s.hz[0].date, lang)}
+            {s.hz.length} {t.hazards30} · {hazardName(s.hz[0].type, lang)}, {formatWIB(s.hz[0].date, lang)}
           </p>
         ) : (
           <p className="text-text-meta">{t.noHazard}</p>
@@ -208,9 +197,9 @@ export function RegionMap({
   const hazardTip = (dot: Dot) => {
     return (
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-status-amber-fg">{dot.type}</p>
+        <p className="text-sm font-medium text-status-amber-fg">{hazardName(dot.type, lang)}</p>
         <p className="text-text-label">{formatWIB(dot.date, lang)}</p>
-        {dot.place && <p className="text-text-muted">{dot.place}</p>}
+        {dot.place && <p className="text-text-muted">{quakePlace(dot.place, lang)}</p>}
         <p className="text-text-label">
           {dot.kode ? `${NAMES.get(dot.kode) ?? dot.kode}, ${PROVINCES[dot.kode.slice(0, 2)]}` : t.uncertain}
         </p>
@@ -263,10 +252,10 @@ export function RegionMap({
       {showResponse && !regions.some((r) => r.responses?.some((x) => x.phase === phase)) && <p className="text-xs text-text-muted">{t.noResponse}</p>}
 
       <div className="relative">
-      <svg onPointerOver={onOver} onPointerOut={onOut} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-[#e3f1fb]" role="group" aria-label={t.map}>
+      <svg onPointerOver={onOver} onPointerOut={onOut} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-[#9fd6f2]" role="group" aria-label={t.map}>
         {peta.items.map(({ kode, d }) => {
           const s = state(kode);
-          const fill = showWork && s.hasNet ? "var(--teal)" : islandFill(kode);
+          const fill = showWork && s.hasNet ? "var(--teal)" : LAND;
           const gap = showHazard && s.gap;
           const recorded = !!s.r;
           return (
@@ -353,7 +342,6 @@ export function RegionMap({
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full bg-teal" />{t.active}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full ring-2 ring-status-blue-dot" />{t.responded}</li>
-        <li className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-flex overflow-hidden rounded-sm">{ISLANDS.map(([p, c]) => <span key={p} className="h-3 w-1.5" style={{ backgroundColor: c }} />)}</span>{t.blank}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-status-amber-dot" />{t.hazard}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm ring-2 ring-status-amber-dot" />{t.gap}</li>
       </ul>
@@ -390,8 +378,8 @@ export function RegionMap({
                 ))}
                 {selState.hz.map((h, i) => (
                   <p key={i} className="text-status-amber-fg">
-                    {h.type}, {h.date.slice(0, 10)}
-                    {h.place ? ` · ${h.place}` : ""} ·{" "}
+                    {hazardName(h.type, lang)}, {h.date.slice(0, 10)}
+                    {h.place ? ` · ${quakePlace(h.place, lang)}` : ""} ·{" "}
                     <a href={h.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                       {h.source}
                     </a>

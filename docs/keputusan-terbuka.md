@@ -48,7 +48,8 @@ Masukan rapat 16 Des 2026, sudah dikerjakan:
 - Tingkat dipindah dari header ke filter di Potensi Inovasi dan Sinergi; header berisi pilihan bahasa.
 - "Data contoh" ditulis "Ilustrasi" di layar. Judul baru: Gambaran umum kerja jaringan, Gambaran umum kontribusi kerja jaringan, Potensi pengayaan, Catatan kritis. Tema "gender" menjadi "Penguatan GEDSI".
 - Tautan BMKG membuka halaman web, bukan berkas JSON.
-- Peta memakai warna per gugus pulau, menggantikan satu warna netral.
+- Peta: daratan hijau dan laut biru, menggantikan abu-abu.
+- English adalah halaman yang sama dalam bahasa Inggris (`?lang=en`), bukan lagi halaman donor.
 
 **Menunggu persetujuan PM:** label AI per bagian diganti satu kalimat di Catatan kritis. Aturan "Label AI output as AI" di `CLAUDE.md` belum diubah.
 

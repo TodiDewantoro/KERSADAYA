@@ -36,7 +36,7 @@ Levels describe the content (client meeting 13 Dec 2026; they replace the Mikro/
 | Nasional | National policy, dialogue, agenda; nationally declared disasters. "Jakarta" alone is not national |
 | Global | Outside Indonesia, or with international partners |
 
-Levels are a filter inside Potensi Inovasi dan Sinergi (meeting 16 Dec 2026), not separate pages. The header switches language: Indonesia (main page) / English (donor page).
+Levels are a filter inside Potensi Inovasi dan Sinergi (meeting 16 Dec 2026), not separate pages. The header switches language: the same main page in Indonesian or English (`?lang=en`), same layout. Every new UI text needs both, through `tr` in `src/lib/lang.ts`; titles and summaries from partner websites stay as written.
 
 Donor page: separate, in English: needs vs capacity, coverage gaps.
 
@@ -44,7 +44,7 @@ A feature whose data is not available yet still gets its screen, with the reason
 
 ## Modules (landing page)
 
-Banner (learning events and how to join, new knowledge, network news, one current disaster; auto-advance with pause; illustrations until photo permission) · Pengantar (text-only: mantra, one-line description, the 5 networks as equal chips that open a short profile; no diagram) · Etalase per jaringan · Peta, full width (wilayah kerja + bencana 30 hari + respons/rehab/rekon; soft colours per island group only tell places apart, never status; with "belum ada data" and "belum ada jaringan tercatat" told apart in the detail panel; highlight affected areas without network presence; quakes below M5 shown but not counted as needing a response) · Penerima manfaat (dilaporkan), linked to the map · Gambaran umum kerja jaringan · Gambaran umum kontribusi kerja jaringan · Pojok Belajar 1.2.3c · Potensi Inovasi dan Sinergi · Ruang Sinergi (Ambil peran; past events kept one year) · Catatan kritis · Equal logo strip for the 5 actors.
+Banner (learning events and how to join, new knowledge, network news, one current disaster; auto-advance with pause; illustrations until photo permission) · Pengantar (text-only: mantra, one-line description, the 5 networks as equal chips that open a short profile; no diagram) · Etalase per jaringan · Peta, full width (wilayah kerja + bencana 30 hari + respons/rehab/rekon; green land and blue sea carry no meaning, only markers do; with "belum ada data" and "belum ada jaringan tercatat" told apart in the detail panel; highlight affected areas without network presence; quakes below M5 shown but not counted as needing a response) · Penerima manfaat (dilaporkan), linked to the map · Gambaran umum kerja jaringan · Gambaran umum kontribusi kerja jaringan · Pojok Belajar 1.2.3c · Potensi Inovasi dan Sinergi · Ruang Sinergi (Ambil peran; past events kept one year) · Catatan kritis · Equal logo strip for the 5 actors.
 
 Five themes, all in a humanitarian context: penguatan GEDSI, livelihood, WASH, pengorganisasian, advokasi kebijakan.
 
@@ -116,7 +116,7 @@ Loading skeletons · empty province ("belum ada data") · source failed ("Sumber
 
 ## Copy
 
-UI copy in Bahasa Indonesia (donor page in English). Plain words, no jargon like "emiten" or "saham". Label AI output as AI.
+UI copy in Bahasa Indonesia and English (donor page in English only). Plain words, no jargon like "emiten" or "saham". Label AI output as AI.
 
 For any KERSADAYA work, use the kersadaya-rules skill.
 

@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { CheckIcon, ExternalLinkIcon, Share2Icon } from "lucide-react";
 
-import { THEMES, themesOf, type Theme } from "@/lib/classify";
-import { ACTORS, CATEGORIES, LIBRARY_CATEGORIES, OWNER } from "@/lib/data";
+import { tr, regionName, type Lang } from "@/lib/lang";
+import { THEMES, named, themesOf, type Theme } from "@/lib/classify";
+import { ACTORS, CATEGORIES, CATEGORIES_EN, LIBRARY_CATEGORIES, OWNER } from "@/lib/data";
 import type { LearningItem } from "@/lib/feed-parsers";
 
 export type LibraryItem = LearningItem & { past_event?: boolean };
 const PAGE = 9;
 
-function Share({ title, url }: { title: string; url: string }) {
+function Share({ title, url, lang }: { title: string; url: string; lang: Lang }) {
+  const say = tr(lang);
   const [copied, setCopied] = useState(false);
   const share = async () => {
     try {
@@ -25,7 +27,7 @@ function Share({ title, url }: { title: string; url: string }) {
   return (
     <button type="button" onClick={share} className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs text-teal outline-none hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50">
       {copied ? <CheckIcon className="size-3.5" aria-hidden /> : <Share2Icon className="size-3.5" aria-hidden />}
-      <span aria-live="polite">{copied ? "Tautan disalin" : "Bagikan"}</span>
+      <span aria-live="polite">{copied ? say("Tautan disalin", "Link copied") : say("Bagikan", "Share")}</span>
     </button>
   );
 }
@@ -33,7 +35,9 @@ function Share({ title, url }: { title: string; url: string }) {
 const owner = (i: LibraryItem) => OWNER[i.source] ?? i.source;
 
 // Pojok Belajar: three dropdowns. Each one counts what is left after the other two.
-export function LearningLibrary({ items }: { items: LibraryItem[] }) {
+export function LearningLibrary({ items, lang = "id" }: { items: LibraryItem[]; lang?: Lang }) {
+  const say = tr(lang);
+  const ownerName = (o: string) => (lang === "en" ? o.replace("pemilik belum dikonfirmasi", "owner not confirmed") : o);
   const [cat, setCat] = useState("");
   const [by, setBy] = useState("");
   const [theme, setTheme] = useState("");
@@ -66,38 +70,38 @@ export function LearningLibrary({ items }: { items: LibraryItem[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 rounded-xl bg-surface p-4 sm:grid-cols-3">
-        {pick("Kategori", "cat", cat, setCat, "Semua kategori", Object.entries(LIBRARY_CATEGORIES), (i, id) => i.category === id)}
-        {pick("Pengampu utama", "by", by, setBy, "Semua pengampu", owners.map((o) => [o, o]), (i, id) => owner(i) === id)}
-        {pick("Tema", "theme", theme, setTheme, "Semua tema", THEMES.map((t) => [t.id, t.label]), (i, id) => i.themes.includes(id as Theme))}
+        {pick(say("Kategori", "Category"), "cat", cat, setCat, say("Semua kategori", "All categories"), Object.keys(LIBRARY_CATEGORIES).map((c) => [c, (lang === "en" ? CATEGORIES_EN : CATEGORIES)[c]]), (i, id) => i.category === id)}
+        {pick(say("Pengampu utama", "Lead organisation"), "by", by, setBy, say("Semua pengampu", "All organisations"), owners.map((o) => [o, ownerName(o)]), (i, id) => owner(i) === id)}
+        {pick(say("Tema", "Theme"), "theme", theme, setTheme, say("Semua tema", "All themes"), THEMES.map((t) => [t.id, named(t, lang)]), (i, id) => i.themes.includes(id as Theme))}
       </div>
       <p className="text-sm text-text-strong" aria-live="polite">
-        {list.length ? `${materials} materi${events ? ` dan ${events} kegiatan yang sudah berlangsung` : ""}.` : "Belum ada isi untuk pilihan ini."}
+        {list.length ? `${materials} ${say("materi", "materials")}${events ? ` ${say("dan", "and")} ${events} ${say("kegiatan yang sudah berlangsung", "past events")}` : ""}.` : say("Belum ada isi untuk pilihan ini.", "Nothing here for this choice yet.")}
       </p>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((l, i) => (
           <li key={l.url + i} className="flex flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface p-4">
             <p className="text-xs text-text-muted">
-              {l.past_event ? "Kegiatan selesai" : CATEGORIES[l.category]}
-              {l.is_sample && <span className="text-status-amber-fg"> · Ilustrasi</span>}
+              {l.past_event ? say("Kegiatan selesai", "Past event") : (lang === "en" ? CATEGORIES_EN : CATEGORIES)[l.category]}
+              {l.is_sample && <span className="text-status-amber-fg"> · {say("Ilustrasi", "Illustrative")}</span>}
             </p>
             <h3 className="text-sm leading-snug font-medium text-text-ink">{l.title}</h3>
             {/* Sensitive content: title + link only (rule 5). */}
             {!l.sensitive && l.summary && <p className="line-clamp-2 text-xs text-text-muted">{l.summary}</p>}
             <p className="text-xs text-text-label">
-              {owner(l)}{l.sensitive ? " · hanya judul dan tautan" : ` · ${l.region}`}{l.date ? ` · ${l.date}` : ""}
+              {ownerName(owner(l))}{l.sensitive ? say(" · hanya judul dan tautan", " · title and link only") : ` · ${regionName(l.region, lang)}`}{l.date ? ` · ${l.date}` : ""}
             </p>
             <div className="mt-auto -ml-2 flex items-center gap-1 pt-1">
               <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-teal hover:bg-surface-hover">
-                Buka <ExternalLinkIcon className="size-3.5" aria-hidden />
+                {say("Buka", "Open")} <ExternalLinkIcon className="size-3.5" aria-hidden />
               </a>
-              <Share title={l.title} url={l.url} />
+              <Share title={l.title} url={l.url} lang={lang} />
             </div>
           </li>
         ))}
       </ul>
       {list.length > PAGE && (
         <button type="button" onClick={() => setAll((a) => !a)} className="h-9 w-fit rounded-lg border border-border-control bg-surface px-3 text-sm text-text-strong hover:bg-surface-hover">
-          {all ? "Tampilkan lebih sedikit" : `Lihat semua (${list.length})`}
+          {all ? say("Tampilkan lebih sedikit", "Show less") : `${say("Lihat semua", "Show all")} (${list.length})`}
         </button>
       )}
     </div>

@@ -4,6 +4,7 @@ import type { TickerItem } from "@/lib/feed-parsers";
 
 export const DEADLINE_TYPES = ["opportunity", "campaign", "event"] as const;
 export const DEADLINE_LABEL: Record<string, string> = { opportunity: "Peluang", campaign: "Galang dana", event: "Agenda" };
+export const DEADLINE_LABEL_EN: Record<string, string> = { opportunity: "Opportunity", campaign: "Fundraising", event: "Event" };
 
 // Open items with a stated deadline, soonest first. A province filter keeps national items (no provinces).
 export function upcoming(items: TickerItem[], today: string, prov?: string) {

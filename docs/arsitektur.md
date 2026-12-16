@@ -42,6 +42,7 @@ src/
     dashboard.ts                  menggabungkan data contoh + data asli
     classify.ts                   tingkat, tema, tahap respons, kriteria level
     insights.ts, members.ts       hitungan analisis jaringan dan anggota
+    lang.ts                       dua bahasa: tr() dan nama bencana, tingkat, satuan
     pending.ts                    daftar fitur yang menunggu data
     hazards.ts                    BMKG, GDACS, pemetaan kabupaten, helper cache
     partner-activities.ts         tulisan mitra (WordPress, JMK)

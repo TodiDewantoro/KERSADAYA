@@ -1,17 +1,17 @@
-import { DonorView, Footer, Header, MainView, lensOf } from "@/components/dashboard";
+import { DonorView, Footer, Header, MainView, viewOf } from "@/components/dashboard";
 import { getLiveDashboard } from "@/lib/dashboard";
 
-export async function LensPage({ searchParams, base }: { searchParams: Promise<{ lens?: string }>; base: string }) {
-  const lens = lensOf((await searchParams).lens);
+export type PageQuery = Promise<{ lens?: string; lang?: string }>;
+export async function LensPage({ searchParams, base }: { searchParams: PageQuery; base: string }) {
+  const { lens, lang } = viewOf(await searchParams);
   const data = await getLiveDashboard();
-  const en = lens === "donor";
   return (
-    <div lang={en ? "en" : "id"} className="flex min-h-full flex-col">
-      <Header data={data} lens={lens} base={base} />
+    <div lang={lang} className="flex min-h-full flex-col">
+      <Header data={data} lang={lang} base={base} />
       <main className="flex-1">
-        {en ? <DonorView data={data} /> : <MainView data={data} embed={base === "/embed"} />}
+        {lens === "donor" ? <DonorView data={data} /> : <MainView data={data} lang={lang} embed={base === "/embed"} />}
       </main>
-      <Footer data={data} lang={en ? "en" : "id"} />
+      <Footer data={data} lang={lang} />
     </div>
   );
 }

@@ -11,7 +11,7 @@ Bursa pengetahuan dan sumber daya untuk 5 jaringan: LOKADAYA, JMK, WLHL, ILL, KS
 ```bash
 npm install
 cp .env.example .env.local   # isi AUTH_SECRET (npx auth secret)
-npm run dev                  # http://localhost:3000  (?lens=donor untuk halaman donor)
+npm run dev                  # http://localhost:3000  (?lang=en bahasa Inggris, ?lens=donor halaman donor)
                              # http://localhost:3000/embed  untuk iframe
 ```
 

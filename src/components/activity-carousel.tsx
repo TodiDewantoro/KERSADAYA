@@ -8,6 +8,8 @@ import {
   FileTextIcon,
 } from "lucide-react";
 
+import { activityType, tr, type Lang } from "@/lib/lang";
+
 export type ActivityCard = {
   id: string;
   network: string;
@@ -31,7 +33,8 @@ const reduceMotion = () =>
 
 // Finite carousel on native scroll snap: buttons and markers only start scrolling;
 // state is read back from the settled scroll position.
-export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jaringan", children }: { items: ActivityCard[]; updated?: string; title?: string; children?: React.ReactNode }) {
+export function ActivityCarousel({ items, updated, title, lang = "id", children }: { items: ActivityCard[]; updated?: string; title: string; lang?: Lang; children?: React.ReactNode }) {
+  const say = tr(lang);
   const track = useRef<HTMLDivElement>(null);
   const prevBtn = useRef<HTMLButtonElement>(null);
   const nextBtn = useRef<HTMLButtonElement>(null);
@@ -111,7 +114,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
       if (end && document.activeElement === nextBtn.current)
         prevBtn.current?.focus();
       if (announce && i !== settled.current)
-        setStatus(`Kegiatan ${i + 1} dari ${items.length}`);
+        setStatus(`${say("Kegiatan", "Item")} ${i + 1} ${say("dari", "of")} ${items.length}`);
       settled.current = i;
     };
     const onScroll = () => {
@@ -160,7 +163,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
             {title}
           </h2>
           {updated && (
-            <p className="text-xs text-text-meta">Dari situs mitra, diperbarui {updated}</p>
+            <p className="text-xs text-text-meta">{say("Dari situs mitra, diperbarui", "From partner websites, updated")} {updated}</p>
           )}
         </div>
         <div className={stops > 1 ? "flex gap-2" : "hidden"}>
@@ -170,7 +173,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
             className={btn}
             onClick={() => step(-1)}
             disabled={atStart}
-            aria-label="Kegiatan sebelumnya"
+            aria-label={say("Kegiatan sebelumnya", "Previous item")}
           >
             <ChevronLeftIcon className="size-4" aria-hidden />
           </button>
@@ -180,7 +183,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
             className={btn}
             onClick={() => step(1)}
             disabled={atEnd}
-            aria-label="Kegiatan berikutnya"
+            aria-label={say("Kegiatan berikutnya", "Next item")}
           >
             <ChevronRightIcon className="size-4" aria-hidden />
           </button>
@@ -192,7 +195,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
         ref={track}
         tabIndex={0}
         role="group"
-        aria-label="Daftar kegiatan"
+        aria-label={say("Daftar kegiatan", "List of activities")}
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 touch-manipulation outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:scroll-smooth"
       >
         {items.map((a, i) => (
@@ -200,7 +203,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
             key={a.id}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} dari ${items.length}`}
+            aria-label={`${i + 1} ${say("dari", "of")} ${items.length}`}
             className="flex w-[min(85%,300px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
           >
             {/* Sensitive content never gets an image (rule 5): neutral block keeps cards aligned. */}
@@ -220,7 +223,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
               />
               {a.photoSource && (
                 <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
-                  Foto: {a.photoSource}
+                  {say("Foto", "Photo")}: {a.photoSource}
                 </span>
               )}
               </div>
@@ -236,12 +239,12 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
                   {a.network}
                 </span>
                 <span className="text-text-meta">
-                  {a.type}{a.level ? ` · ${a.level}` : ""} · {a.date}
+                  {activityType(a.type, lang)}{a.level ? ` · ${a.level}` : ""} · {a.date}
                 </span>
               </div>
               {a.isSample && (
                 <span className="w-fit rounded-md bg-status-amber-bg px-1.5 py-0.5 text-[11px] font-medium text-status-amber-fg">
-                  Ilustrasi
+                  {say("Ilustrasi", "Illustrative")}
                 </span>
               )}
               <h3 className="line-clamp-3 text-sm leading-snug font-medium text-text-ink">
@@ -249,7 +252,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
               </h3>
               {a.sensitive ? (
                 <p className="text-xs text-text-meta">
-                  Hanya judul dan tautan.
+                  {say("Hanya judul dan tautan.", "Title and link only.")}
                 </p>
               ) : (
                 <>
@@ -267,7 +270,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
                 rel="noopener noreferrer"
                 className="mt-auto inline-flex items-center gap-1 text-xs font-medium text-teal hover:underline"
               >
-                Baca di situs asli{" "}
+                {say("Baca di situs asli", "Read on the original site")}{" "}
                 <ExternalLinkIcon className="size-3" aria-hidden />
               </a>
             </div>
@@ -279,13 +282,13 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
         {status}
       </p>
 
-      <nav aria-label="Pilih kegiatan" className={stops > 1 ? "flex justify-center gap-1" : "hidden"}>
+      <nav aria-label={say("Pilih kegiatan", "Choose an item")} className={stops > 1 ? "flex justify-center gap-1" : "hidden"}>
         {items.slice(0, stops).map((a, i) => (
           <button
             key={a.id}
             type="button"
             onClick={() => scrollToSlide(i)}
-            aria-label={`Ke kegiatan ${i + 1}: ${a.title}`}
+            aria-label={`${say("Ke kegiatan", "Go to item")} ${i + 1}: ${a.title}`}
             aria-current={current === i ? "true" : undefined}
             className="flex h-6 min-w-6 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
