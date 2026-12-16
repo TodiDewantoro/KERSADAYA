@@ -1,5 +1,5 @@
 // Features whose screen is ready but whose data is not: why, what is needed, from whom.
-// Shown next to the feature itself and together in "Belum aktif dan alasannya".
+// Shown next to the feature itself and together in "Catatan kritis".
 
 export type Pending = { feature: string; why: string; need: string; from: string; meanwhile: string };
 export const PENDING = {
@@ -22,14 +22,14 @@ export const PENDING = {
     why: "Website ILL (near.ngo) menolak pembacaan otomatis dengan captcha.",
     need: "Izin untuk server KERSADAYA",
     from: "NEAR / ILL",
-    meanwhile: "Kartu ILL memakai data contoh.",
+    meanwhile: "Kartu ILL memakai ilustrasi.",
   },
   wlhl: {
     feature: "Kabar WLHL",
     why: "Halaman WLHL baru berisi profil, belum ada berita atau agenda.",
     need: "Halaman atau daftar kegiatan yang boleh ditampilkan",
     from: "WLHL",
-    meanwhile: "Hanya judul dan tautan, tanpa foto dan tanpa analisis.",
+    meanwhile: "Hanya judul dan tautan, tanpa foto.",
   },
   logo: {
     feature: "Logo jaringan",
@@ -40,9 +40,9 @@ export const PENDING = {
   },
   phase: {
     feature: "Respons, rehabilitasi, rekonstruksi di peta",
-    why: "Lokasi kegiatan butuh analisis AI, dan kata kunci tiap tahap belum disepakati.",
-    need: "Daftar kata kunci, lalu satu kali analisis AI",
-    from: "Tim program",
+    why: "Bergantung pada lokasi kegiatan yang dicantumkan di situs jaringan, dan kata kunci tiap tahap belum disepakati.",
+    need: "Lokasi kegiatan di situs jaringan dan daftar kata kunci",
+    from: "Tiap jaringan dan tim program",
     meanwhile: "Memakai draf kata kunci dari kami.",
   },
   bnpb: {
@@ -55,9 +55,9 @@ export const PENDING = {
   pdf: {
     feature: "Isi modul dan PDF",
     why: "Sistem baru membaca judul, belum isi dokumen.",
-    need: "Pembacaan PDF dengan AI",
+    need: "Pembacaan isi dokumen",
     from: "Tim KERSADAYA, setelah demo",
-    meanwhile: "Analisis antarmodul dihitung dari judul.",
+    meanwhile: "Keterkaitan antarmodul dihitung dari judul.",
   },
 } satisfies Record<string, Pending>;
 export type PendingId = keyof typeof PENDING;

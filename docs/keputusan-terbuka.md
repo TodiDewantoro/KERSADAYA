@@ -43,6 +43,15 @@ Disetujui PM 15 Des 2026, setelah rapat klien 13 Des (menggantikan keputusan lam
 - Peta: lapisan wilayah kerja dan respons; satu warna netral; hanya gempa M5+ dihitung perlu respons; respons 30 hari, rehab dan rekon 1 tahun.
 - Ambil peran membuka halaman penyelenggara; peran Dana tidak ada di halaman donor; demo hanya punya tombol Bagikan.
 
+Masukan rapat 16 Des 2026, sudah dikerjakan:
+
+- Tingkat dipindah dari header ke filter di Potensi Inovasi dan Sinergi; header berisi pilihan bahasa.
+- "Data contoh" ditulis "Ilustrasi" di layar. Judul baru: Gambaran umum kerja jaringan, Gambaran umum kontribusi kerja jaringan, Potensi pengayaan, Catatan kritis. Tema "gender" menjadi "Penguatan GEDSI".
+- Tautan BMKG membuka halaman web, bukan berkas JSON.
+- Peta memakai warna per gugus pulau, menggantikan satu warna netral.
+
+**Menunggu persetujuan PM:** label AI per bagian diganti satu kalimat di Catatan kritis. Aturan "Label AI output as AI" di `CLAUDE.md` belum diubah.
+
 Masih berlaku:
 
 - Carousel kegiatan tidak berputar otomatis (banner berputar, dengan tombol jeda).

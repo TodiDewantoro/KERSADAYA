@@ -1,11 +1,11 @@
-// "Analisis kerja jaringan" and "Analisis kontribusi anggota": one picture per network. Pure module, tested.
+// "Gambaran umum kerja jaringan" and "Gambaran umum kontribusi kerja jaringan": one picture per network. Pure module, tested.
 
-import { contextsOf, freshness, THEMES, themesOf, type Context, type Grade, type Theme } from "@/lib/classify";
+import { contextsOf, freshness, THEMES, themesOf, type Context, type Grade, type Level, type Theme } from "@/lib/classify";
 import type { NetworkStats } from "@/lib/network-stats";
 import { membersInText } from "@/lib/members";
 
 // Anything a network published that carries a title: post, material or event.
-export type Published = { network: string; title: string; summary?: string; url: string; date?: string; themes?: Theme[]; members?: string[]; kind: "kegiatan" | "produk" };
+export type Published = { network: string; title: string; summary?: string; url: string; date?: string; themes?: Theme[]; level?: Level; members?: string[]; kind: "kegiatan" | "produk" };
 export type Link = { title: string; url: string; date?: string };
 export type NetworkInsight = {
   network: string;

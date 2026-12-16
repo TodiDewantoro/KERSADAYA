@@ -156,7 +156,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
     >
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-medium text-text-ink">
+          <h2 className="text-2xl font-semibold tracking-tight text-text-ink">
             {title}
           </h2>
           {updated && (
@@ -241,7 +241,7 @@ export function ActivityCarousel({ items, updated, title = "Kegiatan terbaru jar
               </div>
               {a.isSample && (
                 <span className="w-fit rounded-md bg-status-amber-bg px-1.5 py-0.5 text-[11px] font-medium text-status-amber-fg">
-                  Data contoh
+                  Ilustrasi
                 </span>
               )}
               <h3 className="line-clamp-3 text-sm leading-snug font-medium text-text-ink">

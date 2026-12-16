@@ -2,7 +2,7 @@ import "server-only";
 
 import { NETWORKS, OWNER, getDashboard, type Dashboard, type Region } from "@/lib/data";
 import { findPhoto } from "@/lib/activity-photos";
-import { STORE_TAG, cached, getHazards, kabName } from "@/lib/hazards";
+import { STORE_TAG, cached, getHazards, kabName, readableUrl } from "@/lib/hazards";
 import { getPartnerActivities } from "@/lib/partner-activities";
 import { getPartnerLearning, getPartnerTicker } from "@/lib/partner-feeds";
 import { mergeWithSamples, wibDate } from "@/lib/feed-parsers";
@@ -86,7 +86,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
 
   // Disasters: today's feeds plus the stored history (BMKG's feeds hold only the 15 latest each).
   const windowStart = Date.now() - Number(process.env.KERSADAYA_HAZARD_DAYS ?? 30) * 864e5;
-  const allHazards = [...new Map([...store.history.hazards, ...feed.hazards].map((h) => [h.id, h])).values()]
+  const allHazards = [...new Map([...store.history.hazards, ...feed.hazards].map((h) => [h.id, { ...h, url: readableUrl(h.url) }])).values()]
     .filter((h) => new Date(h.date).getTime() >= windowStart)
     .sort((a, z) => z.date.localeCompare(a.date));
   // Work areas: kabupaten named in each network's pages (AI). Until there are any, the sample (labelled).
@@ -127,7 +127,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     title: `${h.type}: ${h.place}`,
     deadline: "",
     source: h.source,
-    url: h.url,
+    url: readableUrl(h.url),
   }));
 
   // Grant calls: the deadline AI found on the page (quote checked). A call past its deadline is closed: left out.

@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, PauseIcon, PlayIcon } from "lucide-react";
+
+// Scenes in public/banner, each with the colour of its calm left side, which sits behind the text.
+const SCENES = {
+  forum: "#142449", lingkar: "#17332f", laptop: "#361a42", buku: "#0b3b43",
+  gempa: "#3a2226", tunas: "#113f2f", truk: "#10263f", daring: "#221f5c",
+};
+export type Scene = keyof typeof SCENES;
 
 export type Slide = {
   id: string;
@@ -9,17 +16,13 @@ export type Slide = {
   title: string;
   meta: string; // date, how to join, source
   url: string;
-  image?: string; // illustration only, until partners agree to their photos being used here
+  scene: Scene; // illustration only, until partners agree to their photos being used here
   isSample?: boolean;
 };
 
-const KIND: Record<Slide["kind"], { label: string; bg: string; fg: string }> = {
-  event: { label: "Agenda belajar", bg: "bg-tone-blue-bg", fg: "text-tone-blue-fg" },
-  resource: { label: "Pengetahuan baru", bg: "bg-tone-violet-bg", fg: "text-tone-violet-fg" },
-  activity: { label: "Kabar jaringan", bg: "bg-tone-teal-bg", fg: "text-tone-teal-fg" },
-  opportunity: { label: "Peluang", bg: "bg-status-green-bg", fg: "text-status-green-fg" },
-  campaign: { label: "Galang dana", bg: "bg-status-green-bg", fg: "text-status-green-fg" },
-  disaster: { label: "Bencana terkini", bg: "bg-tone-amber-bg", fg: "text-tone-amber-fg" },
+const LABEL: Record<Slide["kind"], string> = {
+  event: "Agenda belajar", resource: "Pengetahuan baru", activity: "Kabar jaringan",
+  opportunity: "Peluang", campaign: "Galang dana", disaster: "Bencana terkini",
 };
 const SECONDS = 7;
 
@@ -44,15 +47,9 @@ export function HeroBanner({ slides }: { slides: Slide[] }) {
   const reduced = useReducedMotion();
   const moving = !paused && !held && !reduced && slides.length > 1;
 
-  useEffect(() => {
-    if (!moving) return;
-    const t = setTimeout(() => setI((n) => (n + 1) % slides.length), SECONDS * 1000);
-    return () => clearTimeout(t);
-  }, [moving, i, slides.length]);
-
   if (!slides.length) return null;
   const go = (n: number) => setI((n + slides.length) % slides.length);
-  const btn = "inline-flex size-9 items-center justify-center rounded-full bg-surface/80 text-text-strong outline-none hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50";
+  const btn = "inline-flex size-9 items-center justify-center rounded-full bg-white/15 text-white outline-none backdrop-blur hover:bg-white/30 focus-visible:ring-3 focus-visible:ring-white/70";
   return (
     <section
       aria-roledescription="carousel"
@@ -61,11 +58,11 @@ export function HeroBanner({ slides }: { slides: Slide[] }) {
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}
-      className="relative grid overflow-hidden"
+      className="relative grid grid-cols-1 overflow-hidden"
     >
       {slides.map((s, n) => {
-        const k = KIND[s.kind];
         const on = n === i;
+        const bg = SCENES[s.scene];
         return (
           <div
             key={s.id}
@@ -73,38 +70,58 @@ export function HeroBanner({ slides }: { slides: Slide[] }) {
             aria-roledescription="slide"
             aria-label={`${n + 1} dari ${slides.length}`}
             inert={!on}
+            style={{ backgroundColor: bg }}
             // All slides share one grid cell, so the banner keeps the height of the tallest.
-            className={`col-start-1 row-start-1 grid transition-opacity duration-500 md:min-h-[36vh] md:grid-cols-[3fr_2fr] ${k.bg} ${on ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            className={`relative col-start-1 row-start-1 flex flex-col text-white transition-opacity duration-700 lg:min-h-[clamp(27rem,34vw,38rem)] lg:justify-center ${on ? "opacity-100" : "pointer-events-none opacity-0"}`}
           >
-            <div className="flex flex-col justify-center gap-3 px-5 pt-6 pb-16 md:px-12 md:pt-10 md:pb-20">
-              <p className={`flex flex-wrap items-center gap-2 text-sm font-semibold ${k.fg}`}>
-                {k.label}
-                {s.isSample && <span className="rounded-md bg-status-amber-bg px-1.5 py-0.5 text-[11px] font-medium text-status-amber-fg ring-1 ring-status-amber-dot/40">Data contoh</span>}
-              </p>
-              <h2 className="line-clamp-4 max-w-[26ch] text-2xl leading-tight font-semibold text-balance text-text-ink md:text-4xl">{s.title}</h2>
-              <p className="line-clamp-2 max-w-[60ch] text-sm text-text-label">{s.meta}</p>
-              <a href={s.url} target="_blank" rel="noopener noreferrer"
-                className="inline-flex h-10 w-fit items-center gap-1.5 rounded-lg bg-teal px-4 text-sm font-medium text-white shadow-button outline-none hover:bg-teal-dark focus-visible:ring-3 focus-visible:ring-ring/50">
-                Buka di situs asli <ExternalLinkIcon className="size-3.5" aria-hidden />
-              </a>
+            {/* eslint-disable-next-line @next/next/no-img-element -- local illustration */}
+            <img src={`/banner/${s.scene}.svg`} alt="" width={1440} height={520} fetchPriority={n === 0 ? "high" : "low"}
+              className="h-48 w-full object-cover object-right sm:h-64 lg:absolute lg:inset-0 lg:h-full" />
+            <div aria-hidden className="absolute inset-0 hidden lg:block" style={{ backgroundImage: `linear-gradient(90deg, ${bg} 18%, transparent 58%)` }} />
+            <div className="relative w-full px-4 pt-5 pb-20 md:px-8 lg:py-20">
+              <div className="mx-auto max-w-7xl">
+              <div className="flex flex-col gap-4 lg:max-w-[46%]">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-white/85">
+                  {LABEL[s.kind]}
+                  {s.isSample && <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] text-white">Ilustrasi</span>}
+                </p>
+                <h2 className="line-clamp-4 text-2xl leading-[1.15] font-semibold tracking-tight text-balance md:text-4xl">{s.title}</h2>
+                <p className="line-clamp-2 text-sm text-white/80">{s.meta}</p>
+                <a href={s.url} target="_blank" rel="noopener noreferrer"
+                  className="mt-1 inline-flex h-11 w-fit items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-teal outline-none hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/70">
+                  Buka di situs asli <ExternalLinkIcon className="size-3.5" aria-hidden />
+                </a>
+              </div>
+              </div>
             </div>
-            {s.image && (
-              // eslint-disable-next-line @next/next/no-img-element -- local illustration
-              <img src={s.image} alt="" className="hidden size-full object-cover md:block" />
-            )}
           </div>
         );
       })}
       {slides.length > 1 && (
-        <div className="absolute bottom-3 left-5 flex items-center gap-1.5 md:left-12">
-          <button type="button" className={btn} onClick={() => go(i - 1)} aria-label="Kabar sebelumnya"><ChevronLeftIcon className="size-4" aria-hidden /></button>
-          <button type="button" className={btn} onClick={() => go(i + 1)} aria-label="Kabar berikutnya"><ChevronRightIcon className="size-4" aria-hidden /></button>
-          {!reduced && (
-            <button type="button" className={btn} onClick={() => setPaused((p) => !p)} aria-label={paused ? "Putar otomatis" : "Jeda"}>
-              {paused ? <PlayIcon className="size-4" aria-hidden /> : <PauseIcon className="size-4" aria-hidden />}
-            </button>
-          )}
-          <span className="ml-1 text-xs tabular-nums text-text-label" aria-live={moving ? "off" : "polite"}>{i + 1} / {slides.length}</span>
+        <div className="pointer-events-none absolute inset-x-0 bottom-5 px-4 md:px-8">
+          <div className="mx-auto flex max-w-7xl items-center gap-2 *:pointer-events-auto">
+            <button type="button" className={btn} onClick={() => go(i - 1)} aria-label="Kabar sebelumnya"><ChevronLeftIcon className="size-4" aria-hidden /></button>
+            <button type="button" className={btn} onClick={() => go(i + 1)} aria-label="Kabar berikutnya"><ChevronRightIcon className="size-4" aria-hidden /></button>
+            {!reduced && (
+              <button type="button" className={btn} onClick={() => setPaused((p) => !p)} aria-label={paused ? "Putar otomatis" : "Jeda"}>
+                {paused ? <PlayIcon className="size-4" aria-hidden /> : <PauseIcon className="size-4" aria-hidden />}
+              </button>
+            )}
+            {/* The bar of the current slide is also the clock: when it is full, the next slide comes. */}
+            <div className="ml-2 flex flex-1 gap-1.5 lg:flex-none">
+              {slides.map((s, n) => (
+                <button key={s.id} type="button" onClick={() => go(n)} aria-label={`Kabar ${n + 1} dari ${slides.length}`} aria-current={n === i || undefined}
+                  className="flex h-9 flex-1 items-center rounded outline-none focus-visible:ring-3 focus-visible:ring-white/70 lg:w-7 lg:flex-none xl:w-10">
+                  <span className="h-1 w-full overflow-hidden rounded-full bg-white/30">
+                    {n === i && (
+                      <span key={i} onAnimationEnd={() => go(i + 1)} className="block h-full origin-left rounded-full bg-white"
+                        style={reduced || paused ? undefined : { animation: `slide-progress ${SECONDS}s linear forwards`, animationPlayState: moving ? "running" : "paused" }} />
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </section>

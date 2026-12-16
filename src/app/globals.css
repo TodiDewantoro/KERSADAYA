@@ -101,6 +101,9 @@
   --color-tone-amber-bg: #f7edd5;
   --color-tone-slate-fg: #4e5c59;
   --color-tone-slate-bg: #eaedec;
+  /* section backgrounds: one blue family, so sections differ without competing */
+  --color-band-mist: #f2f5f9;
+  --color-band-ice: #e3ebf4;
   --color-neutral-l82: #cbd5d2;
   --color-teal-l72: #9db8d6;
   --shadow-button: 0 1px 2px rgba(0, 0, 0, 0.1);
@@ -185,6 +188,9 @@
   }
 }
 /* ---- KERSADAYA ---- */
+@keyframes slide-progress {
+  from { transform: scaleX(0.12); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

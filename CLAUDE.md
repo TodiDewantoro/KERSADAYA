@@ -19,7 +19,7 @@ Use this skill for ANY work in the KERSADAYA codebase: UI, scrapers, AI pipeline
 3. **Every number and item traces to a source.** Store and show `source_url` + `source_quote`. A UI number without a source drawer is a bug.
 4. **Location stops at kabupaten.** Use Kemendagri kode wilayah (kabupaten level) as the only geo key. Never store or show village/address/coordinates of beneficiaries.
 5. **Sensitive groups are not mapped.** Content about survivors of violence (e.g. WLHL stories), GBV cases, or identifiable individuals: show title + link only, no extraction, no map points. Never store personal names.
-6. **Sample data is always labelled.** Any dummy data sets `is_sample: true` and the UI shows the "Data contoh" badge.
+6. **Sample data is always labelled.** Any dummy data sets `is_sample: true` and the UI shows the "Ilustrasi" badge.
 7. **Freshness is honest.** Data refreshes on a schedule (daily). Show "Diperbarui <tanggal, jam WIB>". Animate transitions only; never fake live movement. Respect `prefers-reduced-motion`.
 8. **Attribution.** BMKG data must display BMKG as source (required by BMKG). GDACS must be acknowledged. Partner content always links to the original page; show summaries, not full copies.
 9. **Gabungan knowledge output is private.** Merged modules belong to the logged-in user only, cite every source module and its owner organisation, and show: "Disusun AI dari pengetahuan milik organisasi asal. Hanya terlihat oleh Anda."
@@ -31,10 +31,12 @@ Levels describe the content (client meeting 13 Dec 2026; they replace the Mikro/
 
 | Level | Content |
 | --- | --- |
-| Lokal | Activities per network (landing page) |
+| Lokal | Activities per network |
 | Regional | Cross-network or one landscape (Sumatera Bagian Utara/Selatan, NTT, Papua). KSO is regional by default |
 | Nasional | National policy, dialogue, agenda; nationally declared disasters. "Jakarta" alone is not national |
 | Global | Outside Indonesia, or with international partners |
+
+Levels are a filter inside Potensi Inovasi dan Sinergi (meeting 16 Dec 2026), not separate pages. The header switches language: Indonesia (main page) / English (donor page).
 
 Donor page: separate, in English: needs vs capacity, coverage gaps.
 
@@ -42,9 +44,9 @@ A feature whose data is not available yet still gets its screen, with the reason
 
 ## Modules (landing page)
 
-Banner (learning events and how to join, new knowledge, network news, one current disaster; auto-advance with pause; illustrations until photo permission) · Pengantar (text-only: mantra, one-line description, the 5 networks as plain links; no diagram) · Etalase per jaringan · Peta, full width (wilayah kerja + bencana 30 hari + respons/rehab/rekon; one neutral colour for no record, with "belum ada data" and "belum ada jaringan tercatat" told apart in the detail panel; highlight affected areas without network presence; quakes below M5 shown but not counted as needing a response) · Penerima manfaat (dilaporkan), linked to the map · Analisis kerja jaringan · Analisis kontribusi anggota jaringan · Pojok Belajar 1.2.3c · Potensi Inovasi dan Sinergi · Ruang Sinergi (Ambil peran; past events kept one year) · Belum aktif dan alasannya · Equal logo strip for the 5 actors.
+Banner (learning events and how to join, new knowledge, network news, one current disaster; auto-advance with pause; illustrations until photo permission) · Pengantar (text-only: mantra, one-line description, the 5 networks as equal chips that open a short profile; no diagram) · Etalase per jaringan · Peta, full width (wilayah kerja + bencana 30 hari + respons/rehab/rekon; soft colours per island group only tell places apart, never status; with "belum ada data" and "belum ada jaringan tercatat" told apart in the detail panel; highlight affected areas without network presence; quakes below M5 shown but not counted as needing a response) · Penerima manfaat (dilaporkan), linked to the map · Gambaran umum kerja jaringan · Gambaran umum kontribusi kerja jaringan · Pojok Belajar 1.2.3c · Potensi Inovasi dan Sinergi · Ruang Sinergi (Ambil peran; past events kept one year) · Catatan kritis · Equal logo strip for the 5 actors.
 
-Five themes, all in a humanitarian context: gender, livelihood, WASH, pengorganisasian, advokasi kebijakan.
+Five themes, all in a humanitarian context: penguatan GEDSI, livelihood, WASH, pengorganisasian, advokasi kebijakan.
 
 Access: everything public. Login (Google via Auth.js, simplest option) is required only to merge 2+ knowledge modules ("Gabungkan knowledge"). Inside an iframe, open login in a new tab on the KERSADAYA domain (third-party cookies are blocked).
 

@@ -25,6 +25,9 @@ export type HazardFeed = {
 const REFRESH = Number(process.env.KERSADAYA_REFRESH_SECONDS ?? 86400); // daily by default
 const WINDOW_DAYS = Number(process.env.KERSADAYA_HAZARD_DAYS ?? 30);
 const BMKG = "https://data.bmkg.go.id/DataMKG/TEWS/";
+// Readers get BMKG's web page, not the data file behind it. Also fixes links already in the stored history.
+export const readableUrl = (url: string) =>
+  url.startsWith(BMKG) ? `https://www.bmkg.go.id/gempabumi/${url.endsWith("gempadirasakan.json") ? "gempabumi-dirasakan" : "gempabumi-terkini"}` : url;
 const KAB = kabupaten as { kode: string; nama: string; bbox: number[] | null; rings: number[][][] }[];
 
 /* ---------- Location: kabupaten only (rule 4) ---------- */

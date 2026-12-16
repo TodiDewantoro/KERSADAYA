@@ -1,6 +1,6 @@
 # Sumber data
 
-"Asli" = diambil dari sumber publik setiap hari. "Contoh" = data karangan di `src/data/sample.json` (`is_sample: true`), selalu berlabel "Data contoh" di layar.
+"Asli" = diambil dari sumber publik setiap hari. "Contoh" = data karangan di `src/data/sample.json` (`is_sample: true`), selalu berlabel "Ilustrasi" di layar.
 
 ## Ringkasan
 

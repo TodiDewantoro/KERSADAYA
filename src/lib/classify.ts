@@ -29,7 +29,7 @@ export function levelOf(a: { network?: string; title: string; summary?: string }
 
 export type Theme = "gender" | "livelihood" | "wash" | "pengorganisasian" | "advokasi";
 export const THEMES: { id: Theme; label: string; words: RegExp }[] = [
-  { id: "gender", label: "Penguatan gender", words: /\b(gender|gedsi|perempuan|kbgo?|psea|(pelecehan|eksploitasi) seksual)\b/i },
+  { id: "gender", label: "Penguatan GEDSI", words: /\b(gender|gedsi|perempuan|disabilitas|difabel|inklusi sosial|kbgo?|psea|(pelecehan|eksploitasi) seksual)\b/i },
   { id: "livelihood", label: "Livelihood (penghidupan)", words: /\b(livelihood|penghidupan|usaha|bisnis|pertanian|budidaya|irigasi|ekonomi|umkm|mata pencaharian)\b/i },
   { id: "wash", label: "WASH (air, sanitasi, kebersihan)", words: /\b(wash|air bersih|air minum|sanitasi|higiene|hygiene|kebersihan|jamban)\b/i },
   { id: "pengorganisasian", label: "Pengorganisasian", words: /\b(pengorganisasian|kader|kaderisasi|oms|organisasi masyarakat sipil|komunitas|relawan|jejaring|pemimpin muda|kepemimpinan)\b/i },
@@ -39,14 +39,13 @@ export const THEME_LABEL = Object.fromEntries(THEMES.map((t) => [t.id, t.label])
 export const themesOf = (s: string): Theme[] => THEMES.filter((t) => t.words.test(s)).map((t) => t.id);
 
 // Disaster and social contexts, for the theme x context table.
-export type Context = "gempa" | "banjir" | "kekeringan" | "gunungapi" | "konflik" | "disabilitas";
+export type Context = "gempa" | "banjir" | "kekeringan" | "gunungapi" | "konflik";
 export const CONTEXTS: { id: Context; label: string; words: RegExp }[] = [
   { id: "gempa", label: "Gempa & tsunami", words: /\b(gempa|tsunami|likuefaksi)\b/i },
   { id: "banjir", label: "Banjir & longsor", words: /\b(banjir|longsor)\b/i },
   { id: "kekeringan", label: "Kekeringan", words: /\b(kekeringan|lahan kering|krisis air)\b/i },
   { id: "gunungapi", label: "Gunung api", words: /\b(erupsi|gunung api|gunungapi)\b/i },
   { id: "konflik", label: "Konflik sosial", words: /\bkonflik sosial\b/i }, // "konflik" alone is often about an organisation
-  { id: "disabilitas", label: "Disabilitas", words: /\b(disabilitas|difabel)\b/i },
 ];
 export const contextsOf = (s: string): Context[] => CONTEXTS.filter((c) => c.words.test(s)).map((c) => c.id);
 

@@ -68,3 +68,8 @@ describe("network picture", () => {
     expect(sharedThemes(all).map((t) => [t.id, t.networks.map((n) => n.network)])).toEqual([["gender", ["JMK", "KSO"]]]);
   });
 });
+
+it("disability and social inclusion count as GEDSI", () => {
+  expect(themesOf("Evakuasi inklusif bersama penyandang disabilitas")).toContain("gender");
+  expect(themesOf("Panduan inklusi sosial di pengungsian")).toContain("gender");
+});

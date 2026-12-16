@@ -20,10 +20,12 @@ src/
     api/gabungkan/route.ts        streaming Claude
     api/refresh/route.ts          pembaruan harian (dipanggil cron)
   components/
-    lens-page.tsx                 memilih tingkat, memuat data
-    dashboard.tsx                 susunan halaman tiap tingkat dan halaman donor
+    lens-page.tsx                 memilih halaman utama atau donor, memuat data
+    dashboard.tsx                 susunan halaman utama dan halaman donor
     activity-carousel.tsx         carousel kegiatan
     hero-banner.tsx               banner berganti otomatis
+    network-profile.tsx           profil singkat jaringan (dialog)
+    level-filter.tsx              filter Tingkat
     network-showcase.tsx          etalase per jaringan
     analysis.tsx                  analisis kerja jaringan dan kontribusi anggota
     learning-library.tsx          Pojok Belajar
@@ -47,7 +49,9 @@ src/
   data/
     sample.json                   data contoh (is_sample: true)
     kabupaten.json, peta.json     batas wilayah
+    profil-jaringan.json          profil singkat lima jaringan (id, en)
     merge-fallback.json           hasil contoh Gabungkan knowledge
+public/banner/                    ilustrasi banner, satu per slide
 public/contoh/                    ilustrasi pengganti foto
 scripts/                          pembangun data peta (Python)
 ```
@@ -92,7 +96,7 @@ foto ────────┘
 | Kutipan harus memuat angka; keyakinan < 0,7 ditahan | `data.ts` (`KERSADAYA_CONFIDENCE`) |
 | Lokasi berhenti di kabupaten | Hanya `kode_wilayah` Kemendagri; lokasi tidak pasti = `null` |
 | Konten sensitif hanya judul + tautan | Flag `sensitive`; halaman WLHL tidak pernah diambil |
-| Data contoh berlabel | `is_sample` → badge "Data contoh" dan label "contoh" per butir; feed RSS/iCal tidak memuat data contoh |
+| Data contoh berlabel | `is_sample` → badge "Ilustrasi" di halaman dan per butir; feed RSS/iCal tidak memuat data contoh |
 | Fakta AI harus ada di halaman | `checkExtraction`: kutipan dicocokkan dengan teks halaman; angka harus ada di kutipan; tempat di-resolve ke satu kabupaten atau `null`; halaman sensitif tidak menyimpan apa pun |
 | Jaringan tidak diperingkat | Analisis kerja jaringan: kriteria level sama untuk semua, urutan bergiliran harian, gaya sama, tanpa sumber = "belum ada sumber"; Pengantar: lima jaringan sebagai tautan teks, urutan tetap |
 | Laporan ganda tidak dijumlah | `markDuplicates` di `extraction.ts` mengisi `duplicate_of` |

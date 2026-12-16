@@ -43,7 +43,7 @@ function TakeRole({ item }: { item: TickerItem }) {
           ))}
         </fieldset>
         <p className="text-sm text-text-label"><span className="font-medium">Siapkan:</span> {chosen.prepare}</p>
-        {item.access && <p className="text-sm text-text-label"><span className="font-medium">Cara bergabung (Analisis AI):</span> {item.access}</p>}
+        {item.access && <p className="text-sm text-text-label"><span className="font-medium">Cara bergabung:</span> {item.access}</p>}
         <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-teal px-4 text-sm font-medium text-white hover:bg-teal-dark">
           Lanjut ke halaman penyelenggara <ExternalLinkIcon className="size-3.5" aria-hidden />
         </a>
@@ -107,7 +107,7 @@ export function SynergyRoom({ items, past, today }: { items: TickerItem[]; past:
                   <a href={i.url} target="_blank" rel="noopener noreferrer" className="text-sm text-text-ink hover:underline">{i.title}</a>
                   <span className="text-xs text-text-muted">
                     {DEADLINE_LABEL[i.type]} · {i.type === "event" ? "mulai" : "tenggat"} · {i.source}
-                    {i.is_sample && <span className="text-status-amber-fg"> · Data contoh</span>}
+                    {i.is_sample && <span className="text-status-amber-fg"> · Ilustrasi</span>}
                   </span>
                 </span>
                 {view === "past" ? (

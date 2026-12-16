@@ -11,8 +11,8 @@ Bursa pengetahuan dan sumber daya untuk 5 jaringan: LOKADAYA, JMK, WLHL, ILL, KS
 ```bash
 npm install
 cp .env.example .env.local   # isi AUTH_SECRET (npx auth secret)
-npm run dev                  # http://localhost:3000  (?lens=lokal|regional|nasional|global|donor)
+npm run dev                  # http://localhost:3000  (?lens=donor untuk halaman donor)
                              # http://localhost:3000/embed  untuk iframe
 ```
 
-Data bencana (BMKG, GDACS) dan kegiatan LOKADAYA, KSO, JMK adalah data asli yang diperbarui setiap hari pukul 06.00 WIB. Selebihnya data contoh (`src/data/sample.json`), selalu berlabel "Data contoh". Rincian: [`docs/sumber-data.md`](docs/sumber-data.md).
+Data bencana (BMKG, GDACS) dan kegiatan LOKADAYA, KSO, JMK adalah data asli yang diperbarui setiap hari pukul 06.00 WIB. Selebihnya data contoh (`src/data/sample.json`), selalu berlabel "Ilustrasi". Rincian: [`docs/sumber-data.md`](docs/sumber-data.md).

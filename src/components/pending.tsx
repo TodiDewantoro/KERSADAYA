@@ -11,7 +11,7 @@ export function PendingNote({ id, className = "" }: { id: PendingId; className?:
     <div className={`rounded-lg border border-dashed border-border-control bg-surface-subtle p-3 text-xs ${className}`}>
       <p className="flex items-start gap-1.5 font-medium text-text-strong">
         <HourglassIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        {p.feature}: belum aktif
+        Catatan: {p.feature.charAt(0).toLowerCase() + p.feature.slice(1)}
       </p>
       <p className="mt-1 text-text-muted">{p.why}</p>
       <p className="mt-1 text-text-label">Dibutuhkan: {p.need} ({p.from}).</p>
@@ -32,8 +32,8 @@ export function PendingList() {
   return (
     <Card id="status" className="scroll-mt-4">
       <CardHeader>
-        <CardTitle>Belum aktif dan alasannya</CardTitle>
-        <CardDescription>Tampilan fitur ini sudah siap. Datanya menunggu hal-hal berikut.</CardDescription>
+        <CardTitle>Catatan kritis</CardTitle>
+        <CardDescription>Kelengkapan KERSADAYA bergantung pada ketersediaan data dan informasi dari situs masing-masing jaringan. Berikut yang masih perlu dilengkapi. Sebagian informasi di halaman ini diringkas dengan bantuan AI dari situs jaringan.</CardDescription>
       </CardHeader>
       <CardContent>
         <ul className="grid gap-x-6 gap-y-4 md:grid-cols-2">

@@ -18,11 +18,11 @@ const T = {
     active: "Ada kegiatan jaringan",
     none: "Tidak ada kegiatan",
     nodata: "Belum ada data",
-    blank: "Belum ada catatan kegiatan",
+    blank: "Belum ada catatan kegiatan (warna hanya pembeda pulau)",
     response: "Respons jaringan",
     phase: "Tahap",
     responded: "Ada respons jaringan",
-    noResponse: "Belum ada respons yang terbaca untuk tahap ini. Lokasi kegiatan menunggu analisis AI.",
+    noResponse: "Visualisasi aksi kemanusiaan berdasar pada respons terhadap lokasi yang ada di situs jaringan dan peta BMKG. Untuk tahap ini belum ada respons yang tercantum di situs jaringan.",
     reached: "Penerima manfaat dilaporkan",
     small: "Gempa di bawah M5 tampil, tetapi tidak dihitung perlu respons.",
     gap: "Terdampak bencana, belum ada jaringan tercatat",
@@ -47,11 +47,11 @@ const T = {
     active: "Network activity",
     none: "No activity",
     nodata: "No data yet",
-    blank: "No activity on record",
+    blank: "No activity on record (colours only tell islands apart)",
     response: "Network response",
     phase: "Phase",
     responded: "Network response recorded",
-    noResponse: "No response read for this phase yet. Activity locations await AI analysis.",
+    noResponse: "Humanitarian action is mapped from locations on the networks' websites and BMKG's maps. No response for this phase is listed on those websites yet.",
     reached: "People reached, as reported",
     small: "Quakes below M5 are shown but not counted as needing a response.",
     gap: "Affected by disaster, no network recorded",
@@ -72,6 +72,17 @@ const T = {
   },
 };
 
+// One soft colour per island group, only to tell places apart: no ranking, no network, no status (rule 1).
+const ISLANDS: [prefixes: string, fill: string][] = [
+  ["1 2", "#9fd3b4"], // Sumatera
+  ["3", "#c3b1e6"], // Jawa
+  ["5", "#f2b6c6"], // Bali and Nusa Tenggara
+  ["6", "#bcd98c"], // Kalimantan
+  ["7", "#f3dc8b"], // Sulawesi
+  ["8", "#8ad3cf"], // Maluku
+  ["9", "#a8c3f0"], // Papua
+];
+const islandFill = (kode: string) => ISLANDS.find(([p]) => p.split(" ").includes(kode[0]))?.[1] ?? "var(--color-neutral-l82)";
 const NAMES = new Map(peta.items.map((i) => [i.kode, i.nama]));
 const xy = (lng: number, lat: number) => [(lng - peta.lng0) * peta.k, (peta.lat0 - lat) * peta.k];
 
@@ -252,10 +263,10 @@ export function RegionMap({
       {showResponse && !regions.some((r) => r.responses?.some((x) => x.phase === phase)) && <p className="text-xs text-text-muted">{t.noResponse}</p>}
 
       <div className="relative">
-      <svg onPointerOver={onOver} onPointerOut={onOut} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-status-blue-bg/40" role="group" aria-label={t.map}>
+      <svg onPointerOver={onOver} onPointerOut={onOut} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-[#e3f1fb]" role="group" aria-label={t.map}>
         {peta.items.map(({ kode, d }) => {
           const s = state(kode);
-          const fill = showWork && s.hasNet ? "var(--teal)" : "var(--color-neutral-l82)";
+          const fill = showWork && s.hasNet ? "var(--teal)" : islandFill(kode);
           const gap = showHazard && s.gap;
           const recorded = !!s.r;
           return (
@@ -342,7 +353,7 @@ export function RegionMap({
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full bg-teal" />{t.active}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full ring-2 ring-status-blue-dot" />{t.responded}</li>
-        <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm bg-neutral-l82" />{t.blank}</li>
+        <li className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-flex overflow-hidden rounded-sm">{ISLANDS.map(([p, c]) => <span key={p} className="h-3 w-1.5" style={{ backgroundColor: c }} />)}</span>{t.blank}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-status-amber-dot" />{t.hazard}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm ring-2 ring-status-amber-dot" />{t.gap}</li>
       </ul>

@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { NetworkProfile } from "@/components/network-profile";
 import { PendingNote, PendingTag } from "@/components/pending";
 import { SourceDrawer } from "@/components/source-drawer";
 import { FRESHNESS_RULE, THEME_LABEL, type Grade } from "@/lib/classify";
@@ -31,23 +32,22 @@ export function Gauge({ grade }: { grade: Grade | null }) {
 }
 
 function NetworkName({ id }: { id: string }) {
-  const net = NETWORKS[id];
   return (
-    <a href={net.url} target="_blank" rel="noopener noreferrer" className="flex flex-col hover:underline">
+    <NetworkProfile id={id} className="flex w-fit flex-col rounded-md text-left hover:underline">
       <span className="text-sm font-semibold text-text-ink">{id}</span>
-      <span className="text-xs text-text-muted">{net.name}</span>
-    </a>
+      <span className="text-xs text-text-muted">{NETWORKS[id].name}</span>
+    </NetworkProfile>
   );
 }
 
 function Response({ s }: { s: NetworkInsight }) {
   const st = s.stats;
-  if (!st || st.work_area.length === 0) return <PendingTag>Menunggu analisis AI atas lokasi kegiatan</PendingTag>;
+  if (!st || st.work_area.length === 0) return <PendingTag>Bergantung pada ketersediaan data dan informasi dari situs jaringan</PendingTag>;
   if (!st.affected.length) return <p className="text-xs text-text-muted">Tidak ada bencana tercatat di {st.work_area.length} kab/kota wilayah kerja (30 hari).</p>;
   return (
     <p className="text-xs text-text-muted">
       {st.affected.length} kab/kota wilayah kerja terdampak. Ada kabar jaringan sesudah kejadian di {st.responded.length}
-      {st.responded.length ? `: ${st.responded.map(kabName).join(", ")}` : ""}. (Analisis AI)
+      {st.responded.length ? `: ${st.responded.map(kabName).join(", ")}` : ""}.
     </p>
   );
 }
@@ -59,15 +59,15 @@ export function WorkAnalysis({ insights, today }: { insights: NetworkInsight[]; 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Analisis kerja jaringan</CardTitle>
+        <CardTitle>Gambaran umum kerja jaringan</CardTitle>
         <CardDescription>
-          Dibaca dari website tiap jaringan. Kriterianya sama untuk semua dan urutannya bergiliran setiap hari; ini bukan peringkat.
+          Berikut adalah deskripsi terkait dinamika jaringan, merujuk pada situs jaringan masing-masing. Kriterianya sama untuk semua dan urutannya bergiliran setiap hari; ini bukan peringkat.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {ordered.map((s) => (
-            <section key={s.network} aria-label={s.network} className="flex flex-col gap-4 rounded-lg border border-border-subtle p-3">
+            <section key={s.network} aria-label={s.network} className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-surface p-4">
               <NetworkName id={s.network} />
               <div>
                 <h3 className="text-xs font-medium text-text-label">Kebaruan isi website</h3>
@@ -124,7 +124,7 @@ export function WorkAnalysis({ insights, today }: { insights: NetworkInsight[]; 
 
 // Layout preview, tied to no real network.
 const SAMPLE_ROWS = [
-  { name: "Organisasi anggota A", act: "2 kegiatan", theme: "Penguatan gender" },
+  { name: "Organisasi anggota A", act: "2 kegiatan", theme: "Penguatan GEDSI" },
   { name: "Organisasi anggota B", act: "1 kegiatan", theme: "WASH" },
   { name: "Organisasi anggota C", act: "Belum tersebut", theme: "–" },
 ];
@@ -183,7 +183,7 @@ export function MemberAnalysis({ insights }: { insights: NetworkInsight[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Analisis kontribusi anggota jaringan</CardTitle>
+        <CardTitle>Gambaran umum kontribusi kerja jaringan</CardTitle>
         <CardDescription>
           Anggota yang tersebut di website jaringannya, lewat kegiatan dan produk pengetahuan. Anggota yang belum tersebut bukan berarti tidak bekerja.
         </CardDescription>
@@ -209,7 +209,7 @@ export function MemberAnalysis({ insights }: { insights: NetworkInsight[] }) {
           <PendingNote id="members" />
           <div className="rounded-lg border border-border-subtle p-3">
             <p className="flex items-center gap-2 text-xs font-medium text-text-label">
-              Tampilan setelah data lengkap <Badge className="bg-status-amber-bg text-status-amber-fg">Data contoh</Badge>
+              Tampilan setelah data lengkap <Badge className="bg-status-amber-bg text-status-amber-fg">Ilustrasi</Badge>
             </p>
             <table className="mt-2 w-full text-left text-xs">
               <tbody>

@@ -29,7 +29,7 @@ Di Vercel belum ada `ANTHROPIC_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `AUTH_GOOGLE_I
 
 Halaman disusun ulang setelah rapat klien 13 Des. Rinciannya di [fitur.md](fitur.md), keputusannya di [keputusan-terbuka.md](keputusan-terbuka.md#sudah-diputuskan-untuk-catatan).
 
-- Tingkat Lokal/Regional/Nasional/Global menggantikan lensa. `?lens=global` sekarang tingkat Global; halaman donor pindah ke `?lens=donor`.
+- Tingkat Lokal/Regional/Nasional/Global menggantikan lensa, dan sekarang menjadi filter di Potensi Inovasi dan Sinergi. Halaman donor ada di `?lens=donor`; nilai lain membuka halaman utama.
 - Level tinggi/sedang/rendah per jaringan adalah pengecualian yang disetujui PM atas aturan 1. Jangan ditambah warna merah/hijau atau diurutkan.
 - Ticker dan "Aktivitas dan program kolektif" dihapus atas permintaan klien.
 

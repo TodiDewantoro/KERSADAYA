@@ -36,7 +36,7 @@ export type ActivityItem = Omit<(typeof sample)["activity_items"][number], "kode
   sensitive?: boolean;
   image?: string;
   photo_source?: string;
-  is_sample?: boolean; // card shows "Data contoh"
+  is_sample?: boolean; // card shows "Ilustrasi"
   level?: Level;
   themes?: Theme[];
 };
@@ -142,6 +142,9 @@ export const CATEGORIES: Record<string, string> = {
   D: "Data & bukti", E: "Pengetahuan & pembelajaran", F: "Jejaring & kemitraan",
   G: "Operasional & logistik", H: "Ruang keputusan",
 };
+
+// Shown as a choice in Pojok Belajar. H stays a valid ILRH code but is not offered (client feedback, 16 Dec 2026).
+export const LIBRARY_CATEGORIES = Object.fromEntries(Object.entries(CATEGORIES).filter(([id]) => id !== "H"));
 
 export const CATEGORIES_EN: Record<string, string> = {
   A: "Funding", B: "Expertise", C: "Tools", D: "Data & evidence",
