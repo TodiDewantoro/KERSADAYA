@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { caseLabel } from "@/lib/classify";
+import { shortDate } from "@/lib/data";
 import { activityType, tr, type Lang } from "@/lib/lang";
 
 export type ActivityCard = {
@@ -241,7 +242,7 @@ export function ActivityCarousel({ items, updated, title, lang = "id", children 
                   {a.network}
                 </span>
                 <span className="text-text-meta">
-                  {activityType(a.type, lang)}{a.level ? ` · ${a.level}` : ""} · {a.date}
+                  {activityType(a.type, lang)}{a.level ? ` · ${a.level}` : ""} · {shortDate(a.date, lang)}
                 </span>
               </div>
               {a.isSample && (

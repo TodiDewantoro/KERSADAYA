@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { CheckIcon, ExternalLinkIcon, Share2Icon } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { tr, regionName, type Lang } from "@/lib/lang";
 import { THEMES, named, themesOf, type Theme } from "@/lib/classify";
-import { ACTORS, CATEGORIES, CATEGORIES_EN, LIBRARY_CATEGORIES, OWNER } from "@/lib/data";
+import { ACTORS, CATEGORIES, CATEGORIES_EN, LIBRARY_CATEGORIES, OWNER, shortDate } from "@/lib/data";
 import type { LearningItem } from "@/lib/feed-parsers";
 
 export type LibraryItem = LearningItem & { past_event?: boolean };
@@ -34,6 +35,14 @@ function Share({ title, url, lang }: { title: string; url: string; lang: Lang })
 
 const owner = (i: LibraryItem) => OWNER[i.source] ?? i.source;
 
+// Organisations take turns, so one with many materials does not fill the first screen (rule 1).
+// Within an organisation: real items before illustrations, newest first.
+export function inTurns<T extends LibraryItem>(items: T[], owners: string[]): T[] {
+  const lists = owners.map((o) => items.filter((i) => owner(i) === o)
+    .sort((a, b) => Number(!!a.is_sample) - Number(!!b.is_sample) || (b.date ?? "").localeCompare(a.date ?? "")));
+  return Array.from({ length: Math.max(0, ...lists.map((l) => l.length)) }, (_, n) => lists.flatMap((l) => l.slice(n, n + 1))).flat();
+}
+
 // Pojok Belajar: three dropdowns. Each one counts what is left after the other two.
 export function LearningLibrary({ items, lang = "id" }: { items: LibraryItem[]; lang?: Lang }) {
   const say = tr(lang);
@@ -51,11 +60,11 @@ export function LearningLibrary({ items, lang = "id" }: { items: LibraryItem[]; 
     theme: (i) => !theme || i.themes.includes(theme as Theme),
   };
   const without = (key?: string) => rows.filter((i) => Object.entries(test).every(([k, ok]) => k === key || ok(i)));
-  const list = without();
+  const owners = [...ACTORS, ...[...new Set(rows.map(owner))].filter((o) => !(ACTORS as readonly string[]).includes(o)).sort()];
+  const list = inTurns(without(), owners);
   const shown = all ? list : list.slice(0, PAGE);
   const materials = list.filter((i) => !i.past_event).length;
   const events = list.length - materials;
-  const owners = [...ACTORS, ...[...new Set(rows.map(owner))].filter((o) => !(ACTORS as readonly string[]).includes(o)).sort()];
 
   const pick = (label: string, key: string, value: string, set: (v: string) => void, every: string, options: [string, string][], match: (i: Row, id: string) => boolean) => (
     <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-text-label">
@@ -80,15 +89,15 @@ export function LearningLibrary({ items, lang = "id" }: { items: LibraryItem[]; 
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((l, i) => (
           <li key={l.url + i} className="flex flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface p-4">
-            <p className="text-xs text-text-muted">
+            <p className="flex items-center justify-between gap-2 text-xs text-text-muted">
               {l.past_event ? say("Kegiatan selesai", "Past event") : (lang === "en" ? CATEGORIES_EN : CATEGORIES)[l.category]}
-              {l.is_sample && <span className="text-status-amber-fg"> · {say("Ilustrasi", "Illustrative")}</span>}
+              {l.is_sample && <Badge className="bg-status-amber-bg text-status-amber-fg">{say("Ilustrasi", "Illustrative")}</Badge>}
             </p>
             <h3 className="text-sm leading-snug font-medium text-text-ink">{l.title}</h3>
             {/* Sensitive content: title + link only (rule 5). */}
             {!l.sensitive && l.summary && <p className="line-clamp-2 text-xs text-text-muted">{l.summary}</p>}
             <p className="text-xs text-text-label">
-              {ownerName(owner(l))}{l.sensitive ? say(" · hanya judul dan tautan", " · title and link only") : ` · ${regionName(l.region, lang)}`}{l.date ? ` · ${l.date}` : ""}
+              {ownerName(owner(l))}{l.sensitive ? say(" · hanya judul dan tautan", " · title and link only") : ` · ${regionName(l.region, lang)}`}{l.date ? ` · ${shortDate(l.date, lang)}` : ""}
             </p>
             <div className="mt-auto -ml-2 flex items-center gap-1 pt-1">
               <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-teal hover:bg-surface-hover">

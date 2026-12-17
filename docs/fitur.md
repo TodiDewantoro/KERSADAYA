@@ -30,14 +30,16 @@ Latar tiap bagian berbeda, tetapi satu keluarga warna biru (`Band` di `dashboard
 3. **Pengantar**: mantra, satu kalimat tentang KERSADAYA, lima jaringan. Klik nama jaringan membuka profil singkat (`src/data/profil-jaringan.json`) dengan tautan ke situsnya.
 4. **Pencarian** (peluang, kegiatan, materi, pilihan provinsi) dan **Etalase per jaringan**: pilih jaringan, lihat kegiatannya. Halaman sensitif (misalnya cerita WLHL) tampil dengan judul, klasifikasi kasus, ringkasan anonim, dan tautan ke aslinya; tanpa foto, nama, atau detail kasus. Sebelum halamannya dibaca AI, hanya judul dan tautan.
 5. **Peta** (514 kabupaten/kota): lapisan wilayah kerja (kabupaten yang ada kegiatan jaringan atau aksi respons, rehabilitasi, rekonstruksi), bencana 30 hari, respons jaringan (aksi kategori respons dari semua jaringan; tahap respons 30 hari, rehabilitasi dan rekonstruksi 1 tahun, atau semua tahap), dan laporan kasus; filter jaringan. Daratan hijau dan laut biru, tanpa arti; yang bermakna hanya penanda di atasnya. Gempa di bawah M5 tampil tetapi tidak dihitung perlu respons. Di bawahnya ada daftar semua bencana 30 hari dan tautan BMKG serta Geoportal BNPB.
-6. **Penerima manfaat (dilaporkan)**: per sumber, tidak dijumlah lintas jaringan, "Lihat di peta" membuka kabupatennya.
-7. **Gambaran umum kerja jaringan**: kebaruan isi website (tinggi ≤30 hari, sedang 31–90, rendah >90), kunjungan website, tema utama, respons bencana. Kriteria sama untuk semua, urutan bergiliran, tanpa merah/hijau.
+6. **Penerima manfaat (dilaporkan)**: satu kartu per laporan, tidak dijumlah lintas jaringan. "Lihat sumber" membuka kutipan dan tautannya, "Lihat di peta" membuka kabupatennya.
+7. **Gambaran umum kerja jaringan**: kebaruan isi website (meteran; tinggi ≤30 hari, sedang 31–90, rendah >90, dijelaskan di atas kartu), tema utama, respons bencana. Kunjungan website cukup satu catatan di bawah kartu sampai aksesnya ada. Kriteria sama untuk semua, urutan bergiliran, tanpa merah/hijau.
 8. **Gambaran umum kontribusi kerja jaringan**: anggota yang tersebut di website. Level tampil setelah minimal 10 berita terbaca (tinggi ≥50% anggota, sedang 20–49%, rendah <20%).
-9. **Pojok Belajar 1.2.3c**: tiga pilihan (kategori A–G, pengampu utama, tema) dengan jumlah, tombol Bagikan. Kategori H "Ruang keputusan" tidak ditampilkan.
-10. **Potensi Inovasi dan Sinergi**: filter Tingkat, celah respons, potensi pengayaan (tema × konteks yang belum punya modul), tema yang ditulis dua jaringan atau lebih, praktik baru.
+9. **Pojok Belajar 1.2.3c**: tiga pilihan (kategori A–G, pengampu utama, tema) dengan jumlah, tombol Bagikan. Organisasi tampil bergiliran (`inTurns`), yang asli sebelum ilustrasi, supaya satu jaringan tidak memenuhi layar pertama. Kategori H "Ruang keputusan" tidak ditampilkan.
+10. **Potensi Inovasi dan Sinergi**: filter Tingkat, celah respons (satu kartu per jenis bencana: daftar kabupaten dan materi yang bisa dipelajari), potensi pengayaan (tema × konteks; "Belum ada judul" berarti celah), tema yang ditulis dua jaringan atau lebih, praktik baru.
 11. **Ruang Sinergi**: agenda akan datang dan yang sudah berlangsung (1 tahun). "Ambil peran" (peserta, narasumber, pengetahuan, dana) membuka halaman penyelenggara; KERSADAYA tidak menyimpan data pribadi.
-12. **Catatan kritis**: fitur yang tampilannya sudah siap tetapi menunggu data. Isinya di `src/lib/pending.ts`; hapus entrinya dan pemakaiannya saat data datang. Di sini juga satu-satunya keterangan bahwa sebagian informasi diringkas dengan bantuan AI.
-13. **Footer**: strip 5 aktor sama besar, status sumber, atribusi BMKG dan GDACS.
+12. **Catatan kritis**: fitur yang tampilannya sudah siap tetapi menunggu data, satu baris per hal, dikelompokkan menurut siapa yang ditunggu (`WAITING_FOR`). Isinya di `src/lib/pending.ts`; catatan tahap respons hilang sendiri begitu ada aksi di peta; hapus entrinya dan pemakaiannya saat data datang. Di sini juga satu-satunya keterangan bahwa sebagian informasi diringkas dengan bantuan AI.
+13. **Footer**: strip 5 aktor sama besar, status sumber, "Cara data diperbarui" (bisa dibuka), atribusi BMKG dan GDACS.
+
+Tanggal di semua layar ditulis lewat `shortDate` (`src/lib/data.ts`), contoh "29 Sep 2026", menurut hari WIB.
 
 ## Gabungkan knowledge (`/gabungkan`)
 

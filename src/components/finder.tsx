@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SearchIcon } from "lucide-react";
 
-import { PROVINCES } from "@/lib/data";
+import { PROVINCES, shortDate } from "@/lib/data";
 import { regionName, tr, type Lang } from "@/lib/lang";
 
 type Opp = { title: string; deadline: string; source: string; url: string; provinces: string[] };
@@ -30,7 +30,7 @@ export function Finder({ opportunities, activities, learning, lang = "id" }: { l
     (l) => (!prov || l.region === PROVINCES[prov] || l.region === "Nasional") && (!query || has(query, l.title, l.source, l.summary)),
   );
   const groups = [
-    { name: say("Peluang", "Opportunities"), items: opp.map((o) => ({ title: o.title, meta: `${o.provinces.length ? say("Wilayah tertentu", "Some provinces") : say("Nasional", "National")}${o.deadline ? ` · ${say("tenggat", "deadline")} ${o.deadline}` : ""} · ${o.source}`, url: o.url })) },
+    { name: say("Peluang", "Opportunities"), items: opp.map((o) => ({ title: o.title, meta: `${o.provinces.length ? say("Wilayah tertentu", "Some provinces") : say("Nasional", "National")}${o.deadline ? ` · ${say("tenggat", "deadline")} ${shortDate(o.deadline, lang)}` : ""} · ${o.source}`, url: o.url })) },
     { name: say("Kegiatan", "Activities"), items: act.map((a) => ({ title: a.title, meta: a.network, url: a.url })) },
     { name: say("Pojok Belajar", "Learning Corner"), items: learn.map((l) => ({ title: l.title, meta: `${regionName(l.region, lang)} · ${l.source}`, url: l.url })) },
   ];

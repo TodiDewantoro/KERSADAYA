@@ -7,12 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { PROVINCES } from "@/lib/data";
+import { PROVINCES, shortDate } from "@/lib/data";
 import { DEADLINE_LABEL, DEADLINE_LABEL_EN, upcoming } from "@/lib/deadlines";
 import { tr, type Lang } from "@/lib/lang";
 import type { TickerItem } from "@/lib/feed-parsers";
-
-const day = (iso: string, lang: Lang) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
 
 const ROLES = [
   { id: "peserta", label: "Peserta", does: "Ikut belajar atau hadir di kegiatan.", prepare: "Nama organisasi dan jumlah orang yang ikut." },
@@ -111,12 +109,14 @@ export function SynergyRoom({ items, past, today, lang = "id" }: { lang?: Lang; 
           <ul className="flex flex-col divide-y divide-border-subtle">
             {list.map((i) => (
               <li key={i.url + i.deadline} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4">
-                <span className="w-28 shrink-0 text-sm font-medium tabular-nums text-text-ink">{day(i.deadline, lang)}</span>
+                <span className="w-28 shrink-0 text-sm font-medium tabular-nums text-text-ink">{shortDate(i.deadline, lang)}</span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <a href={i.url} target="_blank" rel="noopener noreferrer" className="text-sm text-text-ink hover:underline">{i.title}</a>
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <a href={i.url} target="_blank" rel="noopener noreferrer" className="text-sm text-text-ink hover:underline">{i.title}</a>
+                    {i.is_sample && <Badge className="bg-status-amber-bg text-status-amber-fg">{say("Ilustrasi", "Illustrative")}</Badge>}
+                  </span>
                   <span className="text-xs text-text-muted">
                     {(lang === "en" ? DEADLINE_LABEL_EN : DEADLINE_LABEL)[i.type]} · {i.type === "event" ? say("mulai", "starts") : say("tenggat", "deadline")} · {i.source}
-                    {i.is_sample && <span className="text-status-amber-fg"> · {say("Ilustrasi", "Illustrative")}</span>}
                   </span>
                 </span>
                 {view === "past" ? (

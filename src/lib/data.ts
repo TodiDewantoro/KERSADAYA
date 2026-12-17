@@ -112,6 +112,12 @@ export function recentHazards(r: Region, now: Date) {
   return r.hazards.filter((h) => new Date(h.date).getTime() >= cutoff);
 }
 
+// "2026-09-29" as "29 Sep 2026": one way to write a day on every screen. A time stamp gives its day in WIB.
+export function shortDate(iso: string, lang: "id" | "en" = "id") {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(d);
+}
+
 export function formatWIB(iso: string, lang: "id" | "en" = "id") {
   const s = new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", {
     timeZone: "Asia/Jakarta",

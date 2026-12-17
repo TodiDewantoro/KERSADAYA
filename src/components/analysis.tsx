@@ -5,12 +5,11 @@ import { PendingNote, PendingTag } from "@/components/pending";
 import { SourceDrawer } from "@/components/source-drawer";
 import { FRESHNESS_RULE, themeLabel, type Grade } from "@/lib/classify";
 import { gradeName, tr, type Lang } from "@/lib/lang";
-import { NETWORKS } from "@/lib/data";
+import { NETWORKS, shortDate } from "@/lib/data";
 import { kabName } from "@/lib/hazards";
 import type { Link, NetworkInsight } from "@/lib/insights";
 
 const sources = (items: Link[]) => items.map((l) => ({ label: l.title, url: l.url }));
-const longDate = (iso: string, lang: Lang) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
 
 // Half-circle gauge in one neutral colour: the needle and the word carry the level, never red or green.
 const ANGLE: Record<Grade, number> = { rendah: 30, sedang: 90, tinggi: 150 };
@@ -21,7 +20,7 @@ export function Gauge({ grade }: { grade: Grade | null }) {
     return `M${at(from)} A40 40 0 0 1 ${at(to)}`;
   };
   return (
-    <svg viewBox="0 0 100 54" className="h-12 w-auto" aria-hidden>
+    <svg viewBox="0 0 100 54" className="h-12 w-auto shrink-0" aria-hidden>
       {[[2, 58], [62, 118], [122, 178]].map(([f, t], i) => (
         <path key={f} d={arc(f, t)} fill="none" strokeWidth={9}
           stroke={grade && i === ["rendah", "sedang", "tinggi"].indexOf(grade) ? "var(--teal)" : "var(--color-border-control)"} />
@@ -68,6 +67,7 @@ export function WorkAnalysis({ insights, today, lang = "id" }: { insights: Netwo
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <p className="text-sm text-text-label"><span className="font-medium text-text-strong">{say("Cara membaca kebaruan.", "How to read the dials.")}</span> {FRESHNESS_RULE[lang]}</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {ordered.map((s) => (
             <section key={s.network} aria-label={s.network} className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-surface p-4">
@@ -75,23 +75,19 @@ export function WorkAnalysis({ insights, today, lang = "id" }: { insights: Netwo
               <div>
                 <h3 className="text-xs font-medium text-text-label">{say("Kebaruan isi website", "How recent the website is")}</h3>
                 {s.latest && s.grade ? (
-                  <SourceDrawer lang={lang} title={`${say("Kebaruan", "Latest post:")} ${s.network}`} sources={sources([s.latest])} meta={FRESHNESS_RULE[lang]} className="mt-1 flex w-full items-end gap-2 p-1">
+                  <SourceDrawer lang={lang} title={`${say("Kebaruan", "Latest post:")} ${s.network}`} sources={sources([s.latest])} meta={FRESHNESS_RULE[lang]} className="mt-1 flex min-h-15 w-full items-end gap-2 p-1">
                     <Gauge grade={s.grade} />
                     <span>
                       <span className="block text-sm font-semibold text-text-ink capitalize">{gradeName(s.grade, lang)}</span>
-                      <span className="block text-xs text-text-muted">{say("terakhir", "latest")} {longDate(s.latest.date!, lang)}</span>
+                      <span className="block text-xs text-text-muted">{say("terakhir", "latest")} {shortDate(s.latest.date!, lang)}</span>
                     </span>
                   </SourceDrawer>
                 ) : (
-                  <div className="mt-1 flex flex-col gap-1 p-1">
+                  <div className="mt-1 flex min-h-15 items-end gap-2 p-1">
                     <Gauge grade={null} />
-                    <p className="text-xs text-text-muted">{say("Belum ada sumber yang bisa dibaca. Ini bukan berarti tidak aktif.", "No readable source yet. This does not mean the network is inactive.")}</p>
+                    <p className="text-sm font-semibold text-text-ink">{say("Belum ada sumber", "No source yet")}</p>
                   </div>
                 )}
-              </div>
-              <div>
-                <h3 className="text-xs font-medium text-text-label">{say("Kunjungan website", "Website visits")}</h3>
-                <div className="mt-1 flex items-end gap-2 p-1"><Gauge grade={null} /><PendingTag>{say("Menunggu akses", "Waiting for access")}</PendingTag></div>
               </div>
               <div>
                 <h3 className="text-xs font-medium text-text-label">{say("Tema utama", "Main themes")}</h3>
@@ -106,7 +102,7 @@ export function WorkAnalysis({ insights, today, lang = "id" }: { insights: Netwo
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1 p-1 text-xs text-text-muted">{s.has_source ? say("Belum ada judul yang cocok dengan lima tema.", "No title matches the five themes yet.") : say("Belum ada sumber yang bisa dibaca.", "No readable source yet.")}</p>
+                  <p className="mt-1 p-1 text-xs text-text-muted">{s.has_source ? say("Belum ada judul yang cocok dengan lima tema.", "No title matches the five themes yet.") : say("Belum ada sumber yang bisa dibaca. Ini bukan berarti tidak aktif.", "No readable source yet. This does not mean the network is inactive.")}</p>
                 )}
               </div>
               <div>
@@ -116,7 +112,7 @@ export function WorkAnalysis({ insights, today, lang = "id" }: { insights: Netwo
             </section>
           ))}
         </div>
-        <p className="text-xs text-text-muted">{FRESHNESS_RULE[lang]}</p>
+        {/* Waits for every network alike, so it is said once and not in each card. */}
         <PendingNote id="traffic" lang={lang} />
       </CardContent>
     </Card>

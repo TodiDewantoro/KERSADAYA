@@ -40,9 +40,9 @@ export const PENDING = {
   },
   phase: {
     feature: "Respons, rehabilitasi, rekonstruksi di peta",
-    why: "Kata kunci tiap tahap sudah dipasang. Lokasinya baru ada setelah AI membaca halaman jaringan, dan baru berhasil bila halaman menyebut satu kabupaten.",
+    why: "Lokasinya baru tampil setelah AI membaca halaman jaringan, dan hanya bila halaman itu menyebut satu kabupaten.",
     need: "Satu kali analisis AI atas halaman jaringan",
-    from: "Tim KERSADAYA (run 18 Des)",
+    from: "Tim KERSADAYA",
     meanwhile: "Belum ada aksi respons di peta.",
   },
   bnpb: {
@@ -56,11 +56,18 @@ export const PENDING = {
     feature: "Isi modul dan PDF",
     why: "Sistem baru membaca judul, belum isi dokumen.",
     need: "Pembacaan isi dokumen",
-    from: "Tim KERSADAYA, setelah demo",
+    from: "Tim KERSADAYA",
     meanwhile: "Keterkaitan antarmodul dihitung dari judul.",
   },
 } satisfies Record<string, Pending>;
 export type PendingId = keyof typeof PENDING;
+
+// Who each item waits for, as grouped in "Catatan kritis".
+export const WAITING_FOR: { id: string; label: string; en: string; items: PendingId[] }[] = [
+  { id: "jaringan", label: "Menunggu dari jaringan", en: "Waiting for the networks", items: ["traffic", "members", "wlhl", "ill", "logo"] },
+  { id: "bnpb", label: "Menunggu dari BNPB", en: "Waiting for BNPB", items: ["bnpb"] },
+  { id: "kami", label: "Dikerjakan tim KERSADAYA", en: "In progress at KERSADAYA", items: ["phase", "pdf"] },
+];
 
 export const PENDING_EN: Record<PendingId, Pending> = {
   traffic: { feature: "Website visits", why: "Only the owner of a website can see its visitor numbers.", need: "Read access to Google Analytics", from: "Each network", meanwhile: "Only how recent the content is can be shown." },
@@ -68,7 +75,7 @@ export const PENDING_EN: Record<PendingId, Pending> = {
   ill: { feature: "ILL news", why: "The ILL website (near.ngo) refuses automated reading with a captcha.", need: "Permission for the KERSADAYA server", from: "NEAR / ILL", meanwhile: "The ILL card is illustrative." },
   wlhl: { feature: "WLHL news", why: "The WLHL page holds a profile only, with no news or agenda yet.", need: "A page or list of activities that may be shown", from: "WLHL", meanwhile: "Title and link. Class and anonymous overview follow once the page is read." },
   logo: { feature: "Network logos", why: "Logos found on websites may not be the official ones, and we have no permission to use them.", need: "Official logo files and permission to use them", from: "Each network", meanwhile: "Every network is shown by name, at the same size." },
-  phase: { feature: "Response, recovery and reconstruction on the map", why: "The keywords for each phase are in place. Locations exist only once AI has read the networks' pages, and only when a page names one district.", need: "One AI analysis of the networks' pages", from: "KERSADAYA team (18 Dec run)", meanwhile: "No response action is on the map yet." },
+  phase: { feature: "Response, recovery and reconstruction on the map", why: "Locations appear once AI has read the networks' pages, and only when a page names one district.", need: "One AI analysis of the networks' pages", from: "KERSADAYA team", meanwhile: "No response action is on the map yet." },
   bnpb: { feature: "National disaster status", why: "National disasters are declared by BNPB, and we have no access to its data yet.", need: "Access to BNPB data", from: "BNPB, through the programme team", meanwhile: "Declarations are entered by hand, if any." },
-  pdf: { feature: "Contents of modules and PDFs", why: "The system reads titles, not yet the documents themselves.", need: "Reading the document contents", from: "KERSADAYA team, after the demo", meanwhile: "Links between modules are worked out from their titles." },
+  pdf: { feature: "Contents of modules and PDFs", why: "The system reads titles, not yet the documents themselves.", need: "Reading the document contents", from: "KERSADAYA team", meanwhile: "Links between modules are worked out from their titles." },
 };

@@ -1,14 +1,14 @@
 # Melanjutkan KERSADAYA
 
-Untuk developer yang mengambil alih. Kondisi per 15 Des 2026, malam. Baca ini dulu, lalu [`CLAUDE.md`](../CLAUDE.md) (aturan yang tidak boleh dilanggar).
+Untuk developer yang mengambil alih. Kondisi per 17 Des 2026, malam. Baca ini dulu, lalu [`CLAUDE.md`](../CLAUDE.md) (aturan yang tidak boleh dilanggar).
 
 ## Yang mendesak: sebelum 18 Des 06.00 WIB
 
 Analisis AI di server TRACE hanya mengirim halaman pada tanggal di `AI_DAYS` (`deploy/docker-compose.yml`): **18 dan 21 Des**, saat cron 06.00 WIB. Hasilnya baru diambil pada run berikutnya, yaitu 19 dan 22 Des. Kalau 18 Des terlewat, tersisa satu kesempatan sebelum 22 Des.
 
 - [ ] **Cek server TRACE.** Pada 15 Des malam, `trace-app.web.id` dan `kersadaya.trace-app.web.id` timeout dari laptop Todi. Belum diketahui apakah servernya mati atau hanya jaringan itu yang tidak bisa masuk.
-- [ ] **Deploy `main` ke TRACE**: `deploy/push.sh trace-server` ([caranya](../deploy/README.md)). Versi ini membawa ekstraksi v2 (tema, tingkat, tahap respons). Kalau versi lama yang jalan 18 Des, ketiga data itu tidak terisi.
-- [ ] **Cek `ANTHROPIC_API_KEY`** di `~/kersadaya/.env`: terisi, aktif, dan ada saldonya. Belum pernah diperiksa.
+- [ ] **Deploy `main` ke TRACE**: `deploy/push.sh trace-server` ([caranya](../deploy/README.md)). Versi ini membawa ekstraksi v3 (tema, tingkat, tahap respons, klasifikasi kasus sensitif). Semua halaman dibaca ulang satu kali. Kalau versi lama yang jalan 18 Des, ketiga data itu tidak terisi.
+- [ ] **Cek `ANTHROPIC_API_KEY`** di `~/kersadaya/.env`: nama variabelnya harus persis itu (SDK tidak membaca nama lain), terisi, aktif, dan ada saldonya. Belum pernah diperiksa.
 - [x] **Kata kunci respons/rehab/rekon** dari tim program (17 Des) sudah dipasang di satu tempat, `PHASES` (`src/lib/classify.ts`); instruksi AI mengambilnya dari sana. Perlu **ter-deploy sebelum run 18 Des**. Kata umum ("korban", "jalan", "PRB", dan sejenisnya) bobotnya setengah. Minta tim program mengoreksi bila ada yang salah tahap.
 - [ ] **19 Des: periksa hasil AI** oleh manusia sebelum ditunjukkan ke klien: lokasi, angka, dan kutipannya.
 
@@ -33,6 +33,21 @@ Halaman disusun ulang setelah rapat klien 13 Des. Rinciannya di [fitur.md](fitur
 - Level tinggi/sedang/rendah per jaringan adalah pengecualian yang disetujui PM atas aturan 1. Jangan ditambah warna merah/hijau atau diurutkan.
 - Ticker dan "Aktivitas dan program kolektif" dihapus atas permintaan klien.
 
+## Perubahan 17 Des (malam), untuk Aldo
+
+Sudah di `main`, belum di server mana pun. Todi sudah menjalankan analisis AI sekali di lokal: 20 halaman terbaca, 0 dibuang, 6 punya satu kabupaten.
+
+- **Tampilan bagian bawah halaman dirapikan** (dari "Penerima manfaat" sampai footer): kartu penerima manfaat sama tinggi dengan "Lihat sumber" dan "Lihat di peta"; kriteria meteran kebaruan di atas kartu, tanpa meteran "Kunjungan website" per kartu; Pojok Belajar bergiliran antarorganisasi (`inTurns`); celah respons satu kartu per jenis bencana (`gapsByHazard`); matriks "Belum ada judul"; Catatan kritis dikelompokkan menurut siapa yang ditunggu (`WAITING_FOR` di `src/lib/pending.ts`); footer sejajar dengan isi dan "Cara data diperbarui" bisa dibuka.
+- **Tanggal** ditulis lewat `shortDate` (`src/lib/data.ts`), hari menurut WIB. Jangan menulis tanggal mentah di komponen.
+- **Info jadwal di UI**: `data.ai_status` (kapan AI terakhir membaca, berapa halaman, tanggal berikutnya dari `AI_DAYS`) dibaca dari store, bukan ditulis tetap.
+- **Label AI**: kartu ("lokasi dibaca AI"), peta (definisi lapisan), dan kartu sensitif.
+- **Satu gaya untuk semua `select` dan `<details>`** ada di `src/app/globals.css` (tanpa layer, sengaja, supaya menang atas utilitas). Komponen baru tidak perlu mengatur caret sendiri.
+- **Catatan tahap respons hilang sendiri** begitu ada aksi respons di peta (`settled` di `dashboard.tsx`). Entri `phase` tetap ada di `PENDING` untuk dokumentasi.
+- **Tes baru**: `tests/display.test.ts` (urutan Pojok Belajar, `shortDate`, tiap catatan masuk satu kelompok). Saat menambah entri `PENDING`, tambahkan juga ke `WAITING_FOR`, kalau tidak tes gagal.
+- **Sumber baru**: situs regional KSO (`ksosumbagsel`, `ksosumbagut`, `ksotanahpapua`, `ksojawa`, `ksoborneo`, `ksobalinusra`.simpulpfb.id) masuk `SOURCES`; sebagian besar kembar templat, dihapus gandanya lewat `dedupe` (judul + tanggal). Agenda dan publikasi situs itu (`wp-json/wp/v2/agenda`, `/publikasi`) belum dibaca.
+
+Dua keputusan kecil yang belum dijawab PM: kabupaten berisi satu laporan kasus tetap menampilkan hitungannya (tidak ada ambang minimal), dan judul halaman sensitif tampil apa adanya (belum diperiksa nama).
+
 ## Konten sensitif (keputusan 17 Des 2026)
 
 Aturan 5 berubah: halaman sensitif dibaca di semua jaringan, tetapi hanya klasifikasi kasus, ringkasan anonim, kabupaten, dan jumlah desa yang disimpan dan tampil. Rinciannya di `CLAUDE.md`. Di kode:
@@ -47,7 +62,7 @@ Aturan 5 berubah: halaman sensitif dibaca di semua jaringan, tetapi hanya klasif
 
 ## Fitur yang tampilannya siap, datanya belum
 
-Alasannya tampil di layar dari `src/lib/pending.ts`. **Setelah data datang dan fiturnya jalan**, hapus entrinya dari `PENDING`, lalu hapus `<PendingNote id="…">` dan `PendingTag` yang terkait. `npm run typecheck` menunjukkan `PendingNote` yang tertinggal, tetapi tidak `PendingTag`.
+Alasannya tampil di layar dari `src/lib/pending.ts`. **Setelah data datang dan fiturnya jalan**, hapus entrinya dari `PENDING`, `PENDING_EN`, dan `WAITING_FOR`, lalu hapus `<PendingNote id="…">` dan `PendingTag` yang terkait. `npm run typecheck` menunjukkan `PendingNote` yang tertinggal, tetapi tidak `PendingTag`.
 
 | Fitur (`id`) | Menunggu | Yang dikerjakan setelah datang |
 | --- | --- | --- |
@@ -55,7 +70,7 @@ Alasannya tampil di layar dari `src/lib/pending.ts`. **Setelah data datang dan f
 | Tahap respons (`phase`) | Kata kunci dari tim program | Ganti di `SYSTEM_PROMPT` dan `PHASES` (lihat bagian mendesak), jalankan ekstraksi |
 | Bencana nasional (`bnpb`) | Akses data BNPB | Sementara, isi `src/data/bencana-nasional.json` manual dengan tautan pengumuman resmi |
 | Logo (`logo`) | File resmi dan izin | Simpan di `public/jaringan/`, isi `logo` di `NETWORKS` (`src/lib/data.ts`). **Komponen belum membaca kolom ini**, jadi tampilannya masih harus dibuat, ukurannya sama untuk semua |
-| Kunjungan website (`traffic`) | Akses baca Google Analytics tiap jaringan | Pengambil data belum dibuat. Meterannya ada di `src/components/analysis.tsx` |
+| Kunjungan website (`traffic`) | Akses baca Google Analytics tiap jaringan | Pengambil data belum dibuat. Tambahkan meteran per kartu dengan `Gauge` di `src/components/analysis.tsx` |
 | Kabar ILL (`ill`) | Izin dari NEAR / ILL | Tambah sumber di `src/lib/partner-activities.ts`. Captcha tidak boleh diakali |
 | Kabar WLHL (`wlhl`) | Daftar kegiatan yang boleh tampil | Klasifikasi, ringkasan anonim, dan tautan (aturan 5 baru) |
 | Isi PDF (`pdf`) | Dikerjakan setelah demo | Pembaca PDF belum dibuat |

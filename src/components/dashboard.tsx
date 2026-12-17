@@ -21,10 +21,11 @@ import nationalDisasters from "@/data/bencana-nasional.json";
 import { LANDSCAPES } from "@/lib/classify";
 import {
   ACTORS, CATEGORIES_EN, LIBRARY_CATEGORIES, CONFIDENCE_THRESHOLD, OWNER, PROVINCES,
-  fmt, formatWIB, mergeDuplicates, recentHazards, splitBeneficiaries,
+  fmt, formatWIB, mergeDuplicates, recentHazards, shortDate, splitBeneficiaries,
   type Dashboard,
 } from "@/lib/data";
 import { kabName } from "@/lib/hazards";
+import type { PendingId } from "@/lib/pending";
 import { groupName, hazardName, quakePlace, tr, unitName, type Lang } from "@/lib/lang";
 
 // The main page in two languages with the same layout, plus a separate English screening page for donors.
@@ -86,10 +87,10 @@ function bannerSlides(data: Dashboard, lang: Lang): Slide[] {
   const take = (type: string, n: number, sample: boolean): Omit<Slide, "scene">[] =>
     tick.filter((t) => t.type === type && !!t.is_sample === sample).slice(0, n).map((t) => ({
       id: `${t.type}-${t.url}-${t.title}`, kind: t.type, title: t.title, url: t.url, isSample: t.is_sample,
-      meta: [t.deadline ? `${t.type === "event" ? say("Mulai", "Starts") : say("Tenggat", "Deadline")} ${t.deadline}` : t.date ? `${say("Terbit", "Published")} ${t.date}` : "", lang === "en" ? t.access?.replace("Buka atau unduh di", "Open or download at") : t.access, OWNER[t.source] ?? t.source].filter(Boolean).join(" · "),
+      meta: [t.deadline ? `${t.type === "event" ? say("Mulai", "Starts") : say("Tenggat", "Deadline")} ${shortDate(t.deadline, lang)}` : t.date ? `${say("Terbit", "Published")} ${shortDate(t.date, lang)}` : "", lang === "en" ? t.access?.replace("Buka atau unduh di", "Open or download at") : t.access, OWNER[t.source] ?? t.source].filter(Boolean).join(" · "),
     }));
   const acts = roundRobin(data.recent_items ?? []).slice(0, 3).map((a): Omit<Slide, "scene"> => ({
-    id: a.id, kind: "activity", title: a.title, url: a.url, meta: `${a.network} · ${a.date}`,
+    id: a.id, kind: "activity", title: a.title, url: a.url, meta: `${a.network} · ${shortDate(a.date, lang)}`,
   }));
   const dis = data.ticker.filter((t) => t.type === "disaster").slice(0, 1).map((t): Omit<Slide, "scene"> => ({
     id: `d-${t.title}`, kind: "disaster", title: quakePlace(hazardName(t.title, lang), lang), url: t.url, meta: `${say("Sumber", "Source")}: ${t.source}`,
@@ -152,8 +153,7 @@ export function Intro({ lang = "id", donor = false }: { lang?: Lang; donor?: boo
 
 /* ---------- Penerima manfaat ---------- */
 
-function placeName(kode: string | null, data: Dashboard, en: boolean) {
-  if (!kode) return en ? "location uncertain" : "lokasi tidak pasti";
+function placeName(kode: string, data: Dashboard) {
   return data.regions.find((r) => r.kode_wilayah === kode)?.name ?? PROVINCES[kode.slice(0, 2)] ?? kode;
 }
 
@@ -176,36 +176,40 @@ export function Beneficiaries({ data, lang = "id" }: { data: Dashboard; lang?: L
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <ul className="grid gap-x-6 gap-y-2 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((group) => {
             const b = group[0];
+            const nets = [...new Set(group.map((g) => g.network))].join(", ");
             return (
-              <li key={b.source_url + b.group + b.kode_wilayah}>
+              <li key={b.source_url + b.group + b.kode_wilayah} className="flex flex-col rounded-lg border border-border-subtle p-2">
+                {/* The whole report opens its source (rule 3); "Lihat sumber" says so. */}
                 <SourceDrawer
                   lang={lang}
                   title={`${fmt(b.value, lang)} ${unitName(b.unit, lang)} · ${groupName(b.group, lang)}`}
                   sources={group.map((g) => ({ label: `${g.network} · ${new URL(g.source_url).hostname}`, url: g.source_url, quote: g.source_quote }))}
                   meta={data.beneficiaries_sample
                     ? en ? "Illustrative: not taken from the network's website." : "Ilustrasi: bukan data dari situs jaringan."
-                    : `${en ? "Reading confidence" : "Keyakinan pembacaan"}: ${group.map((g) => g.ai_confidence.toFixed(2)).join(", ")} · ${b.period}`}
-                  className="grid w-full grid-cols-[auto_1fr] items-baseline gap-x-3 px-2 py-1.5"
+                    : [`${en ? "Reading confidence" : "Keyakinan pembacaan"}: ${group.map((g) => g.ai_confidence.toFixed(2)).join(", ")}`, b.period].filter(Boolean).join(" · ")}
+                  className="group flex flex-1 flex-col gap-1 p-2"
                 >
-                  <span className="text-lg font-semibold tabular-nums text-text-ink">
+                  <span className="text-2xl font-semibold tabular-nums text-text-ink">
                     {fmt(b.value, lang)} <span className="text-sm font-normal text-text-muted">{unitName(b.unit, lang)}</span>
                   </span>
-                  <span className="text-sm">
-                    {groupName(b.group, lang)}
-                    <span className="block text-xs text-text-muted">
-                      {placeName(b.kode_wilayah, data, en)} · {b.period} · {group.map((g) => g.network).join(", ")}
-                      {group.length > 1 && (en ? ` · ${group.length} sources, counted once` : ` · ${group.length} sumber, dihitung sekali`)}
-                    </span>
+                  <span className="text-sm text-text-strong">{groupName(b.group, lang)}</span>
+                  <span className="text-xs text-text-muted">
+                    {[b.kode_wilayah && placeName(b.kode_wilayah, data), b.period, nets, group.length > 1 && (en ? `${group.length} sources, counted once` : `${group.length} sumber, dihitung sekali`)].filter(Boolean).join(" · ")}
                   </span>
+                  <span className="mt-auto pt-2 text-xs font-medium text-teal group-hover:underline">{en ? "See source" : "Lihat sumber"}</span>
                 </SourceDrawer>
-                {b.kode_wilayah && (
-                  <a href={`#kab-${b.kode_wilayah}`} className="ml-2 inline-flex items-center gap-1 text-xs text-teal hover:underline">
-                    <MapPinIcon className="size-3" aria-hidden /> {en ? "Show on map" : "Lihat di peta"}
-                  </a>
-                )}
+                <p className="mx-2 mt-1 flex h-9 items-center border-t border-border-subtle text-xs">
+                  {b.kode_wilayah ? (
+                    <a href={`#kab-${b.kode_wilayah}`} className="inline-flex items-center gap-1 text-teal hover:underline">
+                      <MapPinIcon className="size-3" aria-hidden /> {en ? "Show on map" : "Lihat di peta"}
+                    </a>
+                  ) : (
+                    <span className="text-text-muted">{en ? "Location uncertain, not on the map" : "Lokasi tidak pasti, tidak ada di peta"}</span>
+                  )}
+                </p>
               </li>
             );
           })}
@@ -223,6 +227,9 @@ export function Beneficiaries({ data, lang = "id" }: { data: Dashboard; lang?: L
 }
 
 /* ---------- Peta ---------- */
+
+// Notes that solve themselves: once AI has put an action on the map, "no response yet" is no longer true.
+const settled = (data: Dashboard): PendingId[] => (data.regions.some((r) => r.responses?.length) ? ["phase"] : []);
 
 export function MapCard({ data, lang = "id" }: { data: Dashboard; lang?: Lang }) {
   const en = lang === "en";
@@ -268,7 +275,7 @@ export function MapCard({ data, lang = "id" }: { data: Dashboard; lang?: Lang })
         ))}
         <RegionMap regions={data.regions} now={now.toISOString()} lang={lang} unlocated={feed?.unlocated}
           reached={splitBeneficiaries(data.beneficiaries).shown.filter((b) => b.kode_wilayah && !b.duplicate_of).map((b) => ({ kode: b.kode_wilayah!, value: b.value, unit: unitName(b.unit, lang), group: groupName(b.group, lang), network: b.network, url: b.source_url }))} />
-        <div className="grid gap-3 md:grid-cols-2"><PendingNote id="phase" lang={lang} /><PendingNote id="bnpb" lang={lang} /></div>
+        <div className="grid gap-3 md:grid-cols-2">{!settled(data).includes("phase") && <PendingNote id="phase" lang={lang} />}<PendingNote id="bnpb" lang={lang} /></div>
         {disasters.length > 0 && (
           <details className="text-sm">
             <summary className="cursor-pointer text-text-label">
@@ -335,9 +342,15 @@ function HowUpdated({ data, lang }: { data: Dashboard; lang: Lang }) {
   const ai = data.ai_status;
   const day = (iso: string) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
   return (
-    <section aria-label={say("Cara data diperbarui", "How data is updated")} className="rounded-lg bg-surface-subtle p-4 text-xs text-text-muted">
-      <h2 className="text-sm font-semibold text-text-strong">{say("Cara data diperbarui", "How data is updated")}</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5">
+    <details className="rounded-lg bg-surface-subtle p-4 text-xs text-text-muted">
+      <summary className="cursor-pointer">
+        <span className="text-sm font-semibold text-text-strong">{say("Cara data diperbarui", "How data is updated")}</span>{" "}
+        {say("Data diambil setiap hari sekitar 06.00 WIB.", "Data is fetched every day around 06:00 WIB.")}{" "}
+        {ai?.last_read
+          ? say(`AI terakhir membaca ${shortDate(ai.last_read, "id")}.`, `AI last read on ${shortDate(ai.last_read, "en")}.`)
+          : say("AI belum membaca halaman jaringan.", "AI has not read network pages yet.")}
+      </summary>
+      <ul className="mt-3 max-w-4xl list-disc space-y-1 pl-5">
         <li>{say(
           "Situs jaringan, BMKG, dan GDACS diambil sekali sehari sekitar pukul 06.00 WIB. Waktu di bagian atas halaman adalah pengambilan data terlama.",
           "Network websites, BMKG and GDACS are fetched once a day around 06:00 WIB. The time at the top of the page is the oldest fetch.")}</li>
@@ -355,24 +368,27 @@ function HowUpdated({ data, lang }: { data: Dashboard; lang: Lang }) {
           "Dari tiap halaman, AI mengambil: kabupaten, tahap (respons, rehabilitasi, rekonstruksi), tema, tingkat, tenggat, dan angka penerima manfaat yang kutipannya ada di halaman. Untuk halaman sensitif hanya klasifikasi kasus, kabupaten, jumlah desa, dan ringkasan tanpa nama. Keluaran AI diberi label AI.",
           "From each page, AI takes: kabupaten, phase (response, rehabilitation, reconstruction), themes, level, deadline, and beneficiary figures whose quote is on the page. For sensitive pages only the case class, kabupaten, village count and a summary without names. AI output is labelled as AI.")}</li>
       </ul>
-    </section>
+    </details>
   );
 }
 
-export function Footer({ data, lang = "id" }: { data: Dashboard; lang?: Lang }) {
+export function Footer({ data, lang = "id", wide = false }: { data: Dashboard; lang?: Lang; wide?: boolean }) {
   const en = lang === "en";
   const down = data.source_status.filter((s) => !s.ok);
   return (
-    <footer className="flex flex-col gap-4 border-t border-border-default bg-surface px-4 py-6 md:px-6">
+    <footer className={`border-t border-border-default bg-surface px-4 py-8 ${wide ? "md:px-6" : "md:px-8"}`}>
+      {/* Same left edge as the content above: the main page is centred, the donor page runs full width. */}
+      <div className={`flex flex-col gap-4 ${wide ? "" : "mx-auto max-w-7xl"}`}>
       {/* Equal strip: same size and weight for every actor (rule 1). */}
       <ul className="grid grid-cols-5 gap-2" aria-label={en ? "Core actors" : "Aktor inti"}>
         {ACTORS.map((a) => (
           <li key={a}>
             <NetworkProfile id={a} lang={lang}
-              className="flex h-12 w-full items-center justify-center rounded-lg border border-border-subtle text-xs font-semibold tracking-wide text-text-label hover:border-teal" />
+              className="flex h-12 w-full items-center justify-center rounded-lg border border-border-subtle text-[10px] font-semibold text-text-label hover:border-teal md:text-xs md:tracking-wide" />
           </li>
         ))}
       </ul>
+      <p className="-mt-2 text-xs text-text-meta">{en ? "Official logos will follow once the networks give permission." : "Logo resmi menyusul setelah ada izin dari tiap jaringan."}</p>
       {down.map((s) => (
         <p key={s.name} className="flex items-center gap-2 text-xs text-status-amber-fg">
           <TriangleAlertIcon className="size-3.5" aria-hidden />
@@ -386,6 +402,7 @@ export function Footer({ data, lang = "id" }: { data: Dashboard; lang?: Lang }) 
           : "Data gempa: BMKG. Peringatan bencana: GDACS. Konten mitra ditautkan ke halaman aslinya."}
         {en && <>{" "}Titles and summaries stay in the language of their source. <Link href="?lens=donor" className="text-teal underline underline-offset-2">Screening summary for donors</Link></>}
       </p>
+      </div>
     </footer>
   );
 }
@@ -452,7 +469,7 @@ export function MainView({ data, lang, embed = false }: { data: Dashboard; lang:
       <Band tone="ice"><Learning lang={lang} items={data.learning} past={data.past_events} embed={embed} /></Band>
       <Band tone="white"><InnovationSynergy data={data} lang={lang} extra={{ regional: <RegionalPanel data={data} lang={lang} />, nasional: <NationalPanel data={data} lang={lang} /> }} /></Band>
       <Band tone="mist" id="sinergi"><SynergyRoom lang={lang} items={data.ticker} past={data.past_events ?? []} today={todayOf(data)} /></Band>
-      <Band tone="white"><PendingList lang={lang} /></Band>
+      <Band tone="white"><PendingList lang={lang} done={settled(data)} /></Band>
     </>
   );
 }
@@ -502,7 +519,7 @@ function NationalPanel({ data, lang }: { data: Dashboard; lang: Lang }) {
         {nationalDisasters.items.length ? (
           <ul className="flex flex-col gap-2">
             {(nationalDisasters.items as { name: string; date: string; url: string }[]).map((d) => (
-              <li key={d.url}><a href={d.url} target="_blank" rel="noopener noreferrer" className="font-medium text-teal underline underline-offset-2">{d.name}</a> · {say("ditetapkan", "declared")} {d.date}</li>
+              <li key={d.url}><a href={d.url} target="_blank" rel="noopener noreferrer" className="font-medium text-teal underline underline-offset-2">{d.name}</a> · {say("ditetapkan", "declared")} {shortDate(d.date, lang)}</li>
             ))}
           </ul>
         ) : <p className="text-text-muted">{say("Belum ada penetapan yang dicatat di KERSADAYA.", "No declaration recorded in KERSADAYA yet.")}</p>}

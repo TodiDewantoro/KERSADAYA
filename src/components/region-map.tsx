@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { hazardName, quakePlace, type Lang } from "@/lib/lang";
 import peta from "@/data/peta.json";
 import { PHASES, caseLabel, needsResponse, type Phase } from "@/lib/classify";
-import { ACTORS, fmt, formatWIB, PROVINCES, recentHazards, type Region } from "@/lib/data";
+import { ACTORS, fmt, formatWIB, PROVINCES, recentHazards, shortDate, type Region } from "@/lib/data";
 
 type Dot = { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number; kode?: string };
 type TipBody = { kind: "region"; kode: string } | { kind: "hazard"; dot: Dot };
@@ -402,7 +402,7 @@ export function RegionMap({
                 )}
                 {selState.responses.map((x) => (
                   <p key={x.url} className="text-text-label">
-                    {t.response} ({x.network}, {x.date}):{" "}
+                    {t.response} ({x.network}, {shortDate(x.date, lang)}):{" "}
                     <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">{x.title}</a>
                   </p>
                 ))}
@@ -422,7 +422,7 @@ export function RegionMap({
                           <ul className="ml-4 list-disc text-xs">
                             {g.reports.map((x) => (
                               <li key={x.url}>
-                                {x.network}, {x.date}:{" "}
+                                {x.network}, {shortDate(x.date, lang)}:{" "}
                                 <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">{x.title}</a>
                                 {x.villages ? ` · ${x.villages} ${t.villages}` : ""}
                               </li>
@@ -435,7 +435,7 @@ export function RegionMap({
                 )}
                 {selState.hz.map((h, i) => (
                   <p key={i} className="text-status-amber-fg">
-                    {hazardName(h.type, lang)}, {h.date.slice(0, 10)}
+                    {hazardName(h.type, lang)}, {shortDate(h.date, lang)}
                     {h.place ? ` · ${quakePlace(h.place, lang)}` : ""} ·{" "}
                     <a href={h.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                       {h.source}

@@ -3,8 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { LevelFilter } from "@/components/level-filter";
 import { PendingNote, PendingTag } from "@/components/pending";
 import { SourceDrawer } from "@/components/source-drawer";
-import { CONTEXTS, LEVELS, THEMES, contextsOf, levelOf, named, themeLabel, needsResponse, type Level } from "@/lib/classify";
-import { CONFIDENCE_THRESHOLD, recentHazards, type Dashboard } from "@/lib/data";
+import { CONTEXTS, LEVELS, THEMES, contextsOf, levelOf, named, themeLabel, needsResponse, type Context, type Level } from "@/lib/classify";
+import { CONFIDENCE_THRESHOLD, recentHazards, shortDate, type Dashboard } from "@/lib/data";
 import { hazardName, tr, type Lang } from "@/lib/lang";
 import { crosstab, sharedThemes, type Link, type Published } from "@/lib/insights";
 
@@ -16,6 +16,19 @@ export function responseGaps(data: Dashboard, now: Date) {
     .map((r) => ({ r, hz: recentHazards(r, now).filter((h) => needsResponse(h.type)) }))
     .filter(({ r, hz }) => hz.length && !r.networks.length && !r.responses?.length)
     .sort((a, b) => b.hz[0].date.localeCompare(a.hz[0].date));
+}
+
+// One entry per kind of disaster: the same material fits every district in it, so it is named once.
+const GAP_ROWS = 8;
+function gapsByHazard(gaps: ReturnType<typeof responseGaps>, lang: Lang) {
+  const groups = new Map<string, { label: string; ctx: Context[]; rows: typeof gaps }>();
+  for (const g of gaps) {
+    const ctx = contextsOf(g.hz[0].type);
+    const known = CONTEXTS.find((c) => c.id === ctx[0]);
+    const label = known ? named(known, lang) : hazardName(g.hz[0].type, lang).replace(/\s*\(.*/, "");
+    groups.set(label, { label, ctx, rows: [...(groups.get(label)?.rows ?? []), g] });
+  }
+  return [...groups.values()];
 }
 
 function SharedThemes({ items, lang }: { items: Published[]; lang: Lang }) {
@@ -56,7 +69,7 @@ function LevelItems({ level, items, lang }: { level: Level; items: Published[]; 
           {list.map((p) => (
             <li key={p.url + p.title} className="rounded-lg border border-border-subtle p-3">
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-text-ink hover:underline">{p.title}</a>
-              <p className="mt-1 text-xs text-text-muted">{p.network}{p.date ? ` · ${p.date}` : ""}</p>
+              <p className="mt-1 text-xs text-text-muted">{p.network}{p.date ? ` · ${shortDate(p.date, lang)}` : ""}</p>
             </li>
           ))}
         </ul>
@@ -102,35 +115,46 @@ function Panel({ data, lang, level, extra }: { data: Dashboard; lang: Lang; leve
           {!gaps.length ? (
             <p className="text-sm text-text-muted">{say("Tidak ada celah yang tercatat dalam 30 hari terakhir.", "No gap recorded in the last 30 days.")}</p>
           ) : (
-            <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-              {gaps.slice(0, 6).map(({ r, hz }) => {
-                const ctx = contextsOf(hz[0].type);
-                const fit = all.filter((p) => contextsOf(`${p.title} ${p.summary ?? ""}`).some((c) => ctx.includes(c))).slice(0, 2);
+            <ul className="flex flex-col gap-3">
+              {gapsByHazard(gaps, lang).map(({ label, ctx, rows }) => {
+                const fit = all.filter((p) => contextsOf(`${p.title} ${p.summary ?? ""}`).some((c) => ctx.includes(c))).slice(0, 3);
                 return (
-                  <li key={r.kode_wilayah} className="flex flex-col gap-1.5 rounded-lg border border-border-subtle p-3 text-xs">
-                    <p className="text-sm font-medium text-text-ink">{r.name}</p>
-                    <p className="text-text-label">
-                      <a href={hz[0].url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{hazardName(hz[0].type, lang)}</a>, {hz[0].date.slice(0, 10)} ({hz[0].source})
-                    </p>
-                    {fit.length ? (
-                      <p className="text-text-muted">{say("Bisa dipelajari", "Worth learning from")}: {fit.map((f, i) => (
-                        <span key={f.url}>{i > 0 && "; "}<a href={f.url} target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">{f.title}</a> ({f.network})</span>
-                      ))}</p>
-                    ) : (
-                      <p className="text-text-muted">{say("Belum ditemukan materi tentang bencana ini di situs mitra yang terbaca.", "No material about this type of disaster found yet on the partner websites we can read.")}</p>
-                    )}
+                  <li key={label} className="grid gap-4 rounded-lg border border-border-subtle p-4 lg:grid-cols-[3fr_2fr]">
+                    <div>
+                      <p className="text-sm font-medium text-text-ink">{label}: {rows.length} {say("kabupaten/kota terdampak", rows.length === 1 ? "district affected" : "districts affected")}</p>
+                      <ul className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
+                        {rows.slice(0, GAP_ROWS).map(({ r, hz }) => (
+                          <li key={r.kode_wilayah} className="text-sm text-text-strong">
+                            {r.name}
+                            <span className="block text-xs text-text-muted">
+                              <a href={hz[0].url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{hazardName(hz[0].type, lang)}</a>, {shortDate(hz[0].date, lang)} ({hz[0].source})
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      {rows.length > GAP_ROWS && <a href="#peta" className="mt-2 inline-block text-sm text-teal underline underline-offset-2">{rows.length - GAP_ROWS} {say("wilayah lain ada di peta", "more districts on the map")}</a>}
+                    </div>
+                    <div className="border-t border-border-subtle pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
+                      <p className="text-sm font-medium text-text-ink">{fit.length ? `${fit.length} ${say("materi yang bisa dipelajari", fit.length === 1 ? "item worth learning from" : "items worth learning from")}` : say("Belum ada materi", "No material yet")}</p>
+                      {fit.length ? (
+                        <ul className="mt-2 flex flex-col gap-2 text-sm">
+                          {fit.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer" className="text-teal underline-offset-2 hover:underline">{f.title}</a> <span className="text-xs text-text-muted">({f.network})</span></li>)}
+                        </ul>
+                      ) : (
+                        <p className="mt-2 text-sm text-text-muted">{say("Belum ditemukan materi tentang bencana ini di situs mitra yang terbaca.", "No material about this type of disaster found yet on the partner websites we can read.")}</p>
+                      )}
+                    </div>
                   </li>
                 );
               })}
             </ul>
           )}
-          {gaps.length > 6 && <a href="#peta" className="w-fit text-sm text-teal underline underline-offset-2">{gaps.length - 6} {say("wilayah lain ada di peta", "more districts on the map")}</a>}
         </section>}
 
         <section aria-label={say("Potensi pengayaan", "Potential for enrichment")} className="flex flex-col gap-3">
           <div>
             <h3 className={head}>{say("Potensi pengayaan", "Potential for enrichment")}</h3>
-            <p className="text-sm text-text-muted">{say(`Telah teridentifikasi beberapa tema yang berpotensi untuk dikembangkan menjadi produk pengetahuan lebih lanjut. Kotak bertanda “Potensi” belum ditemukan di ${all.length} judul yang terbaca.`, `Several themes could be developed into further knowledge products. Boxes marked “Potential” were not found among the ${all.length} titles read.`)}</p>
+            <p className="text-sm text-text-muted">{say(`Telah teridentifikasi beberapa tema yang berpotensi untuk dikembangkan menjadi produk pengetahuan lebih lanjut. Kotak “Belum ada judul” adalah celah: tema itu belum ditemukan di ${all.length} judul yang terbaca.`, `Several themes could be developed into further knowledge products. A “No title yet” box is a gap: the theme was not found among the ${all.length} titles read.`)}</p>
           </div>
           <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={say("Tabel tema dan konteks", "Table of themes and contexts")}>
             <table className="w-full min-w-[46rem] text-left text-xs">
@@ -147,7 +171,7 @@ function Panel({ data, lang, level, extra }: { data: Dashboard; lang: Lang; leve
                         <td key={c.id} className="p-1.5">
                           {hits.length ? (
                             <SourceDrawer lang={lang} title={`${named(t, lang)} × ${named(c, lang)}`} sources={sources(hits)} className="w-full bg-teal-soft px-2 py-1 font-medium text-teal">{hits.length} {say("judul", hits.length === 1 ? "title" : "titles")}</SourceDrawer>
-                          ) : <span className="block rounded-md border border-dashed border-border-control px-2 py-1 text-text-muted">{say("Potensi", "Potential")}</span>}
+                          ) : <span className="block rounded-md border border-dashed border-border-control px-2 py-1 text-text-muted">{say("Belum ada judul", "No title yet")}</span>}
                         </td>
                       );
                     })}

@@ -11,7 +11,7 @@ export async function LensPage({ searchParams, base }: { searchParams: PageQuery
       <main className="flex-1">
         {lens === "donor" ? <DonorView data={data} /> : <MainView data={data} lang={lang} embed={base === "/embed"} />}
       </main>
-      <Footer data={data} lang={lang} />
+      <Footer data={data} lang={lang} wide={lens === "donor"} />
     </div>
   );
 }
