@@ -82,7 +82,7 @@ foto ────────┘
 - **Cron Vercel** (`vercel.json`) memanggil `/api/refresh` setiap hari 23.00 UTC = 06.00 WIB. Route ini memeriksa `Authorization: Bearer $CRON_SECRET`, mengakhiri cache bertag `sources`, lalu memuat ulang semua sumber sekali.
 - Sesudah itu `/api/refresh` menjalankan **pipeline harian** (`src/lib/pipeline.ts`), tanpa database:
   1. Mengambil hasil batch ekstraksi AI kemarin (bila sudah selesai), memeriksa setiap fakta (`src/lib/extraction.ts`), lalu menyimpannya.
-  2. Mengirim halaman mitra yang baru atau berubah (hash teks) sebagai satu batch baru, maksimal 30 halaman. Halaman sensitif tidak pernah dikirim.
+  2. Mengirim halaman mitra yang baru atau berubah (hash teks) sebagai satu batch baru, maksimal 30 halaman. Halaman sensitif ikut dibaca (aturan 5); yang disimpan hanya klasifikasi kasus, ringkasan anonim, kabupaten, dan jumlah desa. Teks halaman dihapus dari server setelah hasil batch diambil.
   3. Menyimpan riwayat hari ini: status tiap sumber, nilai Indeks, kejadian bencana, materi dan agenda.
   4. Mengakhiri cache bertag `store`, sehingga dashboard membaca file yang baru.
 - Penyimpanan (`src/lib/store.ts`): file JSON di Vercel Blob privat (`BLOB_READ_WRITE_TOKEN`), atau `.data/` di lokal. `history.json`, `extractions.json`, `batch-texts.json`. Baca gagal = berhenti (tidak menimpa riwayat dengan data kosong).
@@ -96,9 +96,9 @@ foto ────────┘
 | Penerima manfaat tidak dijumlah | `splitBeneficiaries`, `mergeDuplicates` di `data.ts` |
 | Kutipan harus memuat angka; keyakinan < 0,7 ditahan | `data.ts` (`KERSADAYA_CONFIDENCE`) |
 | Lokasi berhenti di kabupaten | Hanya `kode_wilayah` Kemendagri; lokasi tidak pasti = `null` |
-| Konten sensitif hanya judul + tautan | Flag `sensitive`; halaman WLHL tidak pernah diambil |
+| Konten sensitif hanya klasifikasi, ringkasan anonim, kabupaten, jumlah desa, dan tautan | `checkExtraction` cabang sensitif dan `safeOverview` (`extraction.ts`); `CASE_KINDS` (`classify.ts`); tanpa kutipan, foto, atau nama |
 | Data contoh berlabel | `is_sample` → badge "Ilustrasi" di halaman dan per butir; feed RSS/iCal tidak memuat data contoh |
-| Fakta AI harus ada di halaman | `checkExtraction`: kutipan dicocokkan dengan teks halaman; angka harus ada di kutipan; tempat di-resolve ke satu kabupaten atau `null`; halaman sensitif tidak menyimpan apa pun |
+| Fakta AI harus ada di halaman | `checkExtraction`: kutipan dicocokkan dengan teks halaman; angka harus ada di kutipan; tempat di-resolve ke satu kabupaten atau `null`; halaman sensitif hanya menyimpan yang disebut di atas |
 | Jaringan tidak diperingkat | Analisis kerja jaringan: kriteria level sama untuk semua, urutan bergiliran harian, gaya sama, tanpa sumber = "belum ada sumber"; Pengantar: lima jaringan sebagai tautan teks, urutan tetap |
 | Laporan ganda tidak dijumlah | `markDuplicates` di `extraction.ts` mengisi `duplicate_of` |
 | Atribusi BMKG dan GDACS | Peta dan footer |

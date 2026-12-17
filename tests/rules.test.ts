@@ -39,8 +39,8 @@ describe("rule 4: location stops at kabupaten", () => {
   });
 });
 
-describe("rule 5: sensitive content is title + link only", () => {
-  it("sensitive sample items carry no summary and no location", () => {
+describe("rule 5: sensitive content is a class, an anonymous overview and a link", () => {
+  it("sensitive sample items carry no summary, so nothing but title and link is made up", () => {
     for (const a of sample.activity_items.filter((a) => "sensitive" in a && a.sensitive)) {
       expect(a.summary).toBe("");
       expect(a.kode_wilayah).toBeNull();

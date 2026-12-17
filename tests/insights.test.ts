@@ -29,6 +29,15 @@ describe("themes, contexts, phases", () => {
   it("the latest phase named wins", () => {
     expect(phaseOf("Dari respons ke pemulihan")).toBe("rehab");
     expect(phaseOf("Pelatihan perpajakan")).toBeNull();
+    // keywords of the programme team, Indonesian and English
+    expect(phaseOf("Posko pengungsian dan dapur umum untuk korban banjir")).toBe("respons");
+    expect(phaseOf("Emergency shelter and relief distribution after the flood")).toBe("respons");
+    expect(phaseOf("Cash for work dan pemulihan mata pencaharian")).toBe("rehab");
+    expect(phaseOf("Pembangunan hunian tetap dan relokasi warga")).toBe("rekon");
+    expect(phaseOf("Build back better: permanent housing")).toBe("rekon");
+  });
+  it("an everyday word alone counts half, so a response post that mentions PRB stays a response", () => {
+    expect(phaseOf("Tanggap darurat banjir dan evakuasi, sekaligus pelatihan PRB")).toBe("respons");
   });
   it("only M5 and up, or another disaster type, needs a response", () => {
     expect([needsResponse("Gempa M4,9"), needsResponse("Gempa M5,0"), needsResponse("Banjir (peringatan hijau)")]).toEqual([false, true, true]);

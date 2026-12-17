@@ -71,11 +71,17 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     level: pages[a.url]?.level ?? levelOf(a),
     themes: pages[a.url]?.themes ?? themesOf(`${a.title} ${a.summary}`),
   });
-  const onSite = (a: (typeof partnerRes.recent)[number]) => tagged({ ...a, image: a.image ?? PLACEHOLDER[a.type], kode_wilayah: pages[a.url]?.kode_wilayah ?? null });
+  // A page AI read as sensitive (rule 5): no photo, the anonymous overview instead of the excerpt, and the class of the case.
+  const onSite = (a: (typeof partnerRes.recent)[number]) => {
+    const sp = pages[a.url]?.status === "sensitive" ? pages[a.url] : null;
+    return sp
+      ? tagged({ ...a, summary: sp.overview ?? "", image: undefined, photo_source: undefined, sensitive: true, case_kind: sp.case_kind, kode_wilayah: sp.kode_wilayah ?? null })
+      : tagged({ ...a, image: a.image ?? PLACEHOLDER[a.type], kode_wilayah: pages[a.url]?.kode_wilayah ?? null });
+  };
   const live = [...partner.values()].flat().map(onSite);
   const activity_items = [
     ...live,
-    // Sensitive pages are never fetched (rule 5).
+    // Photos of sensitive pages are never fetched (rule 5).
     ...(await Promise.all(
       samples.map(async (a) => {
         const found = "sensitive" in a && a.sensitive ? null : await photo(a.url);
@@ -107,6 +113,15 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     if (Date.parse(today) - Date.parse(p.date) > PHASES.find((x) => x.id === phase)!.days * 864e5) continue;
     const r = regions.get(p.kode_wilayah!)!;
     (r.responses ??= []).push({ network: p.network, phase, title: p.title, url: p.url, date: p.date });
+  }
+  // Sensitive pages: the class of the case per kabupaten, with page title and link (rule 5). Never a name or a detail.
+  for (const p of Object.values(pages)) {
+    if (p.status !== "sensitive" || !p.kode_wilayah || !p.case_kind) continue;
+    const r = regions.get(p.kode_wilayah) ?? { kode_wilayah: p.kode_wilayah, name: kabName(p.kode_wilayah), networks: [], has_data: true, hazards: [] };
+    regions.set(r.kode_wilayah, r);
+    const cases = (r.cases ??= []);
+    const group = cases.find((g) => g.kind === p.case_kind) ?? cases[cases.push({ kind: p.case_kind, reports: [] }) - 1];
+    group.reports.push({ network: p.network, title: p.title, url: p.url, date: p.date, villages: p.villages });
   }
   const unlocated: NonNullable<Dashboard["hazard_feed"]>["unlocated"] = [];
 
@@ -168,7 +183,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     ...partnerRes.publications.map((p, i) => ({ id: `${p.network}-pub-${i}`, title: p.title, category: "E", region: "Nasional", source: p.network, url: p.url })),
   ];
   const published: Published[] = [
-    ...partnerRes.recent.map((a) => ({ ...tagged(a), kind: "kegiatan" as const })),
+    ...partnerRes.recent.map((a) => ({ ...onSite(a), kind: "kegiatan" as const })),
     ...[...learningLive, ...ticker.past_events, ...opportunities.filter((t) => t.type === "event")]
       .filter((i) => (ACTORS as readonly string[]).includes(OWNER[i.source]))
       .map((i) => ({ network: OWNER[i.source], title: i.title, url: i.url, date: i.date, kind: "type" in i && i.type === "event" ? ("kegiatan" as const) : ("produk" as const) })),
@@ -183,8 +198,19 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     down_days: source_checks[name] ? 0 : Math.max(1, downDays(days, name)),
   }));
 
+  // When the AI last read pages and when it reads next (AI_DAYS, WIB dates; empty = every day).
+  const read = Object.values(pages).filter((p) => p.status !== "pending" && p.extracted_at);
+  const aiDays = (process.env.AI_DAYS?.split(",").map((d) => d.trim()).filter(Boolean) ?? []).sort();
+  const ai_status = {
+    last_read: read.map((p) => p.extracted_at as string).sort().pop() ?? null,
+    pages_read: read.length,
+    waiting: Object.values(pages).filter((p) => p.status === "pending").length,
+    next_day: aiDays.find((d) => d >= today) ?? null,
+    every_day: aiDays.length === 0,
+  };
   return {
     ...data,
+    ai_status,
     // Oldest live fetch, so "Diperbarui" never overstates freshness (rule 7).
     updated_at: [activities_fetched_at, feed.fetched_at].filter(Boolean).sort()[0] ?? new Date().toISOString(),
     // Badge only while some part still shows sample data (rule 6).

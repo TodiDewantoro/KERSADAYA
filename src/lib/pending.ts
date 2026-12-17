@@ -29,7 +29,7 @@ export const PENDING = {
     why: "Halaman WLHL baru berisi profil, belum ada berita atau agenda.",
     need: "Halaman atau daftar kegiatan yang boleh ditampilkan",
     from: "WLHL",
-    meanwhile: "Hanya judul dan tautan, tanpa foto.",
+    meanwhile: "Judul dan tautan. Klasifikasi dan ringkasan anonim menyusul setelah halamannya terbaca.",
   },
   logo: {
     feature: "Logo jaringan",
@@ -40,10 +40,10 @@ export const PENDING = {
   },
   phase: {
     feature: "Respons, rehabilitasi, rekonstruksi di peta",
-    why: "Bergantung pada lokasi kegiatan yang dicantumkan di situs jaringan, dan kata kunci tiap tahap belum disepakati.",
-    need: "Lokasi kegiatan di situs jaringan dan daftar kata kunci",
-    from: "Tiap jaringan dan tim program",
-    meanwhile: "Memakai draf kata kunci dari kami.",
+    why: "Kata kunci tiap tahap sudah dipasang. Lokasinya baru ada setelah AI membaca halaman jaringan, dan baru berhasil bila halaman menyebut satu kabupaten.",
+    need: "Satu kali analisis AI atas halaman jaringan",
+    from: "Tim KERSADAYA (run 18 Des)",
+    meanwhile: "Belum ada aksi respons di peta.",
   },
   bnpb: {
     feature: "Status bencana nasional",
@@ -66,9 +66,9 @@ export const PENDING_EN: Record<PendingId, Pending> = {
   traffic: { feature: "Website visits", why: "Only the owner of a website can see its visitor numbers.", need: "Read access to Google Analytics", from: "Each network", meanwhile: "Only how recent the content is can be shown." },
   members: { feature: "Member contributions, other than JMK", why: "We have not received the official member lists, except JMK's, which is on its website.", need: "List of member organisations", from: "LOKADAYA, WLHL, ILL, KSO", meanwhile: "JMK uses real data. The other networks are waiting." },
   ill: { feature: "ILL news", why: "The ILL website (near.ngo) refuses automated reading with a captcha.", need: "Permission for the KERSADAYA server", from: "NEAR / ILL", meanwhile: "The ILL card is illustrative." },
-  wlhl: { feature: "WLHL news", why: "The WLHL page holds a profile only, with no news or agenda yet.", need: "A page or list of activities that may be shown", from: "WLHL", meanwhile: "Title and link only, without a photo." },
+  wlhl: { feature: "WLHL news", why: "The WLHL page holds a profile only, with no news or agenda yet.", need: "A page or list of activities that may be shown", from: "WLHL", meanwhile: "Title and link. Class and anonymous overview follow once the page is read." },
   logo: { feature: "Network logos", why: "Logos found on websites may not be the official ones, and we have no permission to use them.", need: "Official logo files and permission to use them", from: "Each network", meanwhile: "Every network is shown by name, at the same size." },
-  phase: { feature: "Response, recovery and reconstruction on the map", why: "Depends on the activity locations given on the networks' websites, and the keywords for each phase are not agreed yet.", need: "Activity locations on the networks' websites and a keyword list", from: "Each network and the programme team", meanwhile: "Uses our draft keywords." },
+  phase: { feature: "Response, recovery and reconstruction on the map", why: "The keywords for each phase are in place. Locations exist only once AI has read the networks' pages, and only when a page names one district.", need: "One AI analysis of the networks' pages", from: "KERSADAYA team (18 Dec run)", meanwhile: "No response action is on the map yet." },
   bnpb: { feature: "National disaster status", why: "National disasters are declared by BNPB, and we have no access to its data yet.", need: "Access to BNPB data", from: "BNPB, through the programme team", meanwhile: "Declarations are entered by hand, if any." },
   pdf: { feature: "Contents of modules and PDFs", why: "The system reads titles, not yet the documents themselves.", need: "Reading the document contents", from: "KERSADAYA team, after the demo", meanwhile: "Links between modules are worked out from their titles." },
 };

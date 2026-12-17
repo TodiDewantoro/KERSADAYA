@@ -53,6 +53,20 @@ Masukan rapat 16 Des 2026, sudah dikerjakan:
 
 **Menunggu persetujuan PM:** label AI per bagian diganti satu kalimat di Catatan kritis. Aturan "Label AI output as AI" di `CLAUDE.md` belum diubah.
 
+Peta dan sumber, 17 Des 2026:
+
+- Kata kunci tiga tahap (respons, rehabilitasi, rekonstruksi; Indonesia dan Inggris) dari tim program, dipasang di `PHASES`.
+- Wilayah kerja jaringan = kabupaten yang ada kegiatan jaringan atau aksi respons, rehabilitasi, rekonstruksi. Respons jaringan = aksi dalam kategori respons dari semua jaringan, menurut tahap (ada pilihan "Semua tahap").
+- Data diambil juga dari situs anak tiap jaringan. Ditemukan enam situs regional KSO. Belum ditemukan situs anak untuk JMK, LOKADAYA, WLHL, dan ILL selain yang sudah dipakai.
+
+Konten sensitif, diputuskan PM 17 Des 2026 (menggantikan aturan "hanya judul dan tautan"):
+
+- Dibaca di semua jaringan. Yang disimpan dan tampil: judul, ringkasan anonim, klasifikasi kasus, kabupaten, jumlah desa (bukan nama), dan tautan ke halaman asli.
+- Nama korban anonim; detail kasus tidak tampil; kata "penyintas" boleh dipakai. Tanpa foto dan tanpa kutipan.
+- Kasus tampil di peta sebagai jumlah per kabupaten beserta klasifikasinya.
+- Daftar klasifikasi disusun dari situs LBH APIK dan profil WLHL; perlu dikoreksi WLHL.
+- Belum diputuskan: pemeriksaan nama pada judul halaman, dan batas jumlah minimal agar kasus di kabupaten kecil tidak membuat orang dikenali.
+
 Masih berlaku:
 
 - Carousel kegiatan tidak berputar otomatis (banner berputar, dengan tombol jeda).

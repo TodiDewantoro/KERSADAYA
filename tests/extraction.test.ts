@@ -17,6 +17,7 @@ const base: Extraction = {
   level: "lokal",
   disaster_response: { is_response: true, phase: "respons", quote: "Kegiatan ini tanggapan atas banjir bandang di Sigi." },
   access: { mode: "tidak disebut", how: "", quote: "" },
+  case: { kind: "tidak ada", overview: "", villages: 0, villages_quote: "" },
 };
 
 describe("AI extraction checks", () => {
@@ -41,8 +42,47 @@ describe("AI extraction checks", () => {
     expect(r).toMatchObject({ kode_wilayah: null, place_uncertain: true });
   });
 
-  it("rule 5: a sensitive page keeps nothing", () => {
-    expect(checkExtraction({ ...base, sensitive: true }, page, text, lookup)).toEqual({ status: "sensitive" });
+  describe("rule 5: a sensitive page keeps a class, an anonymous overview and a village count", () => {
+    const sText = "Pendampingan korban berlangsung di Kabupaten Sigi, Sulawesi Tengah. Siti Rahma mengalami kekerasan oleh suaminya. Tim LBH APIK mendampingi di 12 desa. Penyintas dipulihkan.";
+    const sens: Extraction = {
+      ...base,
+      sensitive: true,
+      organisations: ["LBH APIK"],
+      places: [{ kabupaten: "Kabupaten Sigi", province: "Sulawesi Tengah", quote: "Pendampingan korban berlangsung di Kabupaten Sigi, Sulawesi Tengah." }],
+      case: { kind: "kdrt", overview: "Halaman ini bercerita tentang pendampingan penyintas oleh LBH APIK di Kabupaten Sigi.", villages: 12, villages_quote: "Tim LBH APIK mendampingi di 12 desa." },
+    };
+    const run = (x: Extraction) => checkExtraction(x, page, sText, lookup);
+
+    it("keeps class, kabupaten, overview and village count, with no quote", () => {
+      const r = run(sens);
+      expect(r).toMatchObject({ status: "sensitive", case_kind: "kdrt", kode_wilayah: "72.10", villages: 12, overview: sens.case.overview });
+      expect(JSON.stringify(r)).not.toContain("Siti");
+      expect(JSON.stringify(r)).not.toContain("quote");
+    });
+    it("clears every other fact an earlier read stored", () => {
+      expect(run({ ...sens, beneficiaries: base.beneficiaries, deadlines: base.deadlines })).toMatchObject({
+        beneficiaries: [], deadline: null, innovation: null, access: null, disaster_response: null, organisations: [], themes: [],
+      });
+    });
+    it("drops an overview that names a person, mid-sentence or at the start", () => {
+      expect(run({ ...sens, case: { ...sens.case, overview: "Halaman ini menceritakan Siti Rahma dan suaminya." } })).toMatchObject({ overview: undefined });
+      expect(run({ ...sens, case: { ...sens.case, overview: "Siti dipulihkan oleh tim pendamping." } })).toMatchObject({ overview: undefined });
+    });
+    it("drops an overview with an age, a number or a link", () => {
+      for (const overview of ["Korban berusia 17 tahun didampingi tim.", "Hubungi 081234567890 untuk bantuan.", "Baca di https://x.id/a"])
+        expect(run({ ...sens, case: { ...sens.case, overview } })).toMatchObject({ overview: undefined });
+    });
+    it("takes a village count only from a quote that is on the page and holds the number", () => {
+      expect(run({ ...sens, case: { ...sens.case, villages_quote: "Tim mendampingi di 12 desa lain." } })).toMatchObject({ villages: undefined });
+      expect(run({ ...sens, case: { ...sens.case, villages: 99 } })).toMatchObject({ villages: undefined });
+    });
+    it("falls back to the general class, never invents one", () => {
+      expect(run({ ...sens, case: { ...sens.case, kind: "tidak ada" } })).toMatchObject({ case_kind: "kbg_lain" });
+      expect(run({ ...sens, case: { ...sens.case, kind: "perdagangan_orang" } })).toMatchObject({ case_kind: "kbg_lain" });
+    });
+    it("rule 4: an uncertain place gives no kabupaten", () => {
+      expect(run({ ...sens, places: [{ kabupaten: "Desa X", province: "", quote: "Pendampingan korban berlangsung di Kabupaten Sigi, Sulawesi Tengah." }] })).toMatchObject({ kode_wilayah: null, place_uncertain: true });
+    });
   });
 
   it("rejects a malformed deadline", () => {

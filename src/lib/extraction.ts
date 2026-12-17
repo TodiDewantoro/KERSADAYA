@@ -1,12 +1,12 @@
 // AI extraction: prompt, output schema, and the checks every answer must pass before it is kept.
 // Pure module (no fetch, no server-only), so the checks are tested.
 
-import { LEVELS, PHASES, THEMES, isLevel, type Level, type Phase, type Theme } from "@/lib/classify";
-import { CONFIDENCE_THRESHOLD, quoteHasValue, type Beneficiary } from "@/lib/data";
+import { CASE_KINDS, LEVELS, PHASES, THEMES, isCaseKind, isLevel, phaseTerms, type CaseKind, type Level, type Phase, type Theme } from "@/lib/classify";
+import { ACTORS, CONFIDENCE_THRESHOLD, PROVINCES, quoteHasValue, type Beneficiary } from "@/lib/data";
 
 export const EXTRACTION_MODEL = "claude-opus-5-5";
 // Raise when the schema gains a field: pages read under an older version are read once more.
-export const EXTRACTION_VERSION = 2;
+export const EXTRACTION_VERSION = 3;
 
 export type PageRecord = {
   url: string;
@@ -27,6 +27,10 @@ export type PageRecord = {
   themes?: Theme[];
   level?: Level;
   v?: number; // EXTRACTION_VERSION it was read under
+  // Sensitive pages (rule 5): a class, an anonymous overview and a count. No quote, name or detail is kept.
+  case_kind?: CaseKind;
+  overview?: string;
+  villages?: number; // number of villages the page states, never their names
   discarded?: number; // facts dropped because the quote was not on the page or lacked the value
 };
 
@@ -35,14 +39,15 @@ export const SYSTEM_PROMPT = `Anda mengekstrak fakta dari satu halaman situs org
 Aturan:
 - Setiap fakta wajib disertai "quote": satu kalimat yang disalin persis, huruf demi huruf, dari teks halaman. Jangan merangkum atau mengubah kutipan. Fakta tanpa kalimat pendukung jangan ditulis.
 - Jangan menebak. Bila halaman tidak menyebutkan sesuatu, kembalikan daftar kosong.
-- sensitive = true bila halaman menceritakan penyintas kekerasan, kasus kekerasan berbasis gender, atau orang yang bisa dikenali. Pengumuman program atau hibah untuk penyintas bukan cerita kasus; itu tidak sensitif.
+- sensitive = true bila halaman menceritakan penyintas kekerasan, kasus kekerasan berbasis gender, atau orang yang bisa dikenali. Pengumuman program atau hibah untuk penyintas bukan cerita kasus; itu tidak sensitif. Untuk halaman sensitif isi hanya sensitive, places, dan case; kosongkan semua daftar lain.
+- case (hanya halaman sensitif; selain itu kind "tidak ada", overview "" , villages 0, villages_quote ""): kind adalah satu jenis kasus yang paling sesuai: ${CASE_KINDS.map((k) => `"${k.id}" (${k.label})`).join(", ")}. overview: satu sampai dua kalimat, paling banyak 240 karakter, tentang apa isi halaman itu. Jangan menulis nama orang mana pun (korban, pelaku, saksi, pendamping, aparat), kronologi atau detail kasus, usia, pekerjaan, hubungan keluarga, alamat, atau nama desa. Boleh memakai kata "penyintas" dan nama organisasi. villages: jumlah desa atau kelurahan yang tertulis sebagai angka di halaman (misalnya "12 desa"), 0 bila tidak ada angka; villages_quote: kalimat persis yang memuat angka itu.
 - places: kabupaten atau kota tempat kegiatan berlangsung, ditulis seperti di halaman ("Kabupaten Sigi", "Kota Kupang"), beserta provinsinya bila disebut. Jangan sebut desa, alamat, atau koordinat. Nama tempat yang hanya disebut sambil lalu jangan dimasukkan.
 - deadlines: tanggal penutupan pendaftaran atau batas pengiriman (format YYYY-MM-DD).
 - beneficiaries: jumlah penerima manfaat yang dilaporkan halaman. value berupa bilangan bulat yang tertulis di kutipan; unit seperti "orang", "keluarga", "desa", "organisasi"; period seperti "2026-Q3" atau "2026" bila jelas, selain itu ""; group adalah kelompok sasaran; kabupaten diisi bila disebut, selain itu "".
 - organisations: nama organisasi atau lembaga yang terlibat dalam kegiatan. Jangan pernah menulis nama orang.
 - innovations: cara kerja baru yang bisa ditiru jaringan lain, ditulis dalam satu kalimat bahasa Indonesia yang sederhana.
 - access: untuk agenda atau pelatihan, cara mengikutinya. mode "daring", "luring", "hybrid", atau "tidak disebut"; how berisi satu kalimat singkat cara mendaftar atau bergabung (misalnya "Daftar lewat formulir di halaman, tautan Zoom dikirim lewat email"). Bila bukan agenda, mode "tidak disebut" dan how serta quote kosong.
-- disaster_response: is_response = true bila halaman menceritakan tanggapan terhadap satu bencana tertentu (gempa, banjir, longsor, kekeringan, kabut asap, dan sejenisnya). phase: "respons" untuk tanggap darurat, "rehab" untuk pemulihan layanan dan penghidupan, "rekon" untuk pembangunan kembali, "tidak disebut" bila tidak jelas atau bukan tanggapan bencana.
+- disaster_response: is_response = true bila halaman menceritakan tanggapan terhadap satu bencana tertentu (gempa, banjir, longsor, kekeringan, kabut asap, dan sejenisnya). phase: pilih tahap yang paling banyak dibahas halaman. "respons" (tanggap darurat; kata kunci: ${phaseTerms("respons")}), "rehab" (rehabilitasi dan pemulihan awal; kata kunci: ${phaseTerms("rehab")}), "rekon" (rekonstruksi dan pembangunan kembali; kata kunci: ${phaseTerms("rekon")}), "tidak disebut" bila tidak jelas atau bukan tanggapan bencana. Kata umum seperti "korban", "jalan", atau "PRB" saja belum cukup untuk menentukan tahap.
 - themes: tema utama halaman, paling banyak dua: gender (penguatan GEDSI: kesetaraan gender, disabilitas, dan inklusi sosial), livelihood (penghidupan), wash (air, sanitasi, kebersihan), pengorganisasian (pengorganisasian warga atau organisasi masyarakat sipil), advokasi (advokasi kebijakan). Kosongkan bila tidak ada yang cocok.
 - level: "global" bila kegiatan berlangsung di luar Indonesia atau bersama forum internasional; "nasional" bila tentang kebijakan, dialog, atau agenda tingkat nasional (berlangsung di Jakarta saja belum berarti nasional); "regional" bila melibatkan lebih dari satu jaringan atau satu lanskap wilayah lintas kabupaten; selain itu "lokal".
 - confidence: 0 sampai 1, seberapa yakin fakta itu benar menurut halaman.`;
@@ -63,6 +68,7 @@ export const OUTPUT_SCHEMA = obj({
   themes: { type: "array", items: { type: "string", enum: THEMES.map((t) => t.id) } },
   level: { type: "string", enum: LEVELS.map((l) => l.id) },
   access: obj({ mode: { type: "string", enum: ["daring", "luring", "hybrid", "tidak disebut"] }, how: str, quote: str }),
+  case: obj({ kind: { type: "string", enum: [...CASE_KINDS.map((k) => k.id), "tidak ada"] }, overview: str, villages: { type: "integer" }, villages_quote: str }),
 });
 
 export type Extraction = {
@@ -76,6 +82,7 @@ export type Extraction = {
   themes: string[];
   level: string;
   access: { mode: string; how: string; quote: string };
+  case: { kind: string; overview: string; villages: number; villages_quote: string };
 };
 
 export const userMessage = (p: Pick<PageRecord, "url" | "title" | "date">, text: string) =>
@@ -87,10 +94,61 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type PlaceLookup = (name: string, province?: string) => string | null;
 
-// Keep only what the page itself supports (rule 3), at kabupaten level (rule 4); sensitive pages keep nothing (rule 5).
+// The overview of a sensitive page must carry no name (rule 5). The prompt says so; this checks it, and fails closed:
+// a capital-letter word that is not a place, an organisation or a known acronym makes the overview unusable
+// (the card then shows title and link only). It cannot catch every name, so the title and the link stay the source of truth.
+const KNOWN = ["indonesia", "uu", "tpks", "kuhp", "pasal", "kdrt", "kbgo", "kbg", "lbh", "apik", "wlh", "wlhl", "ngo", "oms", "ham", "pbb", "perempuan", "kekerasan", "penyintas", "konsorsium", "kabupaten", "kota", "provinsi", "pendampingan", "halaman", "kegiatan", "cerita", "tulisan"];
+const tokens = (s: string) => s.toLowerCase().split(/[^\p{L}\d]+/u).filter(Boolean);
+export function safeOverview(overview: string, pageText: string, allowed: string[]) {
+  const s = overview.replace(/\s+/g, " ").trim();
+  if (!s || s.length > 280) return null;
+  if (/@|https?:|www\.|\b\d{8,}\b|\b\d{1,2}\s*(tahun|thn)\b/i.test(s)) return null;
+  const ok = new Set([...KNOWN, ...ACTORS.map((a) => a.toLowerCase()), ...Object.values(PROVINCES).flatMap(tokens), ...allowed.flatMap(tokens)]);
+  const cap = (w: string) => /^\p{Lu}/u.test(w);
+  const strip = (w: string) => w.replace(/^[("'“‘]+|[)"'”’.,;:!?]+$/g, "");
+  const wordsOf = (t: string) => t.replace(/\s+/g, " ").split(" ");
+  const starts = (ws: string[], i: number) => i === 0 || /[.!?:]["”’)]*$/.test(ws[i - 1]);
+  // Proper nouns on the page: a capital letter in the middle of a sentence, or a word that only ever appears
+  // with a capital (a name at the start of a sentence is never written in lower case elsewhere).
+  const proper = new Set<string>();
+  const lower = new Set<string>();
+  const pw = wordsOf(pageText);
+  pw.forEach((w, i) => {
+    const c = strip(w);
+    if (!c) return;
+    if (!cap(c)) lower.add(c);
+    else if (!starts(pw, i)) proper.add(c.toLowerCase());
+  });
+  pw.forEach((w) => { const c = strip(w); if (c && cap(c) && !lower.has(c.toLowerCase())) proper.add(c.toLowerCase()); });
+  const ws = wordsOf(s);
+  for (let i = 0; i < ws.length; i++) {
+    const w = strip(ws[i]);
+    if (!w || !cap(w) || ok.has(w.toLowerCase())) continue;
+    if (!starts(ws, i) || proper.has(w.toLowerCase())) return null; // capital mid-sentence, or a name even at the start
+  }
+  return s;
+}
+
+// Keep only what the page itself supports (rule 3), at kabupaten level (rule 4).
+// A sensitive page keeps a class, an anonymous overview and a village count (rule 5): no quote, no name, no detail.
 export function checkExtraction(x: Extraction, page: Pick<PageRecord, "url" | "network">, pageText: string, lookup: PlaceLookup) {
-  if (x.sensitive) return { status: "sensitive" as const };
   const body = flat(pageText);
+  if (x.sensitive) {
+    const found = x.places.filter((p) => p.quote.trim().length >= 10 && body.includes(flat(p.quote)));
+    const codes = new Set(found.map((p) => lookup(p.kabupaten, p.province)));
+    const resolved = [...codes].filter((c): c is string => !!c);
+    const villages = x.case.villages > 0 && x.case.villages_quote.trim().length >= 10 && body.includes(flat(x.case.villages_quote)) && quoteHasValue({ value: x.case.villages, source_quote: x.case.villages_quote }) ? x.case.villages : undefined;
+    return {
+      status: "sensitive" as const,
+      kode_wilayah: resolved.length === 1 && !codes.has(null) ? resolved[0] : null,
+      place_uncertain: x.places.length > 0 && !(resolved.length === 1 && !codes.has(null)),
+      case_kind: isCaseKind(x.case.kind) ? x.case.kind : ("kbg_lain" as const), // sensitive but no class named: the general one
+      overview: safeOverview(x.case.overview, pageText, [...x.places.flatMap((p) => [p.kabupaten, p.province]), ...x.organisations]) ?? undefined,
+      villages,
+      // Whatever an earlier read stored is cleared.
+      deadline: null, beneficiaries: [], organisations: [], access: null, innovation: null, disaster_response: null, themes: [] as Theme[], level: undefined, discarded: 0,
+    };
+  }
   let discarded = 0;
   const onPage = (q: string) => {
     const ok = q.trim().length >= 10 && body.includes(flat(q));

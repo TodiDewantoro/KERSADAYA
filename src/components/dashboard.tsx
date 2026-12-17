@@ -329,6 +329,36 @@ export function Learning({ items, past = [], embed = false, lang = "id" }: { lan
 
 /* ---------- Footer: actors + source status ---------- */
 
+// How fresh the data is and what the AI does, in plain words (rule 7). Dates come from the store, not from the text.
+function HowUpdated({ data, lang }: { data: Dashboard; lang: Lang }) {
+  const say = tr(lang);
+  const ai = data.ai_status;
+  const day = (iso: string) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+  return (
+    <section aria-label={say("Cara data diperbarui", "How data is updated")} className="rounded-lg bg-surface-subtle p-4 text-xs text-text-muted">
+      <h2 className="text-sm font-semibold text-text-strong">{say("Cara data diperbarui", "How data is updated")}</h2>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        <li>{say(
+          "Situs jaringan, BMKG, dan GDACS diambil sekali sehari sekitar pukul 06.00 WIB. Waktu di bagian atas halaman adalah pengambilan data terlama.",
+          "Network websites, BMKG and GDACS are fetched once a day around 06:00 WIB. The time at the top of the page is the oldest fetch.")}</li>
+        <li>{say(
+          "AI hanya membaca halaman jaringan yang baru atau berubah, bukan setiap hari. Hasilnya muncul sehari setelah dibaca.",
+          "AI reads only new or changed network pages, not every day. Results appear a day after they are read.")}
+          {ai && !ai.every_day && ai.next_day && <> {say(`Pembacaan AI berikutnya: ${day(ai.next_day)}.`, `Next AI reading: ${day(ai.next_day)}.`)}</>}
+          {ai && !ai.every_day && !ai.next_day && <> {say("Belum ada tanggal pembacaan AI berikutnya.", "No next AI reading date is set.")}</>}
+        </li>
+        <li>{ai?.last_read
+          ? say(`Terakhir dibaca AI: ${formatWIB(ai.last_read, "id")}, ${ai.pages_read} halaman${ai.waiting ? `, ${ai.waiting} menunggu hasil` : ""}.`,
+                `Last read by AI: ${formatWIB(ai.last_read, "en")}, ${ai.pages_read} pages${ai.waiting ? `, ${ai.waiting} waiting for results` : ""}.`)
+          : say("AI belum membaca halaman jaringan. Lokasi, tahap, tema, dan tingkat memakai kata kunci sampai ada hasil AI.", "AI has not read network pages yet. Location, phase, themes and level use keywords until AI results exist.")}</li>
+        <li>{say(
+          "Dari tiap halaman, AI mengambil: kabupaten, tahap (respons, rehabilitasi, rekonstruksi), tema, tingkat, tenggat, dan angka penerima manfaat yang kutipannya ada di halaman. Untuk halaman sensitif hanya klasifikasi kasus, kabupaten, jumlah desa, dan ringkasan tanpa nama. Keluaran AI diberi label AI.",
+          "From each page, AI takes: kabupaten, phase (response, rehabilitation, reconstruction), themes, level, deadline, and beneficiary figures whose quote is on the page. For sensitive pages only the case class, kabupaten, village count and a summary without names. AI output is labelled as AI.")}</li>
+      </ul>
+    </section>
+  );
+}
+
 export function Footer({ data, lang = "id" }: { data: Dashboard; lang?: Lang }) {
   const en = lang === "en";
   const down = data.source_status.filter((s) => !s.ok);
@@ -349,6 +379,7 @@ export function Footer({ data, lang = "id" }: { data: Dashboard; lang?: Lang }) 
           {en ? `${s.name}: source unreachable for ${s.down_days} days` : `${s.name}: Sumber tidak terjangkau sejak ${s.down_days} hari`}
         </p>
       ))}
+      <HowUpdated data={data} lang={lang} />
       <p className="text-xs text-text-meta">
         {en
           ? "Earthquake data: BMKG. Disaster alerts: GDACS. Partner content links to the original page."
@@ -377,7 +408,7 @@ const card = (a: Dashboard["activity_items"][number]): ActivityCard => ({
   summary: a.summary, isSample: a.is_sample,
   // Sample cards with no kabupaten are national; a live post simply doesn't say.
   place: a.kode_wilayah ? kabName(a.kode_wilayah) : a.is_sample ? "Nasional" : null,
-  image: a.image, photoSource: a.photo_source, sensitive: !!a.sensitive,
+  image: a.image, photoSource: a.photo_source, sensitive: !!a.sensitive, caseKind: a.case_kind,
 });
 const todayOf = (data: Dashboard) => data.today ?? data.updated_at.slice(0, 10);
 const updated = (data: Dashboard, lang: Lang) => (data.activities_fetched_at ? formatWIB(data.activities_fetched_at, lang) : undefined);

@@ -8,6 +8,7 @@ import {
   FileTextIcon,
 } from "lucide-react";
 
+import { caseLabel } from "@/lib/classify";
 import { activityType, tr, type Lang } from "@/lib/lang";
 
 export type ActivityCard = {
@@ -25,6 +26,7 @@ export type ActivityCard = {
   // Host of the page the photo came from; unset for illustrations.
   photoSource?: string;
   sensitive?: boolean;
+  caseKind?: string; // sensitive pages AI read: the class of the case
   level?: string;
 };
 
@@ -251,16 +253,28 @@ export function ActivityCarousel({ items, updated, title, lang = "id", children 
                 {a.title}
               </h3>
               {a.sensitive ? (
-                <p className="text-xs text-text-meta">
-                  {say("Hanya judul dan tautan.", "Title and link only.")}
-                </p>
+                <>
+                  {a.caseKind && (
+                    <span className="w-fit rounded-md bg-surface-subtle px-1.5 py-0.5 text-[11px] font-medium text-text-label">{caseLabel(a.caseKind, lang)}</span>
+                  )}
+                  {a.summary && <p className="line-clamp-3 text-xs text-text-muted">{a.summary}</p>}
+                  {a.place && <p className="text-xs text-text-label">{a.place}</p>}
+                  <p className="text-xs text-text-meta">
+                    {a.caseKind
+                      ? say("Ringkasan dan klasifikasi disusun AI, tanpa nama dan detail kasus.", "Summary and class made by AI, without names or case details.")
+                      : say("Hanya judul dan tautan.", "Title and link only.")}
+                  </p>
+                </>
               ) : (
                 <>
                   <p className="line-clamp-3 text-xs text-text-muted">
                     {a.summary}
                   </p>
                   {a.place && (
-                    <p className="text-xs text-text-label">{a.place}</p>
+                    <p className="text-xs text-text-label">
+                      {a.place}
+                      {!a.isSample && <span className="text-text-meta"> · {say("lokasi dibaca AI", "location read by AI")}</span>}
+                    </p>
                   )}
                 </>
               )}

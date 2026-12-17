@@ -9,11 +9,11 @@
 | Gempa | Asli | BMKG `gempaterkini.json`, `gempadirasakan.json` | `src/lib/hazards.ts` |
 | Banjir, siklon, gunung api, kekeringan, gempa besar | Asli | GDACS RSS, disaring ke Indonesia | `src/lib/hazards.ts` |
 | Kegiatan LOKADAYA | Asli | lokadaya.id (kategori liputan-kegiatan), lokadana.lokadaya.id, lewat WordPress `wp-json` | `src/lib/partner-activities.ts` |
-| Kegiatan KSO | Asli | simpulpfb.id, `wp-json` | `src/lib/partner-activities.ts` |
+| Kegiatan KSO | Asli | simpulpfb.id dan enam situs regionalnya (`ksosumbagut`, `ksosumbagsel`, `ksotanahpapua`, `ksojawa`, `ksoborneo`, `ksobalinusra` .simpulpfb.id), `wp-json`. Tulisan yang sama di beberapa situs dihitung satu (judul dan tanggal) | `src/lib/partner-activities.ts` |
 | Kegiatan JMK | Asli | jmk-indonesia.org, data berita di JSON halaman depan | `src/lib/partner-activities.ts` |
 | Foto kegiatan | Asli bila ada | Foto utama WordPress, atau `og:image` halaman | `src/lib/activity-photos.ts` |
 | Kegiatan ILL | Contoh | near.ngo memblokir dengan captcha | — |
-| Kegiatan WLHL | Contoh | Konten sensitif, hanya judul dan tautan | — |
+| Kegiatan WLHL | Contoh | Konten sensitif: klasifikasi, ringkasan anonim, dan tautan. `/wlh/` baru berisi profil | — |
 | Banner dan Ruang Sinergi: panggilan hibah | Asli | lokadana.lokadaya.id kategori 8 (panggilan-hibah), `wp-json`. Tenggat belum diambil (ada di isi teks, perlu ekstraksi AI), jadi yang tampil tanggal diumumkan | `src/lib/partner-feeds.ts` |
 | Banner dan Ruang Sinergi: agenda | Asli | lokadaya.id `mec-events`, tanggal mulai dari JSON-LD halaman acara; hanya acara yang belum mulai | `src/lib/partner-feeds.ts` |
 | Banner dan Ruang Sinergi: galang dana | Asli | galangdaya.id/galang_daya (HTML dari server), "N hari lagi" → tanggal tenggat; 3 tenggat terdekat | `src/lib/partner-feeds.ts` |

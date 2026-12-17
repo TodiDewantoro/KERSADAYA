@@ -53,8 +53,10 @@ async function pageText(url: string) {
     return strings.join("\n");
   }
   const body = html.replace(/<(script|style|noscript|svg|nav|header|footer|form)\b[\s\S]*?<\/\1>/gi, " ");
-  const main = /<article[\s\S]*<\/article>/i.exec(body)?.[0] ?? /<main[\s\S]*<\/main>/i.exec(body)?.[0] ?? body;
-  return text(main);
+  // Page builders such as Elementor (KSO) keep the article text outside <article>, which then holds only a few lines:
+  // take the first container with enough text, else the longest.
+  const tries = [/<article[\s\S]*<\/article>/i.exec(body)?.[0], /<main[\s\S]*<\/main>/i.exec(body)?.[0], body].filter((x): x is string => !!x).map(text);
+  return tries.find((t) => t.length >= 400) ?? tries.reduce((a, b) => (b.length > a.length ? b : a), "");
 }
 
 const sha1 = (s: string) => createHash("sha1").update(s).digest("hex");
@@ -90,18 +92,20 @@ async function collectBatch(client: Anthropic, store: ExtractionStore) {
     }
   }
   store.batch = null;
+  // The page texts were only for checking quotes. Sensitive pages hold names, so they do not stay on the server.
+  await writeJSON(TEXTS_KEY, {});
   return { collected, pending: false };
 }
 
-// 2. Submit new or changed pages (never sensitive ones) as one batch: half price, done within 24 hours.
+// 2. Submit new or changed pages as one batch: half price, done within 24 hours. Sensitive pages are read too (rule 5);
+//    only a class, an anonymous overview and a village count are kept.
 async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dashboard, today: string) {
   const activities = await extractionCandidates();
   const calls = data.ticker.filter((t) => (t.type === "event" || t.source === "lokadana") && t.type !== "disaster" && !t.is_sample);
-  const sensitive = new Set(data.activity_items.filter((a) => a.sensitive).map((a) => a.url));
   const candidates = [
     ...activities.map((a) => ({ url: a.url, network: a.network, title: a.title, date: a.date })),
     ...calls.map((c) => ({ url: c.url, network: OWNER[c.source] ?? c.source, title: c.title, date: c.date ?? today })),
-  ].filter((c, i, all) => !sensitive.has(c.url) && c.date >= daysAgo(today, KEEP_DAYS) && all.findIndex((o) => o.url === c.url) === i);
+  ].filter((c, i, all) => c.date >= daysAgo(today, KEEP_DAYS) && all.findIndex((o) => o.url === c.url) === i);
 
   const texts: Record<string, string> = {};
   await Promise.all(

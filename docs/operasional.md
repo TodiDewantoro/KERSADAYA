@@ -60,7 +60,7 @@ Setiap push ke `main` dan setiap pull request menjalankan `.github/workflows/ci.
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-Test (`tests/`, Vitest) memeriksa aturan wajib PM (kutipan memuat angka, ambang keyakinan, penerima manfaat tidak dijumlah, kode wilayah tingkat kabupaten, konten sensitif tanpa ringkasan dan tidak masuk Gabungkan, label data contoh) dan pengurai sumber mitra.
+Test (`tests/`, Vitest) memeriksa aturan wajib PM (kutipan memuat angka, ambang keyakinan, penerima manfaat tidak dijumlah, kode wilayah tingkat kabupaten, konten sensitif hanya klasifikasi dan ringkasan anonim, tidak masuk Gabungkan, label data contoh) dan pengurai sumber mitra.
 
 ## Server TRACE (sementara, untuk demo)
 

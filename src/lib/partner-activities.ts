@@ -27,6 +27,11 @@ const SOURCES: Source[] = [
   { network: "LOKADAYA", site: "https://lokadaya.id", query: "categories=884", type: () => "Liputan" }, // liputan-kegiatan
   { network: "LOKADAYA", site: "https://lokadana.lokadaya.id", query: "", type: (c) => (c.includes(8) ? "Pendanaan" : "Liputan") }, // 8 = panggilan-hibah
   { network: "KSO", site: "https://simpulpfb.id", query: "", type: () => "Liputan" },
+  // KSO's regional sites, linked from simpulpfb.id (found 17 Dec 2026). Their posts overlap: the same four appear on
+  // every site, so posts are de-duplicated by title and date, keeping the first site listed here.
+  ...["ksosumbagsel", "ksosumbagut", "ksotanahpapua", "ksojawa", "ksoborneo", "ksobalinusra"].map(
+    (h): Source => ({ network: "KSO", site: `https://${h}.simpulpfb.id`, query: "", type: () => "Liputan" }),
+  ),
 ];
 const PER_NETWORK = 2; // on the mixed carousel
 const PER_SITE = 10; // for one network's own view, freshness and themes
@@ -40,6 +45,10 @@ type Post = {
   categories: number[];
   _embedded?: { "wp:featuredmedia"?: { source_url?: string }[] };
 };
+
+// The same post on several sites of one network is one post.
+const sameTitle = (p: PartnerActivity) => `${p.title.toLowerCase().replace(/\s+/g, " ")}|${p.date}`;
+export const dedupe = (list: PartnerActivity[]) => [...new Map(list.map((p) => [sameTitle(p), p] as const).reverse()).values()].reverse();
 
 async function fetchSource(s: Source, n = PER_SITE): Promise<PartnerActivity[]> {
   const url = `${s.site}/wp-json/wp/v2/posts?per_page=${n}&_embed=wp:featuredmedia${s.query ? "&" + s.query : ""}`;
@@ -127,7 +136,7 @@ export async function getPartnerActivities(): Promise<PartnerResult> {
     sources[fetchers[i].name] = r.status === "fulfilled";
     if (r.status === "rejected") return console.error("partner activities:", r.reason);
     const net = fetchers[i].network;
-    byNet.set(net, [...(byNet.get(net) ?? []), ...r.value.items]);
+    byNet.set(net, dedupe([...(byNet.get(net) ?? []), ...r.value.items]));
     if (r.value.members?.length) members[net] = r.value.members;
     for (const p of r.value.publications ?? []) publications.push({ network: net, ...p });
     if (!fetched_at || r.value.at < fetched_at) fetched_at = r.value.at;
@@ -140,5 +149,5 @@ export async function getPartnerActivities(): Promise<PartnerResult> {
 // For AI extraction (daily cron): the newest 10 posts per site, so the index has enough to count.
 export async function extractionCandidates(): Promise<PartnerActivity[]> {
   const results = await Promise.allSettled([...SOURCES.map((s) => fetchSource(s)), fetchJMK().then((r) => r.items)]);
-  return results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  return dedupe(results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])));
 }

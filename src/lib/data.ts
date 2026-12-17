@@ -1,7 +1,7 @@
 import sample from "@/data/sample.json";
 import type { LearningItem, TickerItem } from "@/lib/feed-parsers";
 import type { NetworkStats } from "@/lib/network-stats";
-import type { Level, Phase, Theme } from "@/lib/classify";
+import type { CaseKind, Level, Phase, Theme } from "@/lib/classify";
 import type { NetworkInsight, Published } from "@/lib/insights";
 
 export type Source = { label: string; url: string; quote?: string };
@@ -23,6 +23,8 @@ export type Region = {
   networks: string[];
   has_data: boolean;
   responses?: { network: string; phase: Phase; title: string; url: string; date: string }[]; // network posts about a disaster here (AI)
+  // Sensitive pages read by AI (rule 5): class and count of reports per kabupaten, the page title and link, never a name or detail.
+  cases?: { kind: CaseKind; reports: { network: string; title: string; url: string; date: string; villages?: number }[] }[];
   hazards: { type: string; date: string; source: string; url: string; place?: string; lat?: number; lng?: number }[];
 };
 export type HazardMeta = {
@@ -34,6 +36,7 @@ export type HazardMeta = {
 export type ActivityItem = Omit<(typeof sample)["activity_items"][number], "kode_wilayah"> & {
   kode_wilayah: string | null;
   sensitive?: boolean;
+  case_kind?: CaseKind; // sensitive pages: what AI classed the case as; summary then holds the anonymous overview
   image?: string;
   photo_source?: string;
   is_sample?: boolean; // card shows "Ilustrasi"
@@ -62,6 +65,7 @@ export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activ
   regions: Region[];
   activity_items: ActivityItem[];
   activities_fetched_at?: string | null; // last successful fetch of partner posts
+  ai_status?: { last_read: string | null; pages_read: number; waiting: number; next_day: string | null; every_day: boolean }; // what the AI has read, for the footer note (rule 7)
   hazard_feed?: HazardMeta;
 };
 

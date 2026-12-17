@@ -9,7 +9,7 @@ Analisis AI di server TRACE hanya mengirim halaman pada tanggal di `AI_DAYS` (`d
 - [ ] **Cek server TRACE.** Pada 15 Des malam, `trace-app.web.id` dan `kersadaya.trace-app.web.id` timeout dari laptop Todi. Belum diketahui apakah servernya mati atau hanya jaringan itu yang tidak bisa masuk.
 - [ ] **Deploy `main` ke TRACE**: `deploy/push.sh trace-server` ([caranya](../deploy/README.md)). Versi ini membawa ekstraksi v2 (tema, tingkat, tahap respons). Kalau versi lama yang jalan 18 Des, ketiga data itu tidak terisi.
 - [ ] **Cek `ANTHROPIC_API_KEY`** di `~/kersadaya/.env`: terisi, aktif, dan ada saldonya. Belum pernah diperiksa.
-- [ ] **Minta daftar kata kunci respons/rehab/rekon** ke tim program (Nunu, Didi), lalu ganti drafnya di **dua tempat**: baris `disaster_response` di `SYSTEM_PROMPT` (`src/lib/extraction.ts`, ini yang dipakai AI) dan `PHASES` (`src/lib/classify.ts`, cadangan bila AI tidak menyebut tahapnya). Harus ter-deploy sebelum run 18 Des; kalau sesudahnya, naikkan `EXTRACTION_VERSION` supaya halaman dibaca ulang.
+- [x] **Kata kunci respons/rehab/rekon** dari tim program (17 Des) sudah dipasang di satu tempat, `PHASES` (`src/lib/classify.ts`); instruksi AI mengambilnya dari sana. Perlu **ter-deploy sebelum run 18 Des**. Kata umum ("korban", "jalan", "PRB", dan sejenisnya) bobotnya setengah. Minta tim program mengoreksi bila ada yang salah tahap.
 - [ ] **19 Des: periksa hasil AI** oleh manusia sebelum ditunjukkan ke klien: lokasi, angka, dan kutipannya.
 
 Tanggal demo diperkirakan sekitar 22 Des, dibaca dari `AI_DAYS`. Pastikan ke Todi.
@@ -33,6 +33,18 @@ Halaman disusun ulang setelah rapat klien 13 Des. Rinciannya di [fitur.md](fitur
 - Level tinggi/sedang/rendah per jaringan adalah pengecualian yang disetujui PM atas aturan 1. Jangan ditambah warna merah/hijau atau diurutkan.
 - Ticker dan "Aktivitas dan program kolektif" dihapus atas permintaan klien.
 
+## Konten sensitif (keputusan 17 Des 2026)
+
+Aturan 5 berubah: halaman sensitif dibaca di semua jaringan, tetapi hanya klasifikasi kasus, ringkasan anonim, kabupaten, dan jumlah desa yang disimpan dan tampil. Rinciannya di `CLAUDE.md`. Di kode:
+- `CASE_KINDS` (`src/lib/classify.ts`): delapan klasifikasi, disusun dari kata yang dipakai situs LBH APIK dan profil WLHL (118 judul dihitung). Klasifikasi `perdagangan_orang` dan `perkawinan_anak` sengaja tidak ada karena tidak muncul di situs mereka. Minta WLHL mengoreksi daftarnya.
+- `checkExtraction` cabang sensitif dan `safeOverview` (`src/lib/extraction.ts`): ringkasan ditolak bila memuat kata berhuruf besar yang bukan tempat atau organisasi, usia, nomor, atau tautan. Pemeriksa ini tidak menangkap semua nama, jadi **periksa hasil nyata setelah run pertama**.
+- Peta: lapisan "Laporan kasus" (ketupat ungu), jumlah laporan per kabupaten dengan klasifikasi dan tautan.
+- `EXTRACTION_VERSION` naik ke 3: semua halaman dibaca ulang sekali. **Harus ter-deploy sebelum run AI berikutnya**, kalau tidak halaman sensitif tetap dilewati.
+- Teks halaman kini dihapus dari server (`batch-texts.json`) setelah hasil batch diambil.
+- Teks halaman sensitif (termasuk nama di dalamnya) dikirim ke Anthropic agar bisa dianonimkan. Ini keputusan PM; pastikan pemilik konten tahu.
+- Judul halaman tampil apa adanya dari situs asal. Bila judul memuat nama, nama itu tampil; belum ada pemeriksa untuk judul.
+- Sensitif tetap tidak ikut Gabungkan knowledge.
+
 ## Fitur yang tampilannya siap, datanya belum
 
 Alasannya tampil di layar dari `src/lib/pending.ts`. **Setelah data datang dan fiturnya jalan**, hapus entrinya dari `PENDING`, lalu hapus `<PendingNote id="…">` dan `PendingTag` yang terkait. `npm run typecheck` menunjukkan `PendingNote` yang tertinggal, tetapi tidak `PendingTag`.
@@ -45,7 +57,7 @@ Alasannya tampil di layar dari `src/lib/pending.ts`. **Setelah data datang dan f
 | Logo (`logo`) | File resmi dan izin | Simpan di `public/jaringan/`, isi `logo` di `NETWORKS` (`src/lib/data.ts`). **Komponen belum membaca kolom ini**, jadi tampilannya masih harus dibuat, ukurannya sama untuk semua |
 | Kunjungan website (`traffic`) | Akses baca Google Analytics tiap jaringan | Pengambil data belum dibuat. Meterannya ada di `src/components/analysis.tsx` |
 | Kabar ILL (`ill`) | Izin dari NEAR / ILL | Tambah sumber di `src/lib/partner-activities.ts`. Captcha tidak boleh diakali |
-| Kabar WLHL (`wlhl`) | Daftar kegiatan yang boleh tampil | Judul dan tautan saja (aturan 5) |
+| Kabar WLHL (`wlhl`) | Daftar kegiatan yang boleh tampil | Klasifikasi, ringkasan anonim, dan tautan (aturan 5 baru) |
 | Isi PDF (`pdf`) | Dikerjakan setelah demo | Pembaca PDF belum dibuat |
 
 Wilayah kerja di peta, penerima manfaat, dan "Praktik baru" masih data contoh. Ketiganya berganti sendiri setelah ekstraksi AI memberi hasil yang lolos pemeriksaan.

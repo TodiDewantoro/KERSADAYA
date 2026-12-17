@@ -16,9 +16,9 @@ Use this skill for ANY work in the KERSADAYA codebase: UI, scrapers, AI pipeline
 
 1. **Collective, never ranked.** No leaderboards, no network-vs-network comparison, no red/green winner/loser styling. A network may only be compared to its own past. Exception approved by the PM (15 Dec 2026): each network may show a level (tinggi/sedang/rendah) from fixed, published criteria that are the same for all. Neutral colour, rotating order, evidence one click away. A network without a readable source shows "belum ada sumber", never "rendah".
 2. **Beneficiaries are "reported", never summed blindly.** Show figures per source with "dilaporkan oleh N sumber". Never show one grand total across networks. Only aggregate values with identical `unit` and `period`, and only after de-duplication.
-3. **Every number and item traces to a source.** Store and show `source_url` + `source_quote`. A UI number without a source drawer is a bug.
-4. **Location stops at kabupaten.** Use Kemendagri kode wilayah (kabupaten level) as the only geo key. Never store or show village/address/coordinates of beneficiaries.
-5. **Sensitive groups are not mapped.** Content about survivors of violence (e.g. WLHL stories), GBV cases, or identifiable individuals: show title + link only, no extraction, no map points. Never store personal names.
+3. **Every number and item traces to a source.** Store and show `source_url` + `source_quote`. A UI number without a source drawer is a bug. Sensitive pages are the exception: their source is the link to the original page, with no quote (rule 5).
+4. **Location stops at kabupaten.** Use Kemendagri kode wilayah (kabupaten level) as the only geo key. Never store or show village/address/coordinates of beneficiaries. The one allowed exception: a count of villages, never their names (rule 5).
+5. **Sensitive content is read, but only as a class.** Content about survivors of violence (e.g. WLHL stories), GBV cases, or identifiable individuals is read in every network (PM decision, 17 Dec 2026). Keep and show only: title, link, an anonymous AI overview, the class of the case (`CASE_KINDS` in `src/lib/classify.ts`), the kabupaten, and the number of villages when the page states one. Never store or show: names (victim, perpetrator, witness, officer), case details or chronology, photos, quotes, village names, ages, addresses. The word "penyintas" may be used. Cases may appear on the map as a count per kabupaten with the class and a link to the original page. The overview is checked by `safeOverview` and dropped if it may carry a name; then the card shows title and link only. Page texts are not kept after a batch is collected. Sensitive modules stay out of "Gabungkan knowledge".
 6. **Sample data is always labelled.** Any dummy data sets `is_sample: true` and the UI shows the "Ilustrasi" badge.
 7. **Freshness is honest.** Data refreshes on a schedule (daily). Show "Diperbarui <tanggal, jam WIB>". Animate transitions only; never fake live movement. Respect `prefers-reduced-motion`.
 8. **Attribution.** BMKG data must display BMKG as source (required by BMKG). GDACS must be acknowledged. Partner content always links to the original page; show summaries, not full copies.
@@ -56,7 +56,7 @@ Input: 2+ selected modules + target context (wilayah, kelompok sasaran). Output 
 
 ## Data sources
 
-Partner websites (scrape only new/changed content; prefer API, RSS, sitemap, or WordPress `wp-json` before HTML scraping):
+Partner websites (also read the sub-sites each network links to; scrape only new/changed content; prefer API, RSS, sitemap, or WordPress `wp-json` before HTML scraping):
 
 | Site | Owner | Content | Notes |
 | --- | --- | --- | --- |
@@ -64,9 +64,9 @@ Partner websites (scrape only new/changed content; prefer API, RSS, sitemap, or 
 | lokadana.lokadaya.id | LOKADAYA | Participatory grants | |
 | galangdaya.id | LOKADAYA | Crowdfunding | Server-rendered listing at /galang_daya |
 | sadaya.network | to confirm | Facilitator marketplace | |
-| simpulpfb.id | KSO | Info, knowledge, fundraising | |
+| simpulpfb.id | KSO | Info, knowledge, fundraising | Elementor: article text sits outside `<article>`. Regional sites linked from it: ksosumbagut, ksosumbagsel, ksotanahpapua, ksojawa, ksoborneo, ksobalinusra `.simpulpfb.id` (WordPress, same template; posts overlap, de-duplicated by title and date) |
 | jmk-indonesia.org | JMK | Info & knowledge | JS-rendered |
-| lbhapik.or.id/wlh/ | WLHL (site owned by LBH APIK) | Women's leadership change stories | Sensitive: title + link only |
+| lbhapik.or.id/wlh/ | WLHL (site owned by LBH APIK) | Women's leadership change stories | Sensitive: class, anonymous overview and link only (rule 5). `/wlh/` holds a profile only so far |
 | near.ngo/.../indonesia-localisation-lab/ | ILL (site owned by NEAR) | Localisation knowledge | Subpage of NEAR site |
 | sherpa.penabuluoxfam.or.id | Penabulu-Oxfam | Subnational DRM, RPB for 38 provinces | Many articles still placeholder text; verify before use |
 | oxindash.penabulu.id | Penabulu-Oxfam | Publications (prototype) | Not reachable yet; skip |
