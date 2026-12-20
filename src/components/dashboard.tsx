@@ -524,6 +524,10 @@ function NationalPanel({ data, lang }: { data: Dashboard; lang: Lang }) {
             ))}
           </ul>
         ) : <p className="text-text-muted">{say("Belum ada penetapan yang dicatat di KERSADAYA.", "No declaration recorded in KERSADAYA yet.")}</p>}
+        <p className="text-xs text-text-muted">
+          {say("Syarat status nasional diubah Mahkamah Konstitusi pada 28 Agustus 2026 (tiga dari lima indikator, korban jiwa utama). BNPB sedang menyesuaikan pedomannya. ", "The Constitutional Court changed the rules for national status on 28 August 2026 (three of five indicators, with casualties first). BNPB is adjusting its guidelines. ")}
+          <a href="https://infopublik.id/kategori/bencana/986496/bnpb-hormati-putusan-mk-soal-penetapan-status-bencana" target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">{say("Sumber: Infopublik", "Source: Infopublik")}</a>
+        </p>
       </section>
       <section aria-label={say("Celah per provinsi", "Gaps by province")} className="flex flex-col gap-3">
         <div>
