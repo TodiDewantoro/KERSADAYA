@@ -60,3 +60,5 @@ window.addEventListener("message", (e) => {
 ```
 
 Tautan login di dalam iframe dibuka di tab baru (cookie pihak ketiga diblokir browser).
+
+- Peta (20 Des): di layar sempit peta selebar 640 px dan bisa digeser ke samping (ada petunjuk). Kalau tahap yang dipilih kosong tetapi ada aksi respons yang terbaca dan sudah lewat batas waktu tahapnya, keterangan di atas peta menyebut jumlahnya (`response_expired` di `dashboard.ts`).

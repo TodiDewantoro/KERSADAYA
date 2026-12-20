@@ -54,6 +54,7 @@ export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activ
   network_stats?: NetworkStats[]; // per network, each against its own past (rule 1)
   history_days?: number; // days of stored history
   network_sources?: string[]; // networks with at least one readable partner site
+  response_expired?: Record<string, number>; // located response posts too old for their phase window, per phase
   work_area_live?: boolean; // map work areas come from partner pages (AI), not the sample
   signals: Signal[];
   source_status: { name: string; ok: boolean; down_days: number }[];

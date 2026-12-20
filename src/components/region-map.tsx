@@ -23,6 +23,8 @@ const T = {
     allPhases: "Semua tahap",
     defs: "Wilayah kerja: kabupaten yang ada kegiatan jaringan atau aksi respons, rehabilitasi, dan rekonstruksi. Respons jaringan: aksi yang masuk kategori respons dari semua jaringan, menurut tahapnya. Kabupaten dan tahap dibaca AI dari halaman jaringan; tiap titik ditautkan ke halaman aslinya.",
     responded: "Ada respons jaringan",
+    swipe: "Geser peta ke samping untuk melihat seluruh wilayah.",
+    expiredNote: "{n} aksi respons sudah terbaca dari situs jaringan, tetapi lewat batas waktu tahap ini, jadi tidak ditampilkan.",
     noResponse: "Visualisasi aksi kemanusiaan berdasar pada respons terhadap lokasi yang ada di situs jaringan dan peta BMKG. Untuk tahap ini belum ada respons yang tercantum di situs jaringan.",
     reached: "Penerima manfaat dilaporkan",
     cases: "Laporan kasus (klasifikasi saja)",
@@ -63,6 +65,8 @@ const T = {
     allPhases: "All phases",
     defs: "Work areas: districts with network activity or response, rehabilitation and reconstruction action. Network response: actions in the response categories from all networks, by phase. District and phase are read by AI from network pages; every marker links to the original page.",
     responded: "Network response recorded",
+    swipe: "Swipe the map sideways to see the whole country.",
+    expiredNote: "{n} response actions were read from network websites, but fall outside the time window for this phase, so they are not shown.",
     noResponse: "Humanitarian action is mapped from locations on the networks' websites and BMKG's maps. No response for this phase is listed on those websites yet.",
     reached: "People reached, as reported",
     cases: "Case reports (class only)",
@@ -105,12 +109,14 @@ export function RegionMap({
   now,
   lang = "id",
   unlocated = [],
+  expired = {},
   reached = [],
 }: {
   regions: Region[];
   now: string;
   lang?: Lang;
   unlocated?: Dot[];
+  expired?: Record<string, number>;
   reached?: { kode: string; value: number; unit: string; group: string; network: string; url: string }[];
 }) {
   const t = T[lang];
@@ -313,12 +319,21 @@ export function RegionMap({
       </div>
 
       <p className="text-xs text-text-muted">{t.defs}</p>
-      {showResponse && !regions.some((r) => r.responses?.some((x) => phase === "all" || x.phase === phase)) && <p className="text-xs text-text-muted">{t.noResponse}</p>}
+      {showResponse && !regions.some((r) => r.responses?.some((x) => phase === "all" || x.phase === phase)) && (
+        <p className="text-xs text-text-muted">
+          {t.noResponse}
+          {(() => {
+            const n = phase === "all" ? Object.values(expired).reduce((a, b) => a + b, 0) : (expired[phase] ?? 0);
+            return n > 0 ? ` ${t.expiredNote.replace("{n}", String(n))}` : "";
+          })()}
+        </p>
+      )}
 
       {showCases && !regions.some((r) => r.cases?.length) && <p className="text-xs text-text-muted">{t.noCases}</p>}
 
-      <div className="relative">
-      <svg onPointerMove={onMove} onPointerLeave={onLeave} onClick={onTap} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-[#9fd6f2]" role="group" aria-label={t.map}>
+      <p className="text-xs text-text-muted sm:hidden">{t.swipe}</p>
+      <div className="relative overflow-x-auto sm:overflow-visible">
+      <svg onPointerMove={onMove} onPointerLeave={onLeave} onClick={onTap} viewBox={peta.viewBox} className="h-auto w-full min-w-[640px] rounded-lg bg-[#9fd6f2] sm:min-w-0" role="group" aria-label={t.map}>
         {peta.items.map(({ kode, d }) => {
           const s = state(kode);
           const fill = showWork && s.hasNet ? "var(--teal)" : LAND;

@@ -113,10 +113,14 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     regions.set(r.kode_wilayah, r);
   }
   // Disaster responses the networks published, per district and phase.
+  const expired: Record<string, number> = {};
   for (const p of located) {
     if (!p.disaster_response) continue;
     const phase: Phase = p.disaster_response.phase ?? phaseOf(p.title) ?? "respons";
-    if (Date.parse(today) - Date.parse(p.date) > PHASES.find((x) => x.id === phase)!.days * 864e5) continue;
+    if (Date.parse(today) - Date.parse(p.date) > PHASES.find((x) => x.id === phase)!.days * 864e5) {
+      expired[phase] = (expired[phase] ?? 0) + 1;
+      continue;
+    }
     const r = regions.get(p.kode_wilayah!)!;
     (r.responses ??= []).push({ network: p.network, phase, title: p.title, url: p.url, date: p.date });
   }
@@ -239,6 +243,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     history_days: days.length,
     network_sources,
     work_area_live: workLive,
+    response_expired: expired,
     source_status,
     source_checks,
     regions: [...regions.values()],

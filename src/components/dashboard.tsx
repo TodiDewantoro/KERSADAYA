@@ -274,7 +274,7 @@ export function MapCard({ data, lang = "id" }: { data: Dashboard; lang?: Lang })
             {en ? `${s.name} could not be reached at the last update.` : `${s.name} tidak terjangkau saat pembaruan terakhir.`}
           </p>
         ))}
-        <RegionMap regions={data.regions} now={now.toISOString()} lang={lang} unlocated={feed?.unlocated}
+        <RegionMap regions={data.regions} now={now.toISOString()} lang={lang} expired={data.response_expired} unlocated={feed?.unlocated}
           reached={splitBeneficiaries(data.beneficiaries).shown.filter((b) => b.kode_wilayah && !b.duplicate_of).map((b) => ({ kode: b.kode_wilayah!, value: b.value, unit: unitName(b.unit, lang), group: groupName(b.group, lang), network: b.network, url: b.source_url }))} />
         <div className="grid gap-3 md:grid-cols-2">{!settled(data).includes("phase") && <PendingNote id="phase" lang={lang} />}<PendingNote id="bnpb" lang={lang} /></div>
         {disasters.length > 0 && (
