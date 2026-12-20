@@ -6,7 +6,7 @@ import { ACTORS, CONFIDENCE_THRESHOLD, PROVINCES, quoteHasValue, type Beneficiar
 
 export const EXTRACTION_MODEL = "claude-opus-5-5";
 // Raise when the schema gains a field: pages read under an older version are read once more.
-export const EXTRACTION_VERSION = 3;
+export const EXTRACTION_VERSION = 4;
 
 export type PageRecord = {
   url: string;
@@ -44,7 +44,7 @@ Aturan:
 - case (hanya halaman sensitif; selain itu kind "tidak ada", overview "" , villages 0, villages_quote ""): kind adalah satu jenis kasus yang paling sesuai: ${CASE_KINDS.map((k) => `"${k.id}" (${k.label})`).join(", ")}. overview: satu sampai dua kalimat, paling banyak 240 karakter, tentang apa isi halaman itu. Jangan menulis nama orang mana pun (korban, pelaku, saksi, pendamping, aparat), kronologi atau detail kasus, usia, pekerjaan, hubungan keluarga, alamat, atau nama desa. Boleh memakai kata "penyintas" dan nama organisasi. villages: jumlah desa atau kelurahan yang tertulis sebagai angka di halaman (misalnya "12 desa"), 0 bila tidak ada angka; villages_quote: kalimat persis yang memuat angka itu.
 - places: kabupaten atau kota tempat kegiatan berlangsung, ditulis seperti di halaman ("Kabupaten Sigi", "Kota Kupang"), beserta provinsinya bila disebut. Jangan sebut desa, alamat, atau koordinat. Nama tempat yang hanya disebut sambil lalu jangan dimasukkan.
 - deadlines: tanggal penutupan pendaftaran atau batas pengiriman (format YYYY-MM-DD).
-- beneficiaries: jumlah penerima manfaat yang dilaporkan halaman. value berupa bilangan bulat yang tertulis di kutipan; unit seperti "orang", "keluarga", "desa", "organisasi"; period seperti "2026-Q3" atau "2026" bila jelas, selain itu ""; group adalah kelompok sasaran; kabupaten diisi bila disebut, selain itu "".
+- beneficiaries: jumlah penerima manfaat yang dilaporkan halaman. value berupa bilangan bulat yang tertulis di kutipan; unit adalah kata yang melekat pada angka di kutipan (mis. "orang", "keluarga", "desa", "organisasi", "paket"); jangan mengganti satuan yang tertulis dengan satuan lain yang kamu simpulkan (mis. "249 paket" tetap "paket", bukan "rumah tangga"); period seperti "2026-Q3" atau "2026" bila jelas, selain itu ""; group adalah kelompok sasaran; kabupaten diisi bila disebut, selain itu "".
 - organisations: nama organisasi atau lembaga yang terlibat dalam kegiatan. Jangan pernah menulis nama orang.
 - innovations: cara kerja baru yang bisa ditiru jaringan lain, ditulis dalam satu kalimat bahasa Indonesia yang sederhana.
 - access: untuk agenda atau pelatihan, cara mengikutinya. mode "daring", "luring", "hybrid", atau "tidak disebut"; how berisi satu kalimat singkat cara mendaftar atau bergabung (misalnya "Daftar lewat formulir di halaman, tautan Zoom dikirim lewat email"). Bila bukan agenda, mode "tidak disebut" dan how serta quote kosong.

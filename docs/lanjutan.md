@@ -56,6 +56,7 @@ Aturan 5 berubah: halaman sensitif dibaca di semua jaringan, tetapi hanya klasif
 - `CASE_KINDS` (`src/lib/classify.ts`): delapan klasifikasi, disusun dari kata yang dipakai situs LBH APIK dan profil WLHL (118 judul dihitung). Klasifikasi `perdagangan_orang` dan `perkawinan_anak` sengaja tidak ada karena tidak muncul di situs mereka. Minta WLHL mengoreksi daftarnya.
 - `checkExtraction` cabang sensitif dan `safeOverview` (`src/lib/extraction.ts`): ringkasan ditolak bila memuat kata berhuruf besar yang bukan tempat atau organisasi, usia, nomor, atau tautan. Pemeriksa ini tidak menangkap semua nama, jadi **periksa hasil nyata setelah run pertama**.
 - Peta: lapisan "Laporan kasus" (ketupat ungu), jumlah laporan per kabupaten dengan klasifikasi dan tautan.
+- 20 Des: `EXTRACTION_VERSION` naik ke 4. Prompt kini mewajibkan satuan penerima manfaat sama dengan kata di kutipan ("249 paket" tetap "paket", bukan "rumah tangga"). Semua halaman dibaca ulang sekali pada run AI berikutnya (21 Des), jadi harus ter-deploy dulu.
 - `EXTRACTION_VERSION` naik ke 3: semua halaman dibaca ulang sekali. **Harus ter-deploy sebelum run AI berikutnya**, kalau tidak halaman sensitif tetap dilewati.
 - Teks halaman kini dihapus dari server (`batch-texts.json`) setelah hasil batch diambil.
 - Teks halaman sensitif (termasuk nama di dalamnya) dikirim ke Anthropic agar bisa dianonimkan. Ini keputusan PM; pastikan pemilik konten tahu.
