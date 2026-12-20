@@ -63,10 +63,11 @@ Partner websites (also read the sub-sites each network links to; scrape only new
 | lokadaya.id | LOKADAYA | Agenda, liputan, pustaka (kajian, referensi, materi), OMS count per province | WordPress; best real source |
 | lokadana.lokadaya.id | LOKADAYA | Participatory grants | |
 | galangdaya.id | LOKADAYA | Crowdfunding | Server-rendered listing at /galang_daya |
+| data.lokadaya.id | LOKADAYA | Directory of ~370 civil society organisations (OMS), per province and issue | WordPress `wp-json` (`data_cso`, taxonomies `provinsi`, `isu_strategis`). Read totals only, never an organisation page: pages carry a contact person's name and email. Shown as a coverage figure with a source drawer, never as a member list or a level (organisations register themselves and may list several provinces; do not add the provinces up) |
 | sadaya.network | to confirm | Facilitator marketplace | |
 | simpulpfb.id | KSO | Info, knowledge, fundraising | Elementor: article text sits outside `<article>`. Regional sites linked from it: ksosumbagut, ksosumbagsel, ksotanahpapua, ksojawa, ksoborneo, ksobalinusra `.simpulpfb.id` (WordPress, same template; posts overlap, de-duplicated by title and date) |
 | jmk-indonesia.org | JMK | Info & knowledge | JS-rendered |
-| lbhapik.or.id/wlh/ | WLHL (site owned by LBH APIK) | Women's leadership change stories | Sensitive: class, anonymous overview and link only (rule 5). `/wlh/` holds a profile only so far |
+| wlhl.lbhapik.or.id | WLHL (site owned by LBH APIK) | Women's leadership stories ("Cerita Perempuan"), activities, guides | WordPress `wp-json`, slow (1.5–57 s). Stories are sensitive from the start: title rewritten by AI without the person's name and checked (neutral title if the check fails; PM decision 20 Dec), no excerpt, no photo; class, anonymous overview and link only (rule 5). Stories older than 120 days are still read by AI (PM decision 20 Dec). `lbhapik.or.id/wlh/` is an old 2023 profile page. LBH APIK's regional offices (Medan, Bali, Semarang, NTT) are not part of WLHL and are not read |
 | near.ngo/.../indonesia-localisation-lab/ | ILL (site owned by NEAR) | Localisation knowledge | Subpage of NEAR site |
 | sherpa.penabuluoxfam.or.id | Penabulu-Oxfam | Subnational DRM, RPB for 38 provinces | Many articles still placeholder text; verify before use |
 | oxindash.penabulu.id | Penabulu-Oxfam | Publications (prototype) | Not reachable yet; skip |

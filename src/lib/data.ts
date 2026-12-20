@@ -65,6 +65,7 @@ export type Dashboard = Omit<typeof sample, "regions" | "beneficiaries" | "activ
   regions: Region[];
   activity_items: ActivityItem[];
   activities_fetched_at?: string | null; // last successful fetch of partner posts
+  oms_directory?: import("@/lib/oms-directory-parse").OmsDirectory | null; // LOKADAYA's directory totals; null when its site could not be read
   ai_status?: { last_read: string | null; pages_read: number; waiting: number; next_day: string | null; every_day: boolean }; // what the AI has read, for the footer note (rule 7)
   hazard_feed?: HazardMeta;
 };

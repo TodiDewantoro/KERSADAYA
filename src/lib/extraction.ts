@@ -16,6 +16,7 @@ export type PageRecord = {
   hash: string; // of the page text, to process only new or changed pages
   status: "pending" | "done" | "sensitive" | "refused" | "failed"; // refused: not resent until the page changes
   extracted_at?: string;
+  force_sensitive?: boolean; // the source marks it (WLHL stories): read as sensitive whatever the model says
   kode_wilayah?: string | null;
   place_uncertain?: boolean; // places named, but not exactly one kabupaten resolved
   deadline?: { date: string; quote: string } | null;
@@ -92,6 +93,10 @@ export const userMessage = (p: Pick<PageRecord, "url" | "title" | "date">, text:
 const flat = (s: string) => s.toLowerCase().replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Story titles carry people's names. AI rewrites each title with the name replaced by a plain description; safeTitle checks it.
+export const TITLE_SYSTEM = `Anda menulis ulang judul cerita yang memuat nama orang, untuk dasbor KERSADAYA. Aturan keras: hapus setiap nama orang (nama lengkap, nama depan, nama panggilan, juga gelar yang menempel pada nama) dan ganti dengan sebutan umum yang dipakai judul itu, misalnya "seorang perempuan", "seorang kader", "seorang kepala desa", "seorang penyintas". Pertahankan sisa judul, nama tempat, dan nama organisasi. Jangan menambah fakta. Susun hasilnya sebagai satu judul yang mengalir wajar: jangan sisakan koma atau titik koma yang tadinya mengapit nama. Tulis huruf kapital hanya pada kata pertama, nama tempat, dan nama organisasi; selebihnya huruf kecil. Jawab dengan JSON.`;
+export const TITLE_SCHEMA = { type: "object", properties: { titles: { type: "array", items: obj({ id: str, title: str }) } }, required: ["titles"], additionalProperties: false };
+
 export type PlaceLookup = (name: string, province?: string) => string | null;
 
 // The overview of a sensitive page must carry no name (rule 5). The prompt says so; this checks it, and fails closed:
@@ -128,6 +133,11 @@ export function safeOverview(overview: string, pageText: string, allowed: string
   }
   return s;
 }
+
+// A rewritten title is kept only when it differs from the original and the same fail-closed check as for overviews passes
+// (the story page itself says which words are names). Otherwise the caller keeps the neutral title.
+export const safeTitle = (title: string, original: string, pageText: string, allowed: string[]) =>
+  title.trim().toLowerCase() === original.trim().toLowerCase() || title.trim().length < 8 || title.trim().length > 160 ? null : safeOverview(title, pageText, allowed);
 
 // Keep only what the page itself supports (rule 3), at kabupaten level (rule 4).
 // A sensitive page keeps a class, an anonymous overview and a village count (rule 5): no quote, no name, no detail.

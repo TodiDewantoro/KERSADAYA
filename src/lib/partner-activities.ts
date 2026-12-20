@@ -19,9 +19,11 @@ export type PartnerActivity = {
   image?: string;
   photo_source?: string;
   members?: string[]; // member organisations named in the article (exact names, no AI)
+  raw_title?: string; // only on the daily run, to rewrite it without names; never stored, never sent to the page
+  sensitive?: boolean; // survivor stories (rule 5): neutral title, no excerpt, no photo until AI has read the page
 };
 
-type Source = { network: string; site: string; query: string; type: (categories: number[]) => string };
+type Source = { network: string; site: string; query: string; type: (categories: number[], link: string) => string; sensitive?: (link: string) => boolean; photos?: false; timeout?: number };
 
 const SOURCES: Source[] = [
   { network: "LOKADAYA", site: "https://lokadaya.id", query: "categories=884", type: () => "Liputan" }, // liputan-kegiatan
@@ -29,6 +31,13 @@ const SOURCES: Source[] = [
   { network: "KSO", site: "https://simpulpfb.id", query: "", type: () => "Liputan" },
   // KSO's regional sites, linked from simpulpfb.id (found 17 Dec 2026). Their posts overlap: the same four appear on
   // every site, so posts are de-duplicated by title and date, keeping the first site listed here.
+  // WLHL's own site (found 20 Dec 2026; lbhapik.or.id/wlh/ is only an old profile page). Its "Cerita Perempuan" are survivor
+  // and leader stories: sensitive from the start (rule 5). Titles carry people's names, so they are replaced by a neutral one.
+  {
+    network: "WLHL", site: "https://wlhl.lbhapik.or.id", query: "", photos: false, timeout: 60000, // this server answers in 1.5 s to 57 s (measured 20 Dec); the daily refresh warms the cache, visitors never wait for it
+    type: (_c, link) => (/\/cerita-perempuan\//.test(link) ? "Cerita" : /\/kegiatan\//.test(link) ? "Kegiatan" : /\/publikasi\//.test(link) ? "Kajian" : "Artikel"),
+    sensitive: (link) => /\/cerita-perempuan\//.test(link),
+  },
   ...["ksosumbagsel", "ksosumbagut", "ksotanahpapua", "ksojawa", "ksoborneo", "ksobalinusra"].map(
     (h): Source => ({ network: "KSO", site: `https://${h}.simpulpfb.id`, query: "", type: () => "Liputan" }),
   ),
@@ -50,23 +59,29 @@ type Post = {
 const sameTitle = (p: PartnerActivity) => `${p.title.toLowerCase().replace(/\s+/g, " ")}|${p.date}`;
 export const dedupe = (list: PartnerActivity[]) => [...new Map(list.map((p) => [sameTitle(p), p] as const).reverse()).values()].reverse();
 
-async function fetchSource(s: Source, n = PER_SITE): Promise<PartnerActivity[]> {
-  const url = `${s.site}/wp-json/wp/v2/posts?per_page=${n}&_embed=wp:featuredmedia${s.query ? "&" + s.query : ""}`;
-  const res = await fetch(url, { headers: { "User-Agent": "KERSADAYA-prototype/0.1" }, signal: AbortSignal.timeout(10000), cache: "no-store" });
+async function fetchSource(s: Source, n = PER_SITE, keepRaw = false): Promise<PartnerActivity[]> {
+  const url = `${s.site}/wp-json/wp/v2/posts?per_page=${n}${s.photos === false ? "&_fields=id,date,link,title,excerpt,categories" : "&_embed=wp:featuredmedia"}${s.query ? "&" + s.query : ""}`;
+  const res = await fetch(url, { headers: { "User-Agent": "KERSADAYA-prototype/0.1" }, signal: AbortSignal.timeout(s.timeout ?? 10000), cache: "no-store" });
   if (!res.ok) throw new Error(`${s.site}: HTTP ${res.status}`);
   const posts = (await res.json()) as Post[];
   const host = new URL(s.site).hostname;
+  const turn: Record<string, number> = {};
   return posts.map((p) => {
-    const image = p._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+    const hidden = !!s.sensitive?.(p.link);
+    const image = hidden ? undefined : p._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+    const date = p.date.slice(0, 10);
+    // Stories of one day get a number, so they stay apart when de-duplicated by title and date.
+    const title = hidden ? `Cerita perempuan pemimpin ${s.network}${(turn[date] = (turn[date] ?? 0) + 1) > 1 ? ` (${turn[date]})` : ""}` : text(p.title.rendered);
     return {
       id: `${host}-${p.id}`,
       network: s.network,
-      type: s.type(p.categories),
-      title: text(p.title.rendered),
-      date: p.date.slice(0, 10),
+      type: s.type(p.categories, p.link),
+      title,
+      date,
       kode_wilayah: null,
-      summary: clip(text(p.excerpt.rendered).replace(/\s*(\[…\]|…)?\s*(Baca selengkapnya|Read more).*$/i, "")),
+      summary: hidden ? "" : clip(text(p.excerpt.rendered).replace(/\s*(\[…\]|…)?\s*(Baca selengkapnya|Read more).*$/i, "")),
       url: p.link,
+      ...(hidden ? { sensitive: true, ...(keepRaw ? { raw_title: text(p.title.rendered) } : {}) } : {}),
       ...(image ? { image, photo_source: host } : {}),
     };
   });
@@ -144,6 +159,12 @@ export async function getPartnerActivities(): Promise<PartnerResult> {
   const recent = [...byNet.values()].flat().sort((a, b) => b.date.localeCompare(a.date));
   for (const [net, list] of byNet) byNet.set(net, list.sort((a, b) => b.date.localeCompare(a.date)).slice(0, PER_NETWORK));
   return { byNet, recent, members, publications, fetched_at, sources };
+}
+
+// Titles of the sources' sensitive stories as written, for the daily run only: AI rewrites each without the person's name.
+export async function sensitiveTitles(): Promise<{ url: string; raw_title: string }[]> {
+  const results = await Promise.allSettled(SOURCES.filter((s) => s.sensitive).map((s) => fetchSource(s, 50, true)));
+  return results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).flatMap((a) => (a.raw_title ? [{ url: a.url, raw_title: a.raw_title }] : []));
 }
 
 // For AI extraction (daily cron): the newest 10 posts per site, so the index has enough to count.

@@ -6,7 +6,7 @@ import { LockIcon, MapPinIcon, TriangleAlertIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ActivityCard } from "@/components/activity-carousel";
-import { MemberAnalysis, WorkAnalysis } from "@/components/analysis";
+import { MemberAnalysis, OmsStat, WorkAnalysis } from "@/components/analysis";
 import { Finder } from "@/components/finder";
 import { HeroBanner, type Scene, type Slide } from "@/components/hero-banner";
 import { LearningLibrary } from "@/components/learning-library";
@@ -25,6 +25,7 @@ import {
   type Dashboard,
 } from "@/lib/data";
 import { kabName } from "@/lib/hazards";
+import { provincesWithout } from "@/lib/oms-directory-parse";
 import type { PendingId } from "@/lib/pending";
 import { groupName, hazardName, quakePlace, tr, unitName, type Lang } from "@/lib/lang";
 
@@ -465,7 +466,7 @@ export function MainView({ data, lang, embed = false }: { data: Dashboard; lang:
       <Band tone="navy" id="peta"><MapCard data={data} lang={lang} /></Band>
       <Band tone="white"><Beneficiaries data={data} lang={lang} /></Band>
       {data.insights && <Band tone="mist"><WorkAnalysis insights={data.insights} today={todayOf(data)} lang={lang} /></Band>}
-      {data.insights && <Band tone="white"><MemberAnalysis insights={data.insights} lang={lang} /></Band>}
+      {data.insights && <Band tone="white"><MemberAnalysis insights={data.insights} oms={data.oms_directory} lang={lang} /></Band>}
       <Band tone="ice"><Learning lang={lang} items={data.learning} past={data.past_events} embed={embed} /></Band>
       <Band tone="white"><InnovationSynergy data={data} lang={lang} extra={{ regional: <RegionalPanel data={data} lang={lang} />, nasional: <NationalPanel data={data} lang={lang} /> }} /></Band>
       <Band tone="mist" id="sinergi"><SynergyRoom lang={lang} items={data.ticker} past={data.past_events ?? []} today={todayOf(data)} /></Band>
@@ -551,6 +552,7 @@ function NationalPanel({ data, lang }: { data: Dashboard; lang: Lang }) {
 
 export function DonorView({ data }: { data: Dashboard }) {
   const lang: Lang = "en";
+  const none = data.oms_directory ? provincesWithout(data.oms_directory, Object.values(PROVINCES)) : null;
   const now = new Date();
   const gaps = responseGaps(data, now).map(({ r }) => r);
   const provinces = new Set(data.regions.filter((r) => r.networks.length).map((r) => r.kode_wilayah.slice(0, 2)));
@@ -575,6 +577,13 @@ export function DonorView({ data }: { data: Dashboard }) {
             <span className="mb-1 block text-text-muted">Provinces with recorded network activity</span>
             <span>{[...provinces].map((p) => PROVINCES[p]).join(", ")}</span>
           </div>
+          {data.oms_directory && (
+            <div className="border border-border-subtle p-3 text-sm md:col-span-3">
+              <span className="mb-1 block text-text-muted">Civil society organisations in LOKADAYA&apos;s directory</span>
+              <OmsStat oms={data.oms_directory} lang="en" />
+              {none && <p className="mt-1 px-1 text-xs text-text-muted">Provinces with none listed: {none.join(", ") || "none"}.</p>}
+            </div>
+          )}
           <div className="border border-border-subtle p-3 text-sm">
             <span className="mb-1 block text-text-muted">Shared resources by type</span>
             <ul className="grid grid-cols-2 gap-x-3 text-xs">

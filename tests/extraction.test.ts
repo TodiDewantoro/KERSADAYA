@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkExtraction, markDuplicates, type Extraction } from "@/lib/extraction";
+import { checkExtraction, markDuplicates, safeTitle, type Extraction } from "@/lib/extraction";
 import type { Beneficiary } from "@/lib/data";
 
 const page = { url: "https://simpulpfb.id/a", network: "KSO" };
@@ -95,5 +95,25 @@ describe("rule 2: the same figure on two pages is one fact", () => {
   it("marks the later report as a duplicate of the first", () => {
     const b = (url: string): Beneficiary => ({ value: 50, unit: "desa", period: "2026", group: "Desa", kode_wilayah: null, network: "KSO", source_url: url, source_quote: "50 desa", ai_confidence: 0.9, duplicate_of: null });
     expect(markDuplicates([b("a"), b("b")]).map((x) => x.duplicate_of)).toEqual([null, "a"]);
+  });
+});
+
+describe("rule 5: a story title keeps no name", () => {
+  const page = "Masnuah tinggal di Demak. Masnuah memimpin kelompok perempuan desa. Warga memuji Masnuah. Desa itu sering tergenang rob.";
+  const original = "Masnuah, Perempuan Penyelamat Desa yang Tenggelam";
+  const places = ["Demak"];
+  it("accepts the title when the name is replaced by a plain description", () => {
+    expect(safeTitle("Seorang perempuan penyelamat desa yang tenggelam di Demak", original, page, places)).toBe("Seorang perempuan penyelamat desa yang tenggelam di Demak");
+  });
+  it("rejects a title that is unchanged or still carries the name, even as the first word", () => {
+    expect(safeTitle(original, original, page, places)).toBeNull();
+    expect(safeTitle("Masnuah, perempuan penyelamat desa yang tenggelam", original, page, places)).toBeNull();
+    expect(safeTitle("Perjuangan Masnuah menyelamatkan desa", original, page, places)).toBeNull();
+  });
+  it("rejects empty, tiny or long output, and places the dataset does not know", () => {
+    expect(safeTitle("", original, page, places)).toBeNull();
+    expect(safeTitle("Cerita", original, page, places)).toBeNull();
+    expect(safeTitle("x".repeat(170), original, page, places)).toBeNull();
+    expect(safeTitle("Seorang perempuan di Kanjilo menggerakkan desa", original, page, places)).toBeNull();
   });
 });

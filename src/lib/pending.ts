@@ -26,10 +26,10 @@ export const PENDING = {
   },
   wlhl: {
     feature: "Kabar WLHL",
-    why: "Halaman WLHL baru berisi profil, belum ada berita atau agenda.",
-    need: "Halaman atau daftar kegiatan yang boleh ditampilkan",
-    from: "WLHL",
-    meanwhile: "Judul dan tautan. Klasifikasi dan ringkasan anonim menyusul setelah halamannya terbaca.",
+    why: "Cerita Perempuan di situs WLHL adalah konten sensitif. Judulnya ditulis ulang AI tanpa nama orang; bila gagal diperiksa, tampil judul netral.",
+    need: "Pembacaan AI atas Cerita Perempuan",
+    from: "Tim KERSADAYA",
+    meanwhile: "Judul tanpa nama dan tautan. Klasifikasi, kabupaten, dan ringkasan anonim menyusul setelah halamannya dibaca AI.",
   },
   logo: {
     feature: "Logo jaringan",
@@ -64,16 +64,16 @@ export type PendingId = keyof typeof PENDING;
 
 // Who each item waits for, as grouped in "Catatan kritis".
 export const WAITING_FOR: { id: string; label: string; en: string; items: PendingId[] }[] = [
-  { id: "jaringan", label: "Menunggu dari jaringan", en: "Waiting for the networks", items: ["traffic", "members", "wlhl", "ill", "logo"] },
+  { id: "jaringan", label: "Menunggu dari jaringan", en: "Waiting for the networks", items: ["traffic", "members", "ill", "logo"] },
   { id: "bnpb", label: "Menunggu dari BNPB", en: "Waiting for BNPB", items: ["bnpb"] },
-  { id: "kami", label: "Dikerjakan tim KERSADAYA", en: "In progress at KERSADAYA", items: ["phase", "pdf"] },
+  { id: "kami", label: "Dikerjakan tim KERSADAYA", en: "In progress at KERSADAYA", items: ["phase", "pdf", "wlhl"] },
 ];
 
 export const PENDING_EN: Record<PendingId, Pending> = {
   traffic: { feature: "Website visits", why: "Only the owner of a website can see its visitor numbers.", need: "Read access to Google Analytics", from: "Each network", meanwhile: "Only how recent the content is can be shown." },
   members: { feature: "Member contributions, other than JMK", why: "We have not received the official member lists, except JMK's, which is on its website.", need: "List of member organisations", from: "LOKADAYA, WLHL, ILL, KSO", meanwhile: "JMK uses real data. The other networks are waiting." },
   ill: { feature: "ILL news", why: "The ILL website (near.ngo) refuses automated reading with a captcha.", need: "Permission for the KERSADAYA server", from: "NEAR / ILL", meanwhile: "The ILL card is illustrative." },
-  wlhl: { feature: "WLHL news", why: "The WLHL page holds a profile only, with no news or agenda yet.", need: "A page or list of activities that may be shown", from: "WLHL", meanwhile: "Title and link. Class and anonymous overview follow once the page is read." },
+  wlhl: { feature: "WLHL news", why: "Stories on the WLHL site are sensitive content. AI rewrites each title without the person's name; if the rewrite fails the check, a neutral title shows.", need: "AI reading of the stories", from: "KERSADAYA team", meanwhile: "Title without a name, and link. Class, district and anonymous overview follow once AI has read the page." },
   logo: { feature: "Network logos", why: "Logos found on websites may not be the official ones, and we have no permission to use them.", need: "Official logo files and permission to use them", from: "Each network", meanwhile: "Every network is shown by name, at the same size." },
   phase: { feature: "Response, recovery and reconstruction on the map", why: "Locations appear once AI has read the networks' pages, and only when a page names one district.", need: "One AI analysis of the networks' pages", from: "KERSADAYA team", meanwhile: "No response action is on the map yet." },
   bnpb: { feature: "National disaster status", why: "National disasters are declared by BNPB, and we have no access to its data yet.", need: "Access to BNPB data", from: "BNPB, through the programme team", meanwhile: "Declarations are entered by hand, if any." },

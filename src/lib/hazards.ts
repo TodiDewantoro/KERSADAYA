@@ -73,6 +73,7 @@ export function kodeByPlace(name: string, province?: string): string | null {
   return hits.length === 1 ? hits[0].kode : null;
 }
 
+export const kabNames = () => KAB.map((k) => k.nama);
 export const kabName = (kode: string) => KAB.find((k) => k.kode === kode)?.nama ?? kode;
 
 /* ---------- Sources ---------- */

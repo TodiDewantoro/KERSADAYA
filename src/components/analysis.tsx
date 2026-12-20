@@ -8,6 +8,7 @@ import { gradeName, tr, type Lang } from "@/lib/lang";
 import { NETWORKS, shortDate } from "@/lib/data";
 import { kabName } from "@/lib/hazards";
 import type { Link, NetworkInsight } from "@/lib/insights";
+import type { OmsDirectory } from "@/lib/oms-directory-parse";
 
 const sources = (items: Link[]) => items.map((l) => ({ label: l.title, url: l.url }));
 
@@ -177,7 +178,21 @@ function Members({ s, lang }: { s: NetworkInsight; lang: Lang }) {
   );
 }
 
-export function MemberAnalysis({ insights, lang = "id" }: { insights: NetworkInsight[]; lang?: Lang }) {
+// LOKADAYA's own directory of civil society organisations: a coverage figure per province, not a member list and not a level.
+export function OmsStat({ oms, lang }: { oms: OmsDirectory; lang: Lang }) {
+  const say = tr(lang);
+  return (
+    <SourceDrawer lang={lang} title={say("OMS di direktori LOKADAYA, per provinsi", "CSOs in LOKADAYA's directory, by province")}
+      sources={oms.provinces.map((p) => ({ label: `${p.name}: ${p.count} ${say("OMS", "CSOs")}`, url: p.url }))}
+      meta={say("Organisasi mendaftar sendiri di direktori. Satu organisasi bisa mencantumkan beberapa provinsi, jadi jumlah per provinsi tidak dijumlahkan. Ini bukan daftar anggota resmi dan bukan ukuran kegiatan.", "Organisations register themselves in the directory. One organisation may list several provinces, so the figures per province are not added up. This is not an official member list and not a measure of activity.")}
+      className="p-1">
+      <span className="text-lg font-semibold text-text-ink">{oms.total}</span>{" "}
+      <span className="text-sm text-text-label">{say(`OMS terdaftar di direktori LOKADAYA, di ${oms.provinces.length} provinsi`, `CSOs registered in LOKADAYA's directory, in ${oms.provinces.length} provinces`)}</span>
+    </SourceDrawer>
+  );
+}
+
+export function MemberAnalysis({ insights, oms, lang = "id" }: { insights: NetworkInsight[]; oms?: OmsDirectory | null; lang?: Lang }) {
   const say = tr(lang);
   const ready = insights.filter((s) => s.members.names.length);
   const waiting = insights.filter((s) => !s.members.names.length);
@@ -201,7 +216,10 @@ export function MemberAnalysis({ insights, lang = "id" }: { insights: NetworkIns
             {waiting.map((s) => (
               <li key={s.network} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <NetworkName id={s.network} lang={lang} />
-                <PendingTag>{say("Menunggu daftar anggota", "Waiting for the member list")}</PendingTag>
+                <span className="flex flex-wrap items-center gap-2">
+                  {s.network === "LOKADAYA" && oms && <OmsStat oms={oms} lang={lang} />}
+                  <PendingTag>{say("Menunggu daftar anggota", "Waiting for the member list")}</PendingTag>
+                </span>
               </li>
             ))}
           </ul>

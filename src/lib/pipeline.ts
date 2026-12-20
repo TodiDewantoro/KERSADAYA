@@ -6,15 +6,15 @@ import Anthropic from "@anthropic-ai/sdk";
 
 import type { Dashboard } from "@/lib/data";
 import {
-  EXTRACTION_MODEL, EXTRACTION_VERSION, OUTPUT_SCHEMA, SYSTEM_PROMPT, checkExtraction, markDuplicates, userMessage,
+  EXTRACTION_MODEL, EXTRACTION_VERSION, OUTPUT_SCHEMA, SYSTEM_PROMPT, TITLE_SCHEMA, TITLE_SYSTEM, checkExtraction, markDuplicates, safeTitle, userMessage,
   type Extraction, type PageRecord,
 } from "@/lib/extraction";
 import { wibDate } from "@/lib/feed-parsers";
-import { getHazards, kodeByPlace, type Hazard } from "@/lib/hazards";
+import { getHazards, kabNames, kodeByPlace, type Hazard } from "@/lib/hazards";
 import anggota from "@/data/anggota.json";
 import { ACTORS, OWNER } from "@/lib/data";
 import { dayAgo, networkStats, type DayEntry, type ItemSeen } from "@/lib/network-stats";
-import { extractionCandidates } from "@/lib/partner-activities";
+import { extractionCandidates, sensitiveTitles } from "@/lib/partner-activities";
 import { readJSON, writeJSON } from "@/lib/store";
 import { text } from "@/lib/text";
 
@@ -24,7 +24,7 @@ import { text } from "@/lib/text";
 //   batch-texts.json  page texts of the batch in flight, to check quotes when results come back
 
 export type History = { days: DayEntry[]; hazards: Hazard[]; items: Record<string, ItemSeen> };
-export type ExtractionStore = { pages: Record<string, PageRecord>; batch: { id: string; urls: Record<string, string>; submitted_at: string } | null };
+export type ExtractionStore = { pages: Record<string, PageRecord>; titles?: Record<string, string>; batch: { id: string; urls: Record<string, string>; submitted_at: string } | null };
 export const HISTORY_KEY = "history.json";
 export const EXTRACTIONS_KEY = "extractions.json";
 const TEXTS_KEY = "batch-texts.json";
@@ -84,7 +84,7 @@ async function collectBatch(client: Anthropic, store: ExtractionStore) {
     }
     try {
       const x = JSON.parse(block.text) as Extraction;
-      Object.assign(page, checkExtraction(x, page, texts[url], kodeByPlace), { extracted_at: new Date().toISOString() });
+      Object.assign(page, checkExtraction(page.force_sensitive ? { ...x, sensitive: true } : x, page, texts[url], kodeByPlace), { extracted_at: new Date().toISOString() });
       collected++;
     } catch (e) {
       console.error(`extraction: ${url}:`, e);
@@ -103,9 +103,9 @@ async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dash
   const activities = await extractionCandidates();
   const calls = data.ticker.filter((t) => (t.type === "event" || t.source === "lokadana") && t.type !== "disaster" && !t.is_sample);
   const candidates = [
-    ...activities.map((a) => ({ url: a.url, network: a.network, title: a.title, date: a.date })),
+    ...activities.map((a) => ({ url: a.url, network: a.network, title: a.title, date: a.date, ...(a.sensitive ? { force_sensitive: true } : {}) })),
     ...calls.map((c) => ({ url: c.url, network: OWNER[c.source] ?? c.source, title: c.title, date: c.date ?? today })),
-  ].filter((c, i, all) => c.date >= daysAgo(today, KEEP_DAYS) && all.findIndex((o) => o.url === c.url) === i);
+  ].filter((c, i, all) => (c.date >= daysAgo(today, KEEP_DAYS) || ("force_sensitive" in c && c.force_sensitive)) && all.findIndex((o) => o.url === c.url) === i);
 
   const texts: Record<string, string> = {};
   await Promise.all(
@@ -143,6 +143,30 @@ async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dash
   return urls.length;
 }
 
+// Story titles without the person's name (rule 5). Only the rewritten title is stored, never the original. A rewrite that fails
+// the name check is stored as "" and the neutral title stays; a story whose page cannot be read is tried again next run.
+async function anonymiseTitles(client: Anthropic, store: ExtractionStore) {
+  const have = (store.titles ??= {});
+  const todo = (await sensitiveTitles()).filter((s) => !(s.url in have));
+  if (!todo.length) return;
+  const texts = await Promise.all(todo.map((s) => pageText(s.url).catch(() => "")));
+  const items = todo.map((s, i) => ({ ...s, text: texts[i] })).filter((s) => s.text.length >= 200);
+  if (!items.length) return;
+  const res = await client.messages.create({
+    model: EXTRACTION_MODEL,
+    max_tokens: 4000,
+    output_config: { effort: "low", format: { type: "json_schema", schema: TITLE_SCHEMA } },
+    system: TITLE_SYSTEM,
+    messages: [{ role: "user", content: JSON.stringify(items.map((s, i) => ({ id: `t${i}`, title: s.raw_title }))) }],
+  });
+  const block = res.content.find((b) => b.type === "text");
+  const out = new Map(((block ? JSON.parse(block.text).titles : []) as { id: string; title: string }[]).map((t) => [t.id, t.title]));
+  const places = kabNames();
+  items.forEach((s, i) => {
+    have[s.url] = safeTitle(out.get(`t${i}`) ?? "", s.raw_title, s.text, places) ?? "";
+  });
+}
+
 export async function runPipeline(data: Dashboard) {
   const now = new Date();
   const today = wibDate(now);
@@ -156,6 +180,7 @@ export async function runPipeline(data: Dashboard) {
   let ai: Record<string, unknown> = {};
   try {
     const client = new Anthropic();
+    await anonymiseTitles(client, store).catch((e) => console.error("titles:", e));
     const { collected, pending } = await collectBatch(client, store);
     // AI_DAYS (WIB dates, comma-separated): submit new pages only on those days. Collecting is always on.
     const days = process.env.AI_DAYS?.split(",").map((d) => d.trim()).filter(Boolean) ?? [];
@@ -213,5 +238,5 @@ export const getStored = async () => {
     readJSON<History>(HISTORY_KEY, { days: [], hazards: [], items: {} }),
     readJSON<ExtractionStore>(EXTRACTIONS_KEY, { pages: {}, batch: null }),
   ]);
-  return { history, pages: store.pages };
+  return { history, pages: store.pages, titles: store.titles ?? {} };
 };

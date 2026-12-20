@@ -73,7 +73,7 @@ async function sadayaFacilitation(): Promise<LearningItem[]> {
   }));
 }
 
-// WLHL (lbhapik.or.id/wlh/) is not here: the section has only profile pages, no stories feed.
+// WLHL is not here: its own site (wlhl.lbhapik.or.id) is read in partner-activities.ts.
 // SHERPA is not here: its sitemap lists 5 section pages and articles are still placeholder text.
 const at = <T>(fn: () => Promise<T[]>) => async () => ({ at: new Date().toISOString(), items: await fn() });
 const tickerFeeds = [

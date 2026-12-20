@@ -3,6 +3,7 @@ import "server-only";
 import { NETWORKS, OWNER, getDashboard, type Dashboard, type Region } from "@/lib/data";
 import { findPhoto } from "@/lib/activity-photos";
 import { STORE_TAG, cached, getHazards, kabName, readableUrl } from "@/lib/hazards";
+import { getOmsDirectory } from "@/lib/oms-directory";
 import { getPartnerActivities } from "@/lib/partner-activities";
 import { getPartnerLearning, getPartnerTicker } from "@/lib/partner-feeds";
 import { mergeWithSamples, wibDate } from "@/lib/feed-parsers";
@@ -39,27 +40,31 @@ function interleave<T>(network: T[], disasters: T[]) {
 
 // What the daily run stored (history, AI extraction). Missing or unreadable: the dashboard works without it.
 const stored = cached("store-v1", getStored, STORE_TAG);
-const EMPTY = { history: { days: [], hazards: [], items: {} }, pages: {} as Record<string, PageRecord> };
+const EMPTY = { history: { days: [], hazards: [], items: {} }, pages: {} as Record<string, PageRecord>, titles: {} as Record<string, string> };
 
 // Sample network data + live data: disasters (BMKG, GDACS), partner posts, ticker, Pojok Belajar,
 // and what the daily run extracted and stored.
 export async function getLiveDashboard(): Promise<Dashboard> {
-  const [data, feed, partnerRes, ticker, learning, store] = await Promise.all([
+  const [data, feed, partnerRes, ticker, learning, store, oms] = await Promise.all([
     getDashboard(),
     getHazards(),
     getPartnerActivities(),
     getPartnerTicker(),
     getPartnerLearning(),
     stored().catch((e) => (console.error("store:", e), EMPTY)),
+    getOmsDirectory().catch((e) => (console.error("oms directory:", e), null)),
   ]);
   const { byNet: partner, fetched_at: activities_fetched_at } = partnerRes;
   const pages = store.pages;
+  // A sensitive story's title with the name taken out by AI (checked); until then the neutral one.
+  const shownTitle = (url: string, title: string) => store.titles[url] || title;
   const today = wibDate(new Date());
-  const source_checks = {
+  const source_checks: Record<string, boolean> = {
     ...Object.fromEntries(feed.sources.map((s) => [s.name, s.ok])),
     ...partnerRes.sources,
     ...ticker.sources,
     ...learning.sources,
+    "data.lokadaya.id": !!oms,
   };
 
   // Real posts replace a network's sample cards; networks without a live source keep theirs.
@@ -69,14 +74,15 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   const tagged = <T extends { network: string; title: string; summary: string; url: string }>(a: T) => ({
     ...a,
     level: pages[a.url]?.level ?? levelOf(a),
-    themes: pages[a.url]?.themes ?? themesOf(`${a.title} ${a.summary}`),
+    // A sensitive page has no title or excerpt to read themes from (its title is neutral): none, so "perempuan" in it never counts.
+    themes: pages[a.url]?.themes ?? ("sensitive" in a && a.sensitive ? [] : themesOf(`${a.title} ${a.summary}`)),
   });
   // A page AI read as sensitive (rule 5): no photo, the anonymous overview instead of the excerpt, and the class of the case.
   const onSite = (a: (typeof partnerRes.recent)[number]) => {
     const sp = pages[a.url]?.status === "sensitive" ? pages[a.url] : null;
     return sp
-      ? tagged({ ...a, summary: sp.overview ?? "", image: undefined, photo_source: undefined, sensitive: true, case_kind: sp.case_kind, kode_wilayah: sp.kode_wilayah ?? null })
-      : tagged({ ...a, image: a.image ?? PLACEHOLDER[a.type], kode_wilayah: pages[a.url]?.kode_wilayah ?? null });
+      ? tagged({ ...a, title: shownTitle(a.url, a.title), summary: sp.overview ?? "", image: undefined, photo_source: undefined, sensitive: true, case_kind: sp.case_kind, kode_wilayah: sp.kode_wilayah ?? null })
+      : tagged({ ...a, ...("sensitive" in a && a.sensitive ? { title: shownTitle(a.url, a.title) } : {}), image: a.image ?? PLACEHOLDER[a.type], kode_wilayah: pages[a.url]?.kode_wilayah ?? null });
   };
   const live = [...partner.values()].flat().map(onSite);
   const activity_items = [
@@ -121,7 +127,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     regions.set(r.kode_wilayah, r);
     const cases = (r.cases ??= []);
     const group = cases.find((g) => g.kind === p.case_kind) ?? cases[cases.push({ kind: p.case_kind, reports: [] }) - 1];
-    group.reports.push({ network: p.network, title: p.title, url: p.url, date: p.date, villages: p.villages });
+    group.reports.push({ network: p.network, title: shownTitle(p.url, p.title), url: p.url, date: p.date, villages: p.villages });
   }
   const unlocated: NonNullable<Dashboard["hazard_feed"]>["unlocated"] = [];
 
@@ -172,7 +178,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
     .map((p) => ({ text: p.innovation!.text, ai_confidence: p.innovation!.ai_confidence, sources: [{ label: `${p.network} · ${p.title}`, url: p.url, quote: p.innovation!.quote }] }));
 
   const days = store.history.days;
-  // Networks with a readable site today; ILL and WLHL show "belum ada sumber" instead of zero.
+  // Networks with a readable site today; ILL shows "belum ada sumber" instead of zero.
   const network_sources = [...new Set([...partner.keys(), ...[...ticker.items, ...learning.items].map((i) => OWNER[i.source])])];
   const member_lists = Object.fromEntries(Object.entries(partnerRes.members).map(([n, names]) => [n, { names, source: new URL(NETWORKS[n].url).hostname }]));
   const network_stats = allNetworkStats(today, Object.values(pages), store.history, network_sources, member_lists);
@@ -211,6 +217,7 @@ export async function getLiveDashboard(): Promise<Dashboard> {
   return {
     ...data,
     ai_status,
+    oms_directory: oms,
     // Oldest live fetch, so "Diperbarui" never overstates freshness (rule 7).
     updated_at: [activities_fetched_at, feed.fetched_at].filter(Boolean).sort()[0] ?? new Date().toISOString(),
     // Badge only while some part still shows sample data (rule 6).

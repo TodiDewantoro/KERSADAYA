@@ -38,6 +38,9 @@ const T = {
     networks: "Jaringan",
     all: "Semua jaringan",
     noNetworks: "Belum ada jaringan tercatat",
+    gapNet: "Terdampak bencana, {n} belum tercatat",
+    noNetworksFor: "{n} belum tercatat di sini",
+    close: "Tutup",
     emptyRegion: "Belum ada data untuk wilayah ini. Ini bukan berarti tidak ada kegiatan.",
     noted: "Wilayah dengan catatan",
     attribution:
@@ -75,6 +78,9 @@ const T = {
     networks: "Networks",
     all: "All networks",
     noNetworks: "No network recorded",
+    gapNet: "Affected by disaster, {n} not recorded",
+    noNetworksFor: "{n} not recorded here",
+    close: "Close",
     emptyRegion: "No data for this area yet. This does not mean there is no activity.",
     noted: "Districts with records",
     attribution:
@@ -119,6 +125,9 @@ export function RegionMap({
   const regions = net ? allRegions.map((r) => ({ ...r, networks: r.networks.filter((n) => n === net), responses: r.responses?.filter((x) => x.network === net),
         cases: r.cases?.map((g) => ({ ...g, reports: g.reports.filter((x) => x.network === net) })).filter((g) => g.reports.length) })) : allRegions;
 
+  // With one network chosen, "no network" means that network: the words must say so.
+  const gapText = net ? t.gapNet.replace("{n}", net) : t.gap;
+  const noNetText = net ? t.noNetworksFor.replace("{n}", net) : t.noNetworks;
   const byKode = new Map(regions.map((r) => [r.kode_wilayah, r]));
   const state = (kode: string) => {
     const r = byKode.get(kode);
@@ -149,7 +158,7 @@ export function RegionMap({
   const label = (kode: string) => {
     const s = state(kode);
     const parts = [NAMES.get(kode) ?? kode, !s.hasData && !s.hasNet ? t.nodata : s.hasNet ? t.active : s.cases.length ? t.casesLegend : t.none];
-    if (s.gap) parts.push(t.gap);
+    if (s.gap) parts.push(gapText);
     else if (s.hz.length) parts.push(t.hazard);
     return parts.join(", ");
   };
@@ -159,18 +168,30 @@ export function RegionMap({
   );
   const selState = sel ? state(sel) : null;
 
-  // Hover overview for map dots. It stays open while the pointer is on it (hoverable),
-  // closes with Escape (dismissible), and repeats what the detail panel and list already give,
-  // so keyboard and screen reader users lose nothing (WCAG 1.4.13).
+  // Overview card for markers and disaster dots. It opens on hover and stays open while the pointer is on it
+  // (WCAG 1.4.13 hoverable), closes with Escape (dismissible), and repeats what the detail panel gives.
+  // A click or tap pins it until Escape, the close button, or a click elsewhere on the map.
   const hideTimerRef = useRef(0);
   const [tip, setTip] = useState<Tip | null>(null);
-  // One delegated handler on the <svg>: dots carry data-kode or data-dot.
-  const onOver = (e: React.PointerEvent<SVGSVGElement>) => {
-    const g = (e.target as Element).closest<SVGGElement>("[data-kode],[data-dot]");
-    if (!g) return;
+  const [pinned, setPinned] = useState(false);
+  const NEAR = 14; // px: the closest marker or dot within this reach is the one meant, so crowded dots never show a neighbour's data
+  const targetAt = (e: { clientX: number; clientY: number }, svg: SVGSVGElement) => {
+    let best: SVGGElement | null = null;
+    let reach = NEAR;
+    svg.querySelectorAll<SVGGElement>("[data-kode],[data-dot]").forEach((g) => {
+      const c = g.querySelectorAll("circle")[1]?.getBoundingClientRect();
+      const d = c ? Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2)) : Infinity;
+      if (d < reach) {
+        best = g;
+        reach = d;
+      }
+    });
+    return best as SVGGElement | null;
+  };
+  const show = (g: SVGGElement, svg: SVGSVGElement) => {
     const body: TipBody = g.dataset.kode ? { kind: "region", kode: g.dataset.kode } : { kind: "hazard", dot: dots[Number(g.dataset.dot)] };
     clearTimeout(hideTimerRef.current);
-    const box = e.currentTarget.parentElement!.getBoundingClientRect();
+    const box = svg.parentElement!.getBoundingClientRect();
     const dot = g.getBoundingClientRect();
     // Keep the 256px card inside the map horizontally.
     const x = Math.min(Math.max(dot.left + dot.width / 2 - box.left, 136), box.width - 136);
@@ -178,18 +199,32 @@ export function RegionMap({
     const below = dot.top - box.top < 160;
     setTip({ ...body, x, below, y: below ? dot.bottom - box.top : dot.top - box.top });
   };
-  const onOut = (e: React.PointerEvent<SVGSVGElement>) => {
-    const g = (e.target as Element).closest("[data-kode],[data-dot]");
-    if (g && !g.contains(e.relatedTarget as Node)) hide();
-  };
   const hide = () => {
     clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = setTimeout(() => setTip(null), 200) as unknown as number;
+    hideTimerRef.current = setTimeout(() => setTip(null), 700) as unknown as number; // time to travel to the card
   };
   const keep = () => clearTimeout(hideTimerRef.current);
+  const close = () => (clearTimeout(hideTimerRef.current), setPinned(false), setTip(null));
+  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (pinned || e.pointerType === "touch") return; // a tap pins; touch has no hover to follow
+    const g = targetAt(e, e.currentTarget);
+    if (g) show(g, e.currentTarget);
+    else if (tip) hide();
+  };
+  const onLeave = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!pinned && e.pointerType !== "touch") hide();
+  };
+  const onTap = (e: React.MouseEvent<SVGSVGElement>) => {
+    const g = targetAt(e, e.currentTarget);
+    if (!g) return close();
+    show(g, e.currentTarget);
+    setPinned(true);
+    const kode = g.dataset.kode ?? dots[Number(g.dataset.dot)]?.kode;
+    if (kode) setSel(kode);
+  };
   useEffect(() => {
     if (!tip) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setTip(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [tip]);
@@ -202,7 +237,7 @@ export function RegionMap({
         <p className="text-sm font-medium text-text-ink">{NAMES.get(kode) ?? kode}</p>
         <p className="text-text-meta">{PROVINCES[kode.slice(0, 2)]}</p>
         <p className="text-text-label">
-          {s.hasNet ? `${t.networks}: ${s.r!.networks.join(", ")}` : s.hasData ? t.noNetworks : t.nodata}
+          {s.hasNet ? `${t.networks}: ${s.r!.networks.join(", ")}` : s.hasData ? noNetText : t.nodata}
         </p>
         {s.hz.length ? (
           <p className="text-status-amber-fg">
@@ -212,8 +247,8 @@ export function RegionMap({
           <p className="text-text-meta">{t.noHazard}</p>
         )}
         {s.cases.length > 0 && <p className="text-text-label">{t.casesLegend}: {s.cases.reduce((n, g) => n + g.reports.length, 0)}</p>}
-        {s.gap && <p className="font-medium text-status-amber-fg">{t.gap}</p>}
-        <p className="text-text-meta">{t.clickMore}</p>
+        {s.gap && <p className="font-medium text-status-amber-fg">{gapText}</p>}
+        {!pinned && <p className="text-text-meta">{t.clickMore}</p>}
       </div>
     );
   };
@@ -283,7 +318,7 @@ export function RegionMap({
       {showCases && !regions.some((r) => r.cases?.length) && <p className="text-xs text-text-muted">{t.noCases}</p>}
 
       <div className="relative">
-      <svg onPointerOver={onOver} onPointerOut={onOut} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-[#9fd6f2]" role="group" aria-label={t.map}>
+      <svg onPointerMove={onMove} onPointerLeave={onLeave} onClick={onTap} viewBox={peta.viewBox} className="h-auto w-full rounded-lg bg-[#9fd6f2]" role="group" aria-label={t.map}>
         {peta.items.map(({ kode, d }) => {
           const s = state(kode);
           const fill = showWork && s.hasNet ? "var(--teal)" : LAND;
@@ -328,8 +363,7 @@ export function RegionMap({
             return (
               <g
                 key={`m-${i.kode}`}
-                className="cursor-pointer"
-                onClick={() => setSel(i.kode)}
+                pointerEvents="none"
                 data-kode={i.kode}
                 aria-hidden
               >
@@ -353,7 +387,7 @@ export function RegionMap({
           dots.map((h, i) => {
             const [cx, cy] = xy(h.lng!, h.lat!);
             return (
-              <g key={i} data-dot={i} onClick={() => h.kode && setSel(h.kode)} className={h.kode ? "cursor-pointer" : undefined} aria-hidden>
+              <g key={i} data-dot={i} pointerEvents="none" aria-hidden>
                 <circle cx={cx} cy={cy} r={4} fill="transparent" />
                 <circle cx={cx} cy={cy} r={tip?.kind === "hazard" && tip.dot === h ? 2.6 : 1.8} fill="var(--color-status-amber-dot)" stroke="#fff" strokeWidth={0.4} />
               </g>
@@ -361,14 +395,20 @@ export function RegionMap({
           })}
       </svg>
       {tip && (
+        // The padding, not a margin, bridges the dot and the card, so the pointer never crosses a dead gap.
         <div
           role="tooltip"
           onPointerEnter={keep}
-          onPointerLeave={hide}
+          onPointerLeave={() => !pinned && hide()}
           style={{ left: tip.x, top: tip.y }}
-          className={`absolute z-10 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg ${tip.below ? "mt-2" : "-mt-2 -translate-y-full"} border border-border-subtle bg-popover p-3 text-xs text-popover-foreground shadow-md`}
+          className={`absolute z-10 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 ${tip.below ? "pt-2" : "-translate-y-full pb-2"}`}
         >
-          {tip.kind === "region" ? regionTip(tip.kode) : hazardTip(tip.dot)}
+          <div className="relative rounded-lg border border-border-subtle bg-popover p-3 text-xs text-popover-foreground shadow-md">
+            {pinned && (
+              <button type="button" onClick={close} aria-label={t.close} className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-md text-base leading-none text-text-muted hover:bg-surface-hover">×</button>
+            )}
+            {tip.kind === "region" ? regionTip(tip.kode) : hazardTip(tip.dot)}
+          </div>
         </div>
       )}
       </div>
@@ -378,7 +418,7 @@ export function RegionMap({
         <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full ring-2 ring-status-blue-dot" />{t.responded}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-2.5 rotate-45" style={{ background: CASE_COLOUR }} />{t.casesLegend}</li>
         <li className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-status-amber-dot" />{t.hazard}</li>
-        <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm ring-2 ring-status-amber-dot" />{t.gap}</li>
+        <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm ring-2 ring-status-amber-dot" />{gapText}</li>
       </ul>
 
       <div className="rounded-lg border border-border-subtle bg-surface-subtle p-3 text-sm" aria-live="polite">
@@ -397,7 +437,7 @@ export function RegionMap({
                   <p className="text-text-muted">{t.nodata}</p>
                 ) : (
                   <p className="text-text-label">
-                    {t.networks}: {selState.hasNet ? selState.r.networks.join(", ") : t.noNetworks}
+                    {t.networks}: {selState.hasNet ? selState.r.networks.join(", ") : noNetText}
                   </p>
                 )}
                 {selState.responses.map((x) => (
