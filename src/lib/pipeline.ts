@@ -107,7 +107,10 @@ async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dash
     ...calls.map((c) => ({ url: c.url, network: OWNER[c.source] ?? c.source, title: c.title, date: c.date ?? today })),
   ].filter((c, i, all) => (c.date >= daysAgo(today, KEEP_DAYS) || ("force_sensitive" in c && c.force_sensitive)) && all.findIndex((o) => o.url === c.url) === i);
 
+  // Pages are marked pending only once the batch is accepted: a refused key or a network error
+  // must leave the earlier results on screen.
   const texts: Record<string, string> = {};
+  const queued: Record<string, PageRecord> = {};
   await Promise.all(
     candidates.map(async (c) => {
       try {
@@ -116,7 +119,7 @@ async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dash
         if (t.length < 200 || (old && old.hash === sha1(t) && (old.v ?? 1) >= EXTRACTION_VERSION && (old.status === "done" || old.status === "sensitive" || old.status === "refused"))) return;
         if (Object.keys(texts).length >= MAX_PAGES_PER_BATCH) return;
         texts[c.url] = t;
-        store.pages[c.url] = { ...old, ...c, hash: sha1(t), v: EXTRACTION_VERSION, status: "pending" };
+        queued[c.url] = { ...old, ...c, hash: sha1(t), v: EXTRACTION_VERSION, status: "pending" };
       } catch (e) {
         console.error("extraction: page", e);
       }
@@ -134,10 +137,11 @@ async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dash
         max_tokens: 16000,
         output_config: { effort: "medium", format: { type: "json_schema", schema: OUTPUT_SCHEMA } },
         system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: userMessage(store.pages[url], texts[url]) }],
+        messages: [{ role: "user", content: userMessage(queued[url], texts[url]) }],
       },
     })),
   });
+  Object.assign(store.pages, queued);
   await writeJSON(TEXTS_KEY, texts);
   store.batch = { id: batch.id, urls: ids, submitted_at: new Date().toISOString() };
   return urls.length;
