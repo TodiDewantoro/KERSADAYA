@@ -37,18 +37,20 @@ Halaman disusun ulang setelah rapat klien 13 Des. Rinciannya di [fitur.md](fitur
 
 Sudah di `main`, belum di server mana pun. Todi sudah menjalankan analisis AI sekali di lokal: 20 halaman terbaca, 0 dibuang, 6 punya satu kabupaten.
 
-- **Tampilan bagian bawah halaman dirapikan** (dari "Penerima manfaat" sampai footer): kartu penerima manfaat sama tinggi dengan "Lihat sumber" dan "Lihat di peta"; kriteria meteran kebaruan di atas kartu, tanpa meteran "Kunjungan website" per kartu; Pojok Belajar bergiliran antarorganisasi (`inTurns`); celah respons satu kartu per jenis bencana (`gapsByHazard`); matriks "Belum ada judul"; Catatan kritis dikelompokkan menurut siapa yang ditunggu (`WAITING_FOR` di `src/lib/pending.ts`); footer sejajar dengan isi dan "Cara data diperbarui" bisa dibuka.
+- **Tampilan bagian bawah halaman dirapikan** (dari "Penerima manfaat" sampai footer): kartu penerima manfaat sama tinggi dengan "Lihat sumber" dan "Lihat di peta"; kriteria meteran kebaruan di atas kartu, tanpa meteran "Kunjungan website" per kartu; Pojok Belajar bergiliran antarorganisasi (`inTurns`); celah respons satu kartu per jenis bencana (`gapsByHazard`); matriks "Belum ada judul"; footer sejajar dengan isi dan "Cara data diperbarui" bisa dibuka.
 - **Tanggal** ditulis lewat `shortDate` (`src/lib/data.ts`), hari menurut WIB. Jangan menulis tanggal mentah di komponen.
 - **Info jadwal di UI**: `data.ai_status` (kapan AI terakhir membaca, berapa halaman, tanggal berikutnya dari `AI_DAYS`) dibaca dari store, bukan ditulis tetap.
 - **Label AI**: kartu ("lokasi dibaca AI"), peta (definisi lapisan), dan kartu sensitif.
 - **Satu gaya untuk semua `select` dan `<details>`** ada di `src/app/globals.css` (tanpa layer, sengaja, supaya menang atas utilitas). Komponen baru tidak perlu mengatur caret sendiri.
 - **Catatan tahap respons hilang sendiri** begitu ada aksi respons di peta (`settled` di `dashboard.tsx`). Entri `phase` tetap ada di `PENDING` untuk dokumentasi.
-- **Tes baru**: `tests/display.test.ts` (urutan Pojok Belajar, `shortDate`, tiap catatan masuk satu kelompok). Saat menambah entri `PENDING`, tambahkan juga ke `WAITING_FOR`, kalau tidak tes gagal.
+- **Tes baru**: `tests/display.test.ts` (urutan Pojok Belajar, `shortDate`, direktori OMS).
 - **WLHL tersambung** (20 Des): `wlhl.lbhapik.or.id` masuk `SOURCES` (lihat sumber-data.md). Keputusan PM 20 Des: judul cerita boleh tampil **tanpa nama** (AI menulis ulang, `anonymiseTitles` di `pipeline.ts`, lalu diperiksa `safeTitle`; yang gagal tetap judul netral), dan cerita lama (2023 sampai 2024) boleh dibaca AI (`force_sensitive` melewati `KEEP_DAYS`). Akibatnya cerita lama muncul di peta sebagai laporan kasus dengan tanggalnya. Penulisan ulang judul jalan di setiap pembaruan harian (satu panggilan kecil, bukan batch) dan butuh `ANTHROPIC_API_KEY`; halaman ceritanya dibaca dari server WLHL yang lambat, jadi sebagian bisa baru berhasil pada run berikutnya.
 - **Direktori OMS LOKADAYA tersambung** (20 Des, `src/lib/oms-directory.ts`): hanya total per provinsi dan isu. Sengaja **bukan** daftar anggota: 373 organisasi mendaftar sendiri, JMK hanya 25 anggota resmi, jadi memakainya di hitungan level kontribusi akan membuat LOKADAYA tampak "Rendah" karena beda jenis, bukan beda kerja (aturan 1). Daftar anggota resmi LOKADAYA tetap menunggu di Catatan kritis. Angka isu (`issues`) sudah dibaca tetapi belum ditampilkan.
 - **Sumber baru**: situs regional KSO (`ksosumbagsel`, `ksosumbagut`, `ksotanahpapua`, `ksojawa`, `ksoborneo`, `ksobalinusra`.simpulpfb.id) masuk `SOURCES`; sebagian besar kembar templat, dihapus gandanya lewat `dedupe` (judul + tanggal). Agenda dan publikasi situs itu (`wp-json/wp/v2/agenda`, `/publikasi`) belum dibaca.
 
 Dua keputusan kecil yang belum dijawab PM: kabupaten berisi satu laporan kasus tetap menampilkan hitungannya (tidak ada ambang minimal), dan judul halaman sensitif tampil apa adanya (belum diperiksa nama).
+
+- **21 Des: bagian "Catatan kritis" dihapus** atas permintaan tim (tidak dipakai lagi). `PendingNote` di samping tiap fitur tetap ada.
 
 ## Konten sensitif (keputusan 17 Des 2026)
 
@@ -65,7 +67,7 @@ Aturan 5 berubah: halaman sensitif dibaca di semua jaringan, tetapi hanya klasif
 
 ## Fitur yang tampilannya siap, datanya belum
 
-Alasannya tampil di layar dari `src/lib/pending.ts`. **Setelah data datang dan fiturnya jalan**, hapus entrinya dari `PENDING`, `PENDING_EN`, dan `WAITING_FOR`, lalu hapus `<PendingNote id="…">` dan `PendingTag` yang terkait. `npm run typecheck` menunjukkan `PendingNote` yang tertinggal, tetapi tidak `PendingTag`.
+Alasannya tampil di layar dari `src/lib/pending.ts`. **Setelah data datang dan fiturnya jalan**, hapus entrinya dari `PENDING` dan `PENDING_EN`, lalu hapus `<PendingNote id="…">` dan `PendingTag` yang terkait. `npm run typecheck` menunjukkan `PendingNote` yang tertinggal, tetapi tidak `PendingTag`.
 
 | Fitur (`id`) | Menunggu | Yang dikerjakan setelah datang |
 | --- | --- | --- |

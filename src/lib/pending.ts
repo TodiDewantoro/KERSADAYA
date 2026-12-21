@@ -1,5 +1,5 @@
 // Features whose screen is ready but whose data is not: why, what is needed, from whom.
-// Shown next to the feature itself and together in "Catatan kritis".
+// Shown next to the feature itself.
 
 export type Pending = { feature: string; why: string; need: string; from: string; meanwhile: string };
 export const PENDING = {
@@ -61,13 +61,6 @@ export const PENDING = {
   },
 } satisfies Record<string, Pending>;
 export type PendingId = keyof typeof PENDING;
-
-// Who each item waits for, as grouped in "Catatan kritis".
-export const WAITING_FOR: { id: string; label: string; en: string; items: PendingId[] }[] = [
-  { id: "jaringan", label: "Menunggu dari jaringan", en: "Waiting for the networks", items: ["traffic", "members", "ill", "logo"] },
-  { id: "bnpb", label: "Menunggu dari BNPB", en: "Waiting for BNPB", items: ["bnpb"] },
-  { id: "kami", label: "Dikerjakan tim KERSADAYA", en: "In progress at KERSADAYA", items: ["phase", "pdf", "wlhl"] },
-];
 
 export const PENDING_EN: Record<PendingId, Pending> = {
   traffic: { feature: "Website visits", why: "Only the owner of a website can see its visitor numbers.", need: "Read access to Google Analytics", from: "Each network", meanwhile: "Only how recent the content is can be shown." },

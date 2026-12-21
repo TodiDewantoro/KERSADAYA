@@ -12,7 +12,7 @@ import { HeroBanner, type Scene, type Slide } from "@/components/hero-banner";
 import { LearningLibrary } from "@/components/learning-library";
 import { NetworkProfile } from "@/components/network-profile";
 import { NetworkShowcase } from "@/components/network-showcase";
-import { PendingList, PendingNote } from "@/components/pending";
+import { PendingNote } from "@/components/pending";
 import { RegionMap } from "@/components/region-map";
 import { SourceDrawer } from "@/components/source-drawer";
 import { InnovationSynergy, responseGaps } from "@/components/synergy";
@@ -470,7 +470,6 @@ export function MainView({ data, lang, embed = false }: { data: Dashboard; lang:
       <Band tone="ice"><Learning lang={lang} items={data.learning} past={data.past_events} embed={embed} /></Band>
       <Band tone="white"><InnovationSynergy data={data} lang={lang} extra={{ regional: <RegionalPanel data={data} lang={lang} />, nasional: <NationalPanel data={data} lang={lang} /> }} /></Band>
       <Band tone="mist" id="sinergi"><SynergyRoom lang={lang} items={data.ticker} past={data.past_events ?? []} today={todayOf(data)} /></Band>
-      <Band tone="white"><PendingList lang={lang} done={settled(data)} /></Band>
     </>
   );
 }

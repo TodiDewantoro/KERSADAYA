@@ -36,7 +36,7 @@ Latar tiap bagian berbeda, tetapi satu keluarga warna biru (`Band` di `dashboard
 9. **Pojok Belajar 1.2.3c**: tiga pilihan (kategori A–G, pengampu utama, tema) dengan jumlah, tombol Bagikan. Organisasi tampil bergiliran (`inTurns`), yang asli sebelum ilustrasi, supaya satu jaringan tidak memenuhi layar pertama. Kategori H "Ruang keputusan" tidak ditampilkan.
 10. **Potensi Inovasi dan Sinergi**: filter Tingkat, celah respons (satu kartu per jenis bencana: daftar kabupaten dan materi yang bisa dipelajari), potensi pengayaan (tema × konteks; "Belum ada judul" berarti celah), tema yang ditulis dua jaringan atau lebih, praktik baru.
 11. **Ruang Sinergi**: agenda akan datang dan yang sudah berlangsung (1 tahun). "Ambil peran" (peserta, narasumber, pengetahuan, dana) membuka halaman penyelenggara; KERSADAYA tidak menyimpan data pribadi.
-12. **Catatan kritis**: fitur yang tampilannya sudah siap tetapi menunggu data, satu baris per hal, dikelompokkan menurut siapa yang ditunggu (`WAITING_FOR`). Isinya di `src/lib/pending.ts`; catatan tahap respons hilang sendiri begitu ada aksi di peta; hapus entrinya dan pemakaiannya saat data datang. Di sini juga satu-satunya keterangan bahwa sebagian informasi diringkas dengan bantuan AI.
+12. **Catatan kritis**: dihapus 21 Des (tidak dipakai lagi). Alasan fitur yang menunggu data tetap tampil di samping fiturnya (`PendingNote`, isi di `src/lib/pending.ts`). Keterangan AI ada di label kartu, peta, dan "Cara data diperbarui" di footer.
 13. **Footer**: strip 5 aktor sama besar, status sumber, "Cara data diperbarui" (bisa dibuka), atribusi BMKG dan GDACS.
 
 Tanggal di semua layar ditulis lewat `shortDate` (`src/lib/data.ts`), contoh "29 Sep 2026", menurut hari WIB.

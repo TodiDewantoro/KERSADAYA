@@ -1,10 +1,9 @@
-// How the page orders and writes things: organisations take turns, days read the same everywhere, every note has a group.
+// How the page orders and writes things: organisations take turns, days read the same everywhere.
 import { describe, expect, it } from "vitest";
 
 import { inTurns, type LibraryItem } from "@/components/learning-library";
 import { shortDate } from "@/lib/data";
 import { directoryFrom, provincesWithout } from "@/lib/oms-directory-parse";
-import { PENDING, WAITING_FOR } from "@/lib/pending";
 
 const item = (source: string, title: string, over: Partial<LibraryItem> = {}) =>
   ({ source, title, category: "E", region: "Nasional", url: `https://x.test/${title}`, ...over }) as LibraryItem;
@@ -27,10 +26,6 @@ describe("shortDate", () => {
     expect(shortDate("2026-12-01", "en")).toBe("1 Dec 2026");
     expect(shortDate("segera")).toBe("segera");
   });
-});
-
-it("every pending note is in exactly one group of Catatan kritis", () => {
-  expect(WAITING_FOR.flatMap((g) => g.items).sort()).toEqual(Object.keys(PENDING).sort());
 });
 
 describe("LOKADAYA's OMS directory", () => {
