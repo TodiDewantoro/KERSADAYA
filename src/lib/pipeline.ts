@@ -196,7 +196,8 @@ export async function runPipeline(data: Dashboard) {
   }
 
   // Same figure on several pages: one fact, several sources (rule 2).
-  const pages = Object.values(store.pages).filter((p) => p.date >= daysAgo(today, HISTORY_DAYS) || p.status === "pending");
+  // Stories read on purpose although old (force_sensitive, rule 5) stay too, or each AI day would read them again.
+  const pages = Object.values(store.pages).filter((p) => p.date >= daysAgo(today, HISTORY_DAYS) || p.status === "pending" || p.force_sensitive);
   const dedup = markDuplicates(pages.flatMap((p) => p.beneficiaries ?? []));
   for (const p of pages) if (p.beneficiaries) p.beneficiaries = dedup.filter((b) => b.source_url === p.url);
   store.pages = Object.fromEntries(pages.map((p) => [p.url, p]));
