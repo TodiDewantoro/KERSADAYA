@@ -25,6 +25,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 | `CRON_SECRET` | Ya di produksi | Kunci untuk `/api/refresh` |
 | `BLOB_READ_WRITE_TOKEN` | Ya di produksi | Vercel Blob (store privat) untuk riwayat harian dan hasil ekstraksi AI. Kosong di lokal: file disimpan di `.data/` |
 | `AI_DAYS` | Tidak | Tanggal WIB (dipisah koma) saat halaman dikirim ke AI. Kosong = setiap hari. Di TRACE diisi di `deploy/docker-compose.yml` |
+| `ALERT_WEBHOOK_URL` | Tidak | Tujuan peringatan situs sumber yang mencurigakan ([keamanan.md](keamanan.md)) |
 | `KERSADAYA_REFRESH_SECONDS` | Tidak | Umur cache sumber luar, default 86400 |
 | `KERSADAYA_HAZARD_DAYS` | Tidak | Jendela "terkini", default 30 |
 | `KERSADAYA_CONFIDENCE` | Tidak | Ambang keyakinan AI, default 0,7 |

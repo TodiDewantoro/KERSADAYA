@@ -10,11 +10,13 @@ import {
   type Extraction, type PageRecord,
 } from "@/lib/extraction";
 import { wibDate } from "@/lib/feed-parsers";
+import { isBlocked, safeUrl, scanHtml, scanText } from "@/lib/guard";
 import { getHazards, kabNames, kodeByPlace, type Hazard } from "@/lib/hazards";
 import anggota from "@/data/anggota.json";
 import { ACTORS, OWNER } from "@/lib/data";
 import { dayAgo, networkStats, type DayEntry, type ItemSeen } from "@/lib/network-stats";
 import { extractionCandidates, sensitiveTitles } from "@/lib/partner-activities";
+import { safeFetch } from "@/lib/safe-fetch";
 import { readJSON, writeJSON } from "@/lib/store";
 import { text } from "@/lib/text";
 
@@ -31,15 +33,17 @@ const TEXTS_KEY = "batch-texts.json";
 const KEEP_DAYS = 120; // how old a page may be when first read by AI
 const HISTORY_DAYS = 365; // stored pages, events and disasters: Ruang Sinergi and rehab/rekon look back a year
 const MAX_PAGES_PER_BATCH = 30;
-const UA = { "User-Agent": "KERSADAYA-prototype/0.1" };
 
 const daysAgo = (today: string, n: number) => new Date(Date.parse(today) - n * 864e5).toISOString().slice(0, 10);
 
 // Article text of a partner page. JMK (Inertia) carries its content as JSON in the page.
 async function pageText(url: string) {
-  const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000), cache: "no-store" });
+  const res = await safeFetch(url, 15000);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   const html = await res.text();
+  // Malicious code: not read. Gambling links alone do not count here: on a hacked site they sit in the template of every page,
+  // also around honest articles; the article itself is screened by its own text and content.
+  if (isBlocked(scanHtml(html).filter((f) => f.kind === "malware"))) throw new Error(`guard: page held back (${new URL(url).hostname})`);
   const inertia = /<script data-page="app" type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1];
   if (inertia) {
     const strings: string[] = [];
@@ -60,6 +64,9 @@ async function pageText(url: string) {
 }
 
 const sha1 = (s: string) => createHash("sha1").update(s).digest("hex");
+
+// Facts and items stored before a page was hacked, or before the guard existed: dropped when title or address fails the check.
+const passes = (i: { title: string; url: string }) => !!safeUrl(i.url) && !isBlocked(scanText(i.title));
 
 // 1. Collect the batch submitted on an earlier run, if it has ended.
 async function collectBatch(client: Anthropic, store: ExtractionStore) {
@@ -115,6 +122,7 @@ async function submitBatch(client: Anthropic, store: ExtractionStore, data: Dash
     candidates.map(async (c) => {
       try {
         const t = await pageText(c.url);
+        if (isBlocked(scanText(t, "long"))) throw new Error(`guard: page text held back (${new URL(c.url).hostname})`);
         const old = store.pages[c.url];
         if (t.length < 200 || (old && old.hash === sha1(t) && (old.v ?? 1) >= EXTRACTION_VERSION && (old.status === "done" || old.status === "sensitive" || old.status === "refused"))) return;
         if (Object.keys(texts).length >= MAX_PAGES_PER_BATCH) return;
@@ -195,6 +203,9 @@ export async function runPipeline(data: Dashboard) {
     ai = { error: e instanceof Error ? e.message : String(e) };
   }
 
+  for (const [url, p] of Object.entries(store.pages)) if (p.status !== "pending" && !passes(p)) delete store.pages[url];
+  for (const [url, i] of Object.entries(history.items)) if (!passes(i)) delete history.items[url];
+
   // Same figure on several pages: one fact, several sources (rule 2).
   // Stories read on purpose although old (force_sensitive, rule 5) stay too, or each AI day would read them again.
   const pages = Object.values(store.pages).filter((p) => p.date >= daysAgo(today, HISTORY_DAYS) || p.status === "pending" || p.force_sensitive);
@@ -243,5 +254,6 @@ export const getStored = async () => {
     readJSON<History>(HISTORY_KEY, { days: [], hazards: [], items: {} }),
     readJSON<ExtractionStore>(EXTRACTIONS_KEY, { pages: {}, batch: null }),
   ]);
-  return { history, pages: store.pages, titles: store.titles ?? {} };
+  history.items = Object.fromEntries(Object.entries(history.items).filter(([, i]) => passes(i)));
+  return { history, pages: Object.fromEntries(Object.entries(store.pages).filter(([, p]) => passes(p))), titles: store.titles ?? {} };
 };

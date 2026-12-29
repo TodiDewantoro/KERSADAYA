@@ -15,7 +15,7 @@ export function upcoming(items: TickerItem[], today: string, prov?: string) {
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const icsText = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
+const icsText = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n|\r/g, "\\n");
 // RFC 5545: lines longer than 75 octets are folded with CRLF + space.
 const fold = (line: string) => {
   const out: string[] = [];

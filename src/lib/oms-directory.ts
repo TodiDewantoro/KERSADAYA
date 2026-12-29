@@ -1,16 +1,16 @@
 import "server-only";
 
 import { cached } from "@/lib/hazards";
+import { safeFetch } from "@/lib/safe-fetch";
 import { text } from "@/lib/text";
 import { directoryFrom, type OmsDirectory } from "@/lib/oms-directory-parse";
 
 // LOKADAYA's directory of civil society organisations (OMS), data.lokadaya.id. Only the totals the site publishes per province
 // and per issue are read: no organisation page, so no contact person, email or address ever reaches KERSADAYA.
 const SITE = "https://data.lokadaya.id";
-const UA = { "User-Agent": "KERSADAYA-prototype/0.1" };
 
 async function api(path: string) {
-  const res = await fetch(`${SITE}/wp-json/wp/v2/${path}`, { headers: UA, signal: AbortSignal.timeout(20000), cache: "no-store" });
+  const res = await safeFetch(`${SITE}/wp-json/wp/v2/${path}`, 20000);
   if (!res.ok) throw new Error(`data.lokadaya.id: HTTP ${res.status}`);
   return res;
 }

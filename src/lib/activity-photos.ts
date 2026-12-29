@@ -2,10 +2,11 @@
 // Order: og:image / twitter:image, then the WordPress featured image. Nothing found: null.
 // A site's homepage is not an activity page: its image is a banner or logo, so it is skipped.
 
-const UA = { "User-Agent": "KERSADAYA-prototype/0.1" };
+import { safeUrl } from "@/lib/guard";
+import { safeFetch } from "@/lib/safe-fetch";
 
 async function get(url: string) {
-  const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(8000), cache: "no-store" });
+  const res = await safeFetch(url, 8000);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res;
 }
@@ -25,12 +26,12 @@ export async function findPhoto(pageUrl: string): Promise<string | null> {
   const html = await (await get(pageUrl)).text();
 
   const og = meta(html, "og:image") ?? meta(html, "twitter:image");
-  if (og) return new URL(og.replace(/&amp;/g, "&"), page).href;
+  if (og) return safeUrl(new URL(og.replace(/&amp;/g, "&"), page).href);
 
   // WordPress links each post to its REST entry; the featured image lives there.
   const rest = /<link[^>]+rel=["']alternate["'][^>]+type=["']application\/json["'][^>]+href=["']([^"']+\/wp-json\/wp\/v2\/[^"']+)["']/i.exec(html)?.[1];
   if (!rest) return null;
   const post = await (await get(`${rest.replace(/&amp;/g, "&")}${rest.includes("?") ? "&" : "?"}_embed=wp:featuredmedia`)).json();
   const src = post?._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
-  return typeof src === "string" ? src : null;
+  return safeUrl(src);
 }

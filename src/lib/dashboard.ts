@@ -39,7 +39,7 @@ function interleave<T>(network: T[], disasters: T[]) {
 }
 
 // What the daily run stored (history, AI extraction). Missing or unreadable: the dashboard works without it.
-const stored = cached("store-v1", getStored, STORE_TAG);
+const stored = cached("store-v2", getStored, STORE_TAG);
 const EMPTY = { history: { days: [], hazards: [], items: {} }, pages: {} as Record<string, PageRecord>, titles: {} as Record<string, string> };
 
 // Sample network data + live data: disasters (BMKG, GDACS), partner posts, ticker, Pojok Belajar,

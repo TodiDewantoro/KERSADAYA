@@ -4,6 +4,8 @@ import { unstable_cache } from "next/cache";
 
 import kabupaten from "@/data/kabupaten.json";
 import { PROVINCES } from "@/lib/data";
+import { safeUrl } from "@/lib/guard";
+import { safeFetch } from "@/lib/safe-fetch";
 
 export type Hazard = {
   id: string;
@@ -79,12 +81,7 @@ export const kabName = (kode: string) => KAB.find((k) => k.kode === kode)?.nama 
 /* ---------- Sources ---------- */
 
 async function getJSON(url: string, timeoutMs = 8000) {
-  // GDACS stalls requests that carry Node's default User-Agent.
-  const res = await fetch(url, {
-    signal: AbortSignal.timeout(timeoutMs),
-    cache: "no-store",
-    headers: { "User-Agent": "KERSADAYA-prototype/0.1" },
-  });
+  const res = await safeFetch(url, timeoutMs);
   if (res.status === 204) return null;
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
@@ -134,11 +131,7 @@ const ALERT: Record<string, string> = { Green: "hijau", Orange: "oranye", Red: "
 
 // GDACS RSS lists every current event worldwide. Its search API is often very slow, so we use the feed.
 async function fetchGDACS(): Promise<Hazard[]> {
-  const res = await fetch("https://www.gdacs.org/xml/rss.xml", {
-    signal: AbortSignal.timeout(20000),
-    cache: "no-store",
-    headers: { "User-Agent": "KERSADAYA-prototype/0.1" },
-  });
+  const res = await safeFetch("https://www.gdacs.org/xml/rss.xml", 20000);
   if (!res.ok) throw new Error(`GDACS RSS: HTTP ${res.status}`);
   const xml = await res.text();
   const tag = (item: string, name: string) =>
@@ -156,7 +149,7 @@ async function fetchGDACS(): Promise<Hazard[]> {
         // Latest activity, so an event that is still going on counts as recent.
         date: new Date(tag(it, "gdacs:todate") || tag(it, "gdacs:fromdate")).toISOString(),
         source: "GDACS",
-        url: tag(it, "link").replace(/^http:/, "https:"),
+        url: safeUrl(tag(it, "link").replace(/&amp;/g, "&")) ?? "https://www.gdacs.org/",
         place: tag(it, "title"),
         kode_wilayah: Number.isFinite(lat) && Number.isFinite(lng) ? kodeAt(lng, lat) : null,
         lat,
